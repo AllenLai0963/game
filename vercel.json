@@ -1,0 +1,7 @@
+{
+  "buildCommand": "mkdir -p public && cp index.html sw.js manifest.webmanifest icon-180.png icon-512.png public/",
+  "outputDirectory": "public",
+  "framework": null,
+  "installCommand": "",
+  "rewrites": [{ "source": "/admin", "destination": "/api/admin" }]
+}

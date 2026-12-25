@@ -6,6 +6,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(BOX).then(c=>c.addAll
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  const q=e.request;if(q.method!=='GET'||!q.url.startsWith(self.registration.scope))return;
+ if(/^\/(admin|api)\b/.test(new URL(q.url).pathname))return; // 後台與回報不快取
  const key=q.mode==='navigate'?url(PAGE):q.url.split('?')[0];
  const net=fetch(key,{cache:'no-cache'}).then(async r=>{if(r.ok&&!r.redirected){const c=await caches.open(BOX);await c.put(key,r.clone())}return r});
  e.waitUntil(net.catch(()=>{}));
