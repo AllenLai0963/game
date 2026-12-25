@@ -90,7 +90,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <button class="go alt" id="recs" hidden>讀取紀錄</button>
   <p id="off"></p>
  </div>
- <small class="updated" title="台灣時間">版本更新　2026/12/26 00:17</small>
+ <small class="updated" title="台灣時間">版本更新　2026/12/26 00:42</small>
 </div>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -2741,7 +2741,7 @@ function ending(n){const m=floor(G.time/60),s=floor(G.time%60),E=[['竹林試劍
 // ================= 存檔 =================
 const opt={sen:1,q:2,auto:1};const KEYS='guiyun-l1';// ── 主角名字與進度回報 ──
 // 後台網站的網址（Vercel），例如 https://xxx.vercel.app。留空時，GitHub 網頁版不會送出任何資料。
-const CLOUD_HOME='';
+const CLOUD_HOME='https://game-alpha-liart.vercel.app';
 // 把名字與進度送到後台。放在後台同一個網站時直接送；測試連結和下載的單一檔案不會送。
 const CLOUD=location.protocol!=='https:'||/claude/.test(location.hostname)?'':/github\.io$/.test(location.hostname)?CLOUD_HOME&&CLOUD_HOME+'/api/p':'/api/p';
 const cleanN=v=>[...String(v??'').normalize('NFC').replace(/[^\p{L}\p{N}·]/gu,'')].slice(0,8).join('');

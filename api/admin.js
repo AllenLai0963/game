@@ -1,4 +1,4 @@
-// 後台：只有網址帶著密碼才看得到
+// 後台：網頁本身沒有任何資料，要有密碼才讀得到名單。密碼放在網址的 # 後面，不會送進連線紀錄
 const { redis, ready, allowed } = require('./_lib');
 const data = async () => {
   const [all, map, coin, clear] = await redis(['HVALS', 'gy:p'], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
@@ -7,7 +7,7 @@ const data = async () => {
 };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Referrer-Policy', 'no-referrer');
-  if (req.method === 'GET') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return allowed(req.query.k) ? res.status(200).send(PAGE) : res.status(404).send('這個網址沒有內容。'); }
+  if (req.method === 'GET') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.status(200).send(PAGE); }
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   if (!allowed(b.k)) return res.status(404).json({ error: '密碼不對' });
   if (!ready) return res.status(503).json({ error: '還沒接上資料庫。請到 Vercel 的 Storage 加上 Upstash for Redis，再重新部署一次。' });
@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     return res.status(200).json(await data());
   } catch (e) { console.error(e); return res.status(500).json({ error: '資料庫沒有回應，請稍後再試。' }); }
 };
-const PAGE = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歸雲劍影錄 後台</title><style>
+const PAGE = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>歸雲劍影錄 後台</title><style>
 :root{--bg:#eef0e8;--ink:#1b2a29;--dim:#586864;--line:#cdd3c6;--red:#9d3522;--green:#24705f}
 @media(prefers-color-scheme:dark){:root{--bg:#101b1b;--ink:#eee8d8;--dim:#a3b3ae;--line:#2f4341;--red:#ec8a73;--green:#7accb5}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Serif TC","Songti TC",serif;-webkit-text-size-adjust:100%}main{max-width:760px;margin:auto;padding:22px 16px 48px}
@@ -32,7 +32,8 @@ footer{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}b
 </style></head><body><main><h1>歸雲劍影錄　後台</h1><p id="upd" role="status">讀取中…</p><ul id="egg"></ul>
 <table><thead><tr><th>名字</th><th>進度</th><th class="n">地圖</th><th class="n">寶箱</th></tr></thead><tbody id="list"></tbody></table>
 <footer><button id="rl">重新整理</button><button id="rs">重置統計</button><span id="msg" role="status"></span></footer></main><script>
-const S=[0,5,12,17,23,27,32,36,40,46],N='一二三四五六七八九十',$=q=>document.querySelector(q),K=new URLSearchParams(location.search).get('k');let arm=0;
+const S=[0,5,12,17,23,27,32,36,40,46],N='一二三四五六七八九十',$=q=>document.querySelector(q);let K=new URLSearchParams(location.hash.slice(1)).get('k'),arm=0;
+try{if(K)localStorage.setItem('gy-admin',K);else K=localStorage.getItem('gy-admin')}catch{}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const when=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 const ago=(n,t)=>{const m=Math.floor((n-t)/60000);return m<3?'剛剛在線上':m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':Math.floor(m/1440)+' 天前'};
