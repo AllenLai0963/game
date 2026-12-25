@@ -3,7 +3,15 @@ const { redis, ready, allowed } = require('./_lib');
 const data = async () => {
   const [all, map, coin, clear] = await redis(['HVALS', 'gy:p'], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
   const w = s => { if (!s) return null; const { nm, at } = JSON.parse(s); return { nm, at }; };
-  return { now: Date.now(), map: w(map), coin: w(coin), clear: w(clear), list: all.map(s => JSON.parse(s)) };
+  // 同一個名字換手機玩，併成一筆
+  const by = {};
+  for (const s of all) {
+    const p = JSON.parse(s), k = p.nm.toLowerCase(), o = by[k];
+    if (!o) { by[k] = p; continue; }
+    const far = p.st > o.st ? p : o;
+    by[k] = { ...far, coin: Math.max(o.coin, p.coin), map: Math.max(o.map, p.map), seen: Math.max(o.seen, p.seen), fin: o.fin && p.fin ? Math.min(o.fin, p.fin) : o.fin || p.fin };
+  }
+  return { now: Date.now(), map: w(map), coin: w(coin), clear: w(clear), list: Object.values(by) };
 };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Referrer-Policy', 'no-referrer');
