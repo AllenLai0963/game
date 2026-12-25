@@ -1,5 +1,5 @@
 // 換手機時，用名字找回雲端存檔。只看名字，不需要密碼
-const { redis, ready, skey, cleanN } = require('./_lib');
+const { redis, ready, skey, cleanN, boss } = require('./_lib');
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -12,6 +12,7 @@ module.exports = async (req, res) => {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
   const nm = cleanN(b?.nm);
   if (!nm) return res.status(400).json({ ok: 0 });
+  if (boss(nm)) return res.status(200).json({ ok: 1, sv: null });
   try {
     const [s] = await redis(['GET', skey(nm)]);
     if (!s) return res.status(200).json({ ok: 1, sv: null });

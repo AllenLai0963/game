@@ -15,6 +15,8 @@ exports.allowed = k => timingSafeEqual(createHash('sha256').update(String(k || '
 exports.LAST = 52; // 進度 52 = 破關
 // 名字：與遊戲同一套規則，只留文字和數字，最多八個字
 exports.cleanN = v => [...String(v ?? '').normalize('NFC').replace(/[^\p{L}\p{N}·]/gu, '')].slice(0, 8).join('');
+// 管理者的名字：不記成績，也不佔第一名
+exports.boss = nm => String(nm || '').toLowerCase() === 'allen';
 exports.skey = nm => 'gy:s:' + nm.toLowerCase();
 // 存檔會在別人的手機上打開，所以只收數字和單純的文字，其他一律丟掉
 const pure = (v, deep) => {

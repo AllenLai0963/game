@@ -1,5 +1,5 @@
 // 遊戲把名字與進度送到這裡
-const { redis, ready, LAST, cleanN, skey, merge } = require('./_lib');
+const { redis, ready, LAST, cleanN, skey, merge, boss } = require('./_lib');
 const int = (v, max) => { v = Math.floor(Number(v)); return v > 0 ? Math.min(v, max) : 0; };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -14,9 +14,10 @@ module.exports = async (req, res) => {
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = null; } }
   const id = String(d?.id || ''), nm = cleanN(d?.nm);
   if (!/^[a-z0-9]{8,24}$/.test(id) || !nm) return res.status(400).json({ ok: 0 });
+  if (boss(nm)) return res.status(200).json({ ok: 1, win: [] });
   const key = id + '|' + nm, now = Date.now(), st = int(d.st, LAST), t = int(d.t, 1e8), coin = int(d.coin, 100), map = int(d.map, 100);
   try {
-    const [old, count, since, cloud] = await redis(['HGET', 'gy:p', key], ['HLEN', 'gy:p'], ['GET', 'gy:since'], ['GET', skey(nm)]);
+    const [old, count, since, cloud, ...won] = await redis(['HGET', 'gy:p', key], ['HLEN', 'gy:p'], ['GET', 'gy:since'], ['GET', skey(nm)], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
     if (!old && count >= 3000) return res.status(429).json({ ok: 0 });
     const r = old ? JSON.parse(old) : { nm, st: -1, q: '', t: 0, coin: 0, map: 0, fin: 0, at: 0 };
     // 只往前記：重玩前面的關卡，不會讓進度倒退
@@ -27,6 +28,7 @@ module.exports = async (req, res) => {
     const me = JSON.stringify({ key, nm, at: now }), cmds = [['HSET', 'gy:p', key, JSON.stringify(r)]];
     const sv = d.sv && merge(cloud && JSON.parse(cloud), d.sv, id, nm);
     if (sv) cmds.push(['SET', skey(nm), JSON.stringify(sv)]);
+    ['map', 'coin', 'clear'].forEach((k, i) => { if (won[i] && boss(JSON.parse(won[i]).nm)) cmds.push(['DEL', 'gy:win:' + k]); });
     if (map >= 100 && Number(d.mapAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:map', me, 'NX']);
     if (coin >= 100 && Number(d.coinAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:coin', me, 'NX']);
     if (st >= LAST && Number(d.doneAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:clear', me, 'NX']);
