@@ -96,7 +96,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <button class="go alt" id="recs" hidden>讀取紀錄</button>
   <button type="button" id="off"></button>
  </div>
- <small class="updated" title="台灣時間">版本更新　2026/12/26 13:25</small>
+ <small class="updated" title="台灣時間">版本更新　2026/12/26 18:30</small>
 </div>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -2180,7 +2180,7 @@ const Q=[{t:'初到青溪',d:()=>'到雲來客棧找柳三娘',h:()=>G.met?'':K(
 function uiQuest(){weiK=toWei();const q=Q[G.stage],e=$('#quest');e.innerHTML='';const b=document.createElement('b');b.textContent=q.t;e.append(b,q.d());const h=q.h();if(h){const s=document.createElement('div');s.style.cssText='font-size:14px;opacity:.85';s.textContent=h;e.append(s)}if(mode==='play'&&G.stage<LAST){const n=coinN(chOf(G.stage)),s=document.createElement('div');s.textContent=`寶箱 ${n}/10`+(n>=10?'　打頭目攻擊 ×2':'');s.style.cssText='font-size:14px;color:#f0cf84';e.append(s)}if(G.kite===1||G.kite===2){const s=document.createElement('div');s.textContent=G.kite===1?'支線：到塔頂拿紙鳶':'支線：把紙鳶還給阿福';s.style.marginTop='4px';e.append(s)}}
 // 每進入一關，草藥都補滿到十瓶（同一關只補一次）
 function fillMed(){const c=chOf(G.stage);if(G.mc===c)return;G.mc=c;if(G.med<10){G.med=10;return true}}
-function setStage(n){const c0=chOf(G.stage);if(chOf(n)>c0)REC[c0]={done:1};G.stage=n;if(fillMed())toast('草藥已補滿十瓶');G.n=0;uiQuest();report();SND.play('pick');const q=Q[n];toast('任務：'+q.d());spawnFor();placeQin();placeY8();place10()}
+function setStage(n){const c0=chOf(G.stage);if(chOf(n)>c0)REC[c0]={done:1};G.stage=n;if(n===LAST&&G.nm&&!dev){acc(G.nm).again=Date.now();putA()}if(fillMed())toast('草藥已補滿十瓶');G.n=0;uiQuest();report();SND.play('pick');const q=Q[n];toast('任務：'+q.d());spawnFor();placeQin();placeY8();place10()}
 
 // NPC
 const npcs={};function npc(k,n,x,z,yaw,lk,f){LOOK[n]??=lk;const c=human(lk),o={k,n,pos:V(x,ground(x,z,hAt(x,z)<0?3:hAt(x,z)+1),z),yaw,ch:c,f,home:V(x,0,z),y0:yaw,y00:yaw};c.root.position.copy(o.pos);c.root.rotation.y=yaw;npcs[k]=o;return o}
@@ -2811,9 +2811,9 @@ function saveAcc(){if(!G.nm)return;const a=acc(G.nm);a.cn=[...new Set([...a.cn,.
 function showPrize(){if(mapNew&&!G.fx&&mode==='play'&&!busy&&panel.hidden&&dlg.hidden&&fight<=0&&!p.dead&&!p.air){mapNew=0;if(fogPct()>=100)return void paintMap().then(save)}const a=ACC[G.nm];if(!a?.show?.length||busy||mode!=='play'||!panel.hidden||!dlg.hidden||fight>0||p.dead)return;const w=a.show.shift();putA();honor('歸雲劍影錄 · 江湖捷報',{map:'踏遍山河',coin:'百寶盡藏',clear:'一劍通關'}[w],'首位',`<p class="laurel"><b class="winner"></b>，你是第一位${{map:'探索完整張地圖',coin:'集齊一百個寶箱',clear:'闖過全部十關'}[w]}的俠客！</p><p>請截圖保存這份捷報，向 Allen 領取小禮物。</p>`);SND.play('lvl')}
 let repT=0;
 // 只送名字與遊戲成績；沒有網路就先留著，連上線再送
-function report(){repT=Date.now();if(!cloudOn()||dev||!G.nm)return;const a=acc(G.nm);WHO.out??={};WHO.out[G.nm]={id:WHO.id,nm:G.nm,st:G.stage,q:Q[G.stage].t,lv:G.lv,t:floor(G.time),coin:G.cn.length,map:fogPct(),coinAt:a.coin,mapAt:a.map,doneAt:a.done||0};saveW();clearTimeout(rT);rT=setTimeout(flush,1500)}
+function report(){repT=Date.now();if(!cloudOn()||dev||!G.nm)return;const a=acc(G.nm);WHO.out??={};WHO.out[G.nm]={id:WHO.id,nm:G.nm,st:G.stage,q:Q[G.stage].t,lv:G.lv,t:floor(G.time),coin:G.cn.length,map:fogPct(),coinAt:a.coin,mapAt:a.map,doneAt:max(a.done||0,a.again||0)};saveW();clearTimeout(rT);rT=setTimeout(flush,1500)}
 async function flush(){if(sending||!cloudOn()||!navigator.onLine)return;const k=Object.keys(WHO.out||{})[0];if(!k)return;sending=1;const b=JSON.stringify(WHO.out[k]);let ok=0;
- try{const r=await fetch(CLOUD,{method:'POST',body:JSON.stringify({...WHO.out[k],sv:cloudSave(k)}),headers:{'Content-Type':'application/json'}});const j=await r.json();ok=!!j.ok;if(Array.isArray(j.win)){const a=acc(k);a.won??=[];a.show??=[];for(const w of j.win)if(['map','coin','clear'].includes(w)&&!a.won.includes(w)){a.won.push(w);a.show.push(w)}putA()}}catch{}
+ try{const r=await fetch(CLOUD,{method:'POST',body:JSON.stringify({...WHO.out[k],sv:cloudSave(k)}),headers:{'Content-Type':'application/json'}});const j=await r.json();ok=!!j.ok;if(Array.isArray(j.win)){const a=acc(k);a.won=(a.won||[]).filter(w=>j.win.includes(w));a.show??=[];for(const w of j.win)if(['map','coin','clear'].includes(w)&&!a.won.includes(w)){a.won.push(w);a.show.push(w)}putA()}}catch{}
  sending=0;if(ok){if(JSON.stringify(WHO.out[k])===b){delete WHO.out[k];saveW()}if(Object.keys(WHO.out).length)rT=setTimeout(flush,1500)}else{clearTimeout(rT);rT=setTimeout(flush,60000)}}
 addEventListener('online',()=>flush());
 // ── 雲端存檔 ── 只認名字。連同進度一起送出，換手機時輸入同樣的名字就能接著玩

@@ -18,6 +18,26 @@ exports.cleanN = v => [...String(v ?? '').normalize('NFC').replace(/[^\p{L}\p{N}
 // 管理者的名字：不記成績，也不佔第一名
 exports.boss = nm => String(nm || '').toLowerCase() === 'allen';
 exports.skey = nm => 'gy:s:' + nm.toLowerCase();
+// 後台刪掉的名字，記下刪除的時間：在那之前達成的都不再算數，要重新破關才算
+const WINS = ['gy:win:map', 'gy:win:coin', 'gy:win:clear'];
+exports.WINS = WINS;
+// 只跑一次：把這個功能上線前刪掉的名字補記進去，也清掉手機又自動傳回來的舊破關紀錄
+exports.oldCuts = async () => {
+  const [ks] = await exports.redis(['KEYS', 'gy:gone:*']), cmds = [];
+  ks.sort();
+  if (ks.length) {
+    const [bak, all, ...w] = await exports.redis(['MGET', ...ks], ['HGETALL', 'gy:p'], ...WINS.map(k => ['GET', k]));
+    for (let i = 0; i < ks.length; i++) {
+      if (!bak[i]) continue;
+      const { nm, gone } = JSON.parse(bak[i]), at = ks[i].slice(8), g = gone.filter(Boolean).map(x => JSON.parse(x));
+      cmds.push(['HSET', 'gy:cut', nm, at]);
+      const had = [g.some(p => p.map >= 100), g.some(p => p.coin >= 100), g.some(p => p.fin)];
+      WINS.forEach((k, j) => { if (had[j] && w[j] && JSON.parse(w[j]).nm.toLowerCase() === nm) cmds.push(['DEL', k]); });
+      if (had[2]) for (let j = 0; j < all.length; j += 2) if (all[j].slice(all[j].indexOf('|') + 1).toLowerCase() === nm && JSON.parse(all[j + 1]).fin) cmds.push(['HDEL', 'gy:p', all[j]], ['DEL', exports.skey(nm)]);
+    }
+  }
+  await exports.redis(...cmds, ['SET', 'gy:cutok', '1']);
+};
 // 存檔會在別人的手機上打開，所以只收數字和單純的文字，其他一律丟掉
 const pure = (v, deep) => {
   if (v === null || typeof v === 'boolean') return v;

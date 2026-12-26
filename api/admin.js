@@ -1,6 +1,8 @@
 // 後台：網頁本身沒有任何資料，要有密碼才讀得到名單。密碼放在網址的 # 後面，不會送進連線紀錄
-const { redis, ready, allowed, boss, cleanN, skey } = require('./_lib');
+const { redis, ready, allowed, boss, cleanN, skey, WINS, oldCuts } = require('./_lib');
 const data = async () => {
+  const [ok] = await redis(['GET', 'gy:cutok']);
+  if (!ok) await oldCuts();
   const [all, map, coin, clear] = await redis(['HVALS', 'gy:p'], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
   const w = s => { if (!s) return null; const { nm, at } = JSON.parse(s); return boss(nm) ? null : { nm, at }; };
   // 同一個名字換手機玩，併成一筆
@@ -31,9 +33,9 @@ module.exports = async (req, res) => {
       // 刪掉一個玩家：名單、雲端存檔，還有他佔的第一名。同樣留一份備份 30 天
       const nm = cleanN(b.nm).toLowerCase(), key = 'gy:gone:' + Date.now();
       if (!nm) return res.status(400).json({ error: '沒有這個名字' });
-      const wins = ['gy:win:map', 'gy:win:coin', 'gy:win:clear'], [all, sv, ...w] = await redis(['HKEYS', 'gy:p'], ['GET', skey(nm)], ...wins.map(k => ['GET', k]));
+      const wins = WINS, [all, sv, ...w] = await redis(['HKEYS', 'gy:p'], ['GET', skey(nm)], ...wins.map(k => ['GET', k]));
       const rows = all.filter(k => k.slice(k.indexOf('|') + 1).toLowerCase() === nm), gone = rows.length ? await redis(...rows.map(k => ['HGET', 'gy:p', k])) : [];
-      await redis(['SET', key, JSON.stringify({ nm, gone, sv, w })], ['EXPIRE', key, 2592000], ['DEL', skey(nm)], ...rows.map(k => ['HDEL', 'gy:p', k]), ...wins.filter((k, i) => w[i] && JSON.parse(w[i]).nm.toLowerCase() === nm).map(k => ['DEL', k]));
+      await redis(['SET', key, JSON.stringify({ nm, gone, sv, w })], ['EXPIRE', key, 2592000], ['HSET', 'gy:cut', nm, String(Date.now())], ['DEL', skey(nm)], ...rows.map(k => ['HDEL', 'gy:p', k]), ...wins.filter((k, i) => w[i] && JSON.parse(w[i]).nm.toLowerCase() === nm).map(k => ['DEL', k]));
     }
     return res.status(200).json(await data());
   } catch (e) { console.error(e); return res.status(500).json({ error: '資料庫沒有回應，請稍後再試。' }); }

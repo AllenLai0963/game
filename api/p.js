@@ -1,5 +1,5 @@
 // 遊戲把名字與進度送到這裡
-const { redis, ready, LAST, cleanN, skey, merge, boss } = require('./_lib');
+const { redis, ready, LAST, cleanN, skey, merge, boss, oldCuts } = require('./_lib');
 const int = (v, max) => { v = Math.floor(Number(v)); return v > 0 ? Math.min(v, max) : 0; };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -17,7 +17,12 @@ module.exports = async (req, res) => {
   if (boss(nm)) return res.status(200).json({ ok: 1, win: [] });
   const key = id + '|' + nm, now = Date.now(), st = int(d.st, LAST), t = int(d.t, 1e8), coin = int(d.coin, 100), map = int(d.map, 100);
   try {
-    const [old, count, since, cloud, ...won] = await redis(['HGET', 'gy:p', key], ['HLEN', 'gy:p'], ['GET', 'gy:since'], ['GET', skey(nm)], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
+    const [ok] = await redis(['GET', 'gy:cutok']);
+    if (!ok) await oldCuts();
+    const [cut, old, count, since0, cloud, ...won] = await redis(['HGET', 'gy:cut', nm.toLowerCase()], ['HGET', 'gy:p', key], ['HLEN', 'gy:p'], ['GET', 'gy:since'], ['GET', skey(nm)], ['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
+    // 後台刪過這個名字：手機裡留著的舊破關存檔不再收，等他重新破關
+    if (cut && st >= LAST && !(Number(d.doneAt) > Number(cut))) return res.status(200).json({ ok: 1, win: [] });
+    const since = Math.max(Number(since0 || 0), Number(cut || 0));
     if (!old && count >= 3000) return res.status(429).json({ ok: 0 });
     const r = old ? JSON.parse(old) : { nm, st: -1, q: '', t: 0, coin: 0, map: 0, fin: 0, at: 0 };
     // 只往前記：重玩前面的關卡，不會讓進度倒退
@@ -29,9 +34,9 @@ module.exports = async (req, res) => {
     const sv = d.sv && merge(cloud && JSON.parse(cloud), d.sv, id, nm);
     if (sv) cmds.push(['SET', skey(nm), JSON.stringify(sv)]);
     ['map', 'coin', 'clear'].forEach((k, i) => { if (won[i] && boss(JSON.parse(won[i]).nm)) cmds.push(['DEL', 'gy:win:' + k]); });
-    if (map >= 100 && Number(d.mapAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:map', me, 'NX']);
-    if (coin >= 100 && Number(d.coinAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:coin', me, 'NX']);
-    if (st >= LAST && Number(d.doneAt) > Number(since || 0)) cmds.push(['SET', 'gy:win:clear', me, 'NX']);
+    if (map >= 100 && Number(d.mapAt) > since) cmds.push(['SET', 'gy:win:map', me, 'NX']);
+    if (coin >= 100 && Number(d.coinAt) > since) cmds.push(['SET', 'gy:win:coin', me, 'NX']);
+    if (st >= LAST && Number(d.doneAt) > since) cmds.push(['SET', 'gy:win:clear', me, 'NX']);
     await redis(...cmds);
     const w = await redis(['GET', 'gy:win:map'], ['GET', 'gy:win:coin'], ['GET', 'gy:win:clear']);
     return res.status(200).json({ ok: 1, win: ['map', 'coin', 'clear'].filter((_, i) => w[i] && JSON.parse(w[i]).nm.toLowerCase() === nm.toLowerCase()) });
