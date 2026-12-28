@@ -7,6 +7,7 @@ Allen 的遊戲網站：https://allenlai0963.github.io/game/
 | `index.html`、`sw.js`、`manifest.webmanifest`、`icon-*.png`、`img/` | 首頁「Allen官方發佈頁面」，左右滑動選遊戲 |
 | `wuxia/` | 《歸雲劍影錄》（原始碼在 guiyun-wuxia） |
 | `shixing/` | 《噬星》離線版（原始碼在 devourer-star，用 `build_offline.py` 打包） |
+| `guitar/` | 吉他譜編輯器離線版（公開版不含任何現成歌曲） |
 | `api/`、`vercel.json` | 後台，目前只有《歸雲劍影錄》使用 |
 
 **更新遊戲時，檔案要放進各自的資料夾，不要放在根目錄**，否則會蓋掉首頁。

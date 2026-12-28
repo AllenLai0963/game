@@ -1,0 +1,23 @@
+{
+ "name": "吉他譜編輯器",
+ "short_name": "吉他譜",
+ "description": "吉他六線譜編輯器",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#3b1f16",
+ "theme_color": "#3b1f16",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

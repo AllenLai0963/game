@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>Allen官方發佈頁面</title>
-<meta name="description" content="選一款遊戲開始玩：3D 武俠《歸雲劍影錄》、3D 太空冒險《噬星》。手機和電腦都能玩，存好後沒有網路也能玩。">
+<meta name="description" content="選一個開始：3D 武俠《歸雲劍影錄》、3D 太空冒險《噬星》，還有吉他譜編輯器。手機和電腦都能用，存好後沒有網路也能用。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1013"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Allen遊戲"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -27,6 +27,8 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 #wuxia{--sh:#0c2222f7;--btn:#f1d9a4;--on:#1b2a29;--r:2px}#wuxia picture img{object-position:14% 30%}
 #shixing{--sh:#060a16f7;--btn:#8ff4f7;--on:#06161c;--r:25px}
 #shixing{background:#0a0e1a}@media(max-aspect-ratio:1/1){#shixing picture{bottom:17%}#shixing::before{background:linear-gradient(to top,#0a0e1a 17.5%,#0a0e1abb 34%,transparent 60%)}}
+#guitar{--sh:#1c0c06fa;--btn:#e8452c;--on:#fff;--r:10px}#guitar h2{font-size:min(46px,12vw);letter-spacing:.03em;margin-right:-.03em}
+@media(max-height:480px){#guitar h2{font-size:32px}}
 .game:focus-visible{outline:3px solid var(--btn);outline-offset:-6px}
 .game:active .play{filter:brightness(.85)}
 #dots{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
@@ -39,11 +41,12 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 @media(prefers-reduced-motion:reduce){#dots i{transition:none}}
 </style></head><body>
 <h1>Allen官方發佈頁面</h1>
-<div id="stage"><main aria-label="左右滑動換遊戲">
+<div id="stage"><main aria-label="左右滑動切換">
 <a class="game" id="wuxia" href="wuxia/" draggable="false"><picture><img src="img/wuxia.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/wuxia-title.webp" alt="歸雲劍影錄" width="1134" height="214" draggable="false"></h2><p>3D 武俠。打怪升級，闖過十關，成為天下第一人。</p><span class="st" role="status"></span><span class="play">開始玩</span></div></a>
 <a class="game" id="shixing" href="shixing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/shixing-tall.webp"><img src="img/shixing.webp" alt="" draggable="false"></picture><div class="txt"><h2>噬星</h2><p>3D 太空冒險。駕駛太空艦走遍各大行星，擋下撞向地球的流浪行星。</p><span class="st" role="status"></span><span class="play">開始玩</span></div></a>
+<a class="game" id="guitar" href="guitar/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/guitar-tall.webp"><img src="img/guitar.webp" alt="" draggable="false"></picture><div class="txt"><h2>吉他譜編輯器</h2><p>自己編六線譜、和弦、刷法和簡譜，可以播放試聽，也能輸出 PDF。</p><span class="st" role="status"></span><span class="play">開始編譜</span></div></a>
 </main>
-<button class="arr" id="prev" aria-label="上一款遊戲" hidden>‹</button><button class="arr" id="next" aria-label="下一款遊戲">›</button><div id="dots"></div></div>
+<button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
 <script>
 // 左右滑動、箭頭、圓點、鍵盤都能換遊戲；記住上次停在哪一款
 {const m=document.querySelector('main'),L=[...m.children],D=document.getElementById('dots'),$=i=>document.getElementById(i),slow=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=0;
@@ -64,8 +67,9 @@ let mine=null;
 if(sw&&location.protocol.startsWith('http')){
  // 首頁更換前就來過的人，裝置裡還有舊的快取程式，會把每一頁都導回首頁；先等它換新
  mine=live('sw.js').then(r=>r.update().then(()=>live('sw.js')).catch(()=>r));
- mine.then(async()=>{for(const g of games){const s=g.querySelector('.st');s.textContent=navigator.onLine?'正在存進裝置…':'';try{await live(g.id+'/sw.js',g.id+'/');s.textContent='已存好，沒有網路也能玩'}catch{s.textContent=''}}}).catch(()=>{});
+ mine.then(async()=>{for(const g of games){const s=g.querySelector('.st');s.textContent=navigator.onLine?'正在存進裝置…':'';try{await live(g.id+'/sw.js',g.id+'/');s.textContent=g.id==='guitar'?'已存好，沒有網路也能用':'已存好，沒有網路也能玩'}catch{s.textContent=''}}}).catch(()=>{});
+ for(const g of games)g.dataset.play=g.querySelector('.play').textContent;
  for(const g of games)g.addEventListener('click',async e=>{if(!sw.controller||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();g.querySelector('.play').textContent='開啟中…';await wait(mine.catch(()=>{}),6000);location.href=g.href});
- addEventListener('pageshow',()=>games.forEach(g=>g.querySelector('.play').textContent='開始玩'));
+ addEventListener('pageshow',()=>games.forEach(g=>g.querySelector('.play').textContent=g.dataset.play));
 }
 </script></body></html>
