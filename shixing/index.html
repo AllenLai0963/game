@@ -11,7 +11,8 @@ button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #top{position:fixed;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}#top button{pointer-events:auto;display:flex;align-items:center;gap:7px;padding:0 15px 0 10px;font-weight:600}#menu{padding:0 16px!important}#top i{width:20px;height:20px;border-radius:50%}
-#pick{position:fixed;top:52px;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;touch-action:pan-x;scrollbar-width:none;z-index:3}
+#pick{position:fixed;top:52px;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px 6px;max-height:calc(100% - 60px);overflow-y:auto;padding:10px 12px;touch-action:pan-y;scrollbar-width:none;z-index:4}
+#pick[hidden]{display:none}body:has(#pick:not([hidden])) #info{display:none}
 #pick::-webkit-scrollbar{display:none}
 #pick button{flex:none;display:flex;align-items:center;gap:7px;padding:0 14px 0 9px;font-size:15px}
 #pick i{width:20px;height:20px;border-radius:50%}
@@ -1879,7 +1880,7 @@ function show(){
  [...$('pick').children].forEach((b,i)=>b.setAttribute('aria-current',W[i]===w||w===HOME&&!i));shut();
  const n=W[(W.indexOf(w)+1)%W.length];step.l='';$('era').hidden=$('fin').hidden=!w.times&&w!==HOME;$('era').textContent=TK.past||w===HOME?'回到現在':'5,000 年前';$('fin').textContent=w===HOME?'重播結局':'結局';$('go').onclick=()=>fly(n);saveGot();wxUI()}
 const panel=(p,b,v)=>{$(p).hidden=!v;$(b).setAttribute('aria-expanded',v)},shut=()=>{panel('pick','cur',false);panel('side','menu',false)};
-$('cur').onclick=()=>{const v=$('pick').hidden;shut();panel('pick','cur',v);if(v){const b=$('pick').querySelector('[aria-current=true]');$('pick').scrollLeft=b.offsetLeft-innerWidth/2+b.offsetWidth/2}};
+$('cur').onclick=()=>{const v=$('pick').hidden;shut();panel('pick','cur',v);if(v)$('pick').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})};
 $('menu').onclick=()=>{const v=$('side').hidden;shut();panel('side','menu',v)};
 const wxUI=()=>{$('wx').setAttribute('aria-pressed',!!storm);$('wx').textContent=storm?w.wx.nm:'極端天氣'};
 const load=n=>{cap('');if(!busy)$('wt').hidden=true;pend=null;$('hskip').hidden=true;HM.gy=0;HM.sn=1;HM.done=0;if(cine?.type==='home'){cam.fov=baseFov();cam.updateProjectionMatrix()}if(cine&&(cine.type==='suck'||cine.type==='wake'||cine.type==='home')){cine=null;hero.rotation.set(0,hero.rotation.y,0);sub.rotation.set(0,sub.rotation.y,0);if(!busy)$('fade').style.opacity=0}if(scope)setScope(false);w=n;storm=k=0;build();place();show()};
