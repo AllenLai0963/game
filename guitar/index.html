@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <script>if(location.protocol.startsWith("http"))navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15100d);--ink:light-dark(#1d1410,#f3ebe4);--mut:light-dark(#76665c,#a8978c);--line:light-dark(#a89a90,#5e5048);--wood:light-dark(#3b1f16,#26140e);--acc:#e8452c;--acc2:light-dark(#b3321d,#ff7a5f);--tint:light-dark(#fdf0ec,#2c1914);--tint2:light-dark(#fbd9d0,#4a231b);--key:light-dark(#f3eeea,#241b17);--keyb:light-dark(#e2d8d1,#3a2e28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -20,6 +20,8 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:42px;background:var
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header .home{flex:none;display:flex;align-items:center;justify-content:center;min-width:36px;height:44px;color:#fff;text-decoration:none;font-size:15px;white-space:pre;font-weight:700}
+@media(max-width:600px){header .home{font-size:28px;min-width:32px;margin-left:-8px}}
 </style>
 </head>
 <body>
@@ -27,8 +29,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <style>
 header{position:sticky;top:0;z-index:55;background:var(--wood);color:#f6ece4;height:48px;display:flex;align-items:center;overflow:hidden}
 header .wrap{display:flex;gap:16px;align-items:center;width:100%}
-header .home{flex:none;display:flex;align-items:center;justify-content:center;min-width:36px;height:44px;color:#fff;text-decoration:none;font-size:15px;white-space:pre;font-weight:700}
-@media(max-width:600px){header .home{font-size:28px;min-width:32px;margin-left:-8px}}
 header .brand{font-weight:900;font-size:30px;line-height:1;color:#fff;white-space:nowrap;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
 header label,header .trg{display:flex;align-items:center;gap:6px;font-size:13px;color:#e4cfc2;white-space:nowrap}
 header input{width:64px;height:30px;font-size:16px;background:#ffffff18;border:1px solid #ffffff30;border-radius:7px;padding:0 6px;color:#fff}
@@ -50,8 +50,8 @@ header label,header .trg{flex:none}header .brand{min-width:0}
 <style>
 main{padding:22px 0 10px}
 #sheet{--fs:15px;--cw:30px;--sh:28px;user-select:none;-webkit-user-select:none;width:max-content;max-width:100%;margin:0 auto}
-.row{display:flex;overflow-x:auto;margin-bottom:18px;padding-bottom:4px}
-.lab{flex:none;width:28px;display:grid;grid-template-rows:var(--chr,24px) repeat(6,var(--sh)) var(--rh,36px) 46px 24px}
+.row{display:flex;overflow-x:auto;margin-bottom:18px;padding-bottom:4px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.lab{flex:none;width:28px;display:grid;grid-template-rows:var(--chr,24px) repeat(6,var(--sh)) var(--rh,36px) var(--mlh,46px) var(--lyh,24px)}
 .lab i{display:grid;place-items:center;color:var(--mut);font:500 12px "JetBrains Mono",monospace;font-style:normal}
 .lab .ts{color:var(--ink);font-weight:700;align-self:end;line-height:24px}
 .meas{flex:none;display:flex;position:relative;padding:0 2px}
@@ -59,7 +59,7 @@ main{padding:22px 0 10px}
 .meas::before{left:0}.row>.meas:last-of-type::after{right:0}
 .meas.bad::before{border-color:var(--acc)}
 .warn{position:absolute;right:4px;top:3px;white-space:nowrap;font:700 11px/16px "Noto Sans TC";font-style:normal;color:#fff;background:var(--acc);padding:0 6px;border-radius:4px;cursor:pointer;z-index:2}
-.ev{flex:none;display:grid;grid-template-rows:var(--chr,24px) repeat(6,var(--sh)) var(--rh,36px) 46px 24px}
+.ev{flex:none;display:grid;grid-template-rows:var(--chr,24px) repeat(6,var(--sh)) var(--rh,36px) var(--mlh,46px) var(--lyh,24px)}
 .chc{font:700 14px/24px "Noto Sans TC",sans-serif;color:var(--acc2);white-space:nowrap;overflow:visible;padding-left:3px;cursor:pointer;border-radius:5px}
 .ev b{display:grid;place-items:center;font:700 var(--fs)/1 "JetBrains Mono",monospace;white-space:nowrap;cursor:pointer;background:linear-gradient(var(--line),var(--line)) center/100% 1.5px no-repeat}
 .ev b:not(:empty){background:linear-gradient(90deg,var(--line) calc(50% - .7em),transparent calc(50% - .7em),transparent calc(50% + .7em),var(--line) calc(50% + .7em)) center/100% 1.5px no-repeat}
@@ -98,8 +98,8 @@ main{padding:22px 0 10px}
 .ml .mn u{position:absolute;left:100%;text-decoration:none;padding-left:1px}
 .ml .mo{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;line-height:4px;font-style:normal;letter-spacing:-2px}
 .ml .acc{position:absolute;right:100%;top:-.35em;font-size:10px}
-.mlay{position:absolute;left:2px;bottom:0;height:70px;pointer-events:none}
-.mband{position:absolute;left:0;right:0;top:0;height:46px}.lband{position:absolute;left:0;right:0;top:46px;height:24px}
+.mlay{position:absolute;left:2px;bottom:0;height:calc(var(--mlh,46px) + var(--lyh,24px));pointer-events:none}
+.mband{position:absolute;left:0;right:0;top:0;height:var(--mlh,46px)}.lband{position:absolute;left:0;right:0;top:var(--mlh,46px);height:var(--lyh,24px)}
 .mn2,.lyn{position:absolute;top:2px;bottom:2px;pointer-events:auto;cursor:pointer;border-radius:5px}
 .mn2 .mnum{position:absolute;left:9px;top:9px;transform:translateX(-50%);font:600 15px/1 "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
 .mn2 .mnum u{position:absolute;left:100%;text-decoration:none;padding-left:1px}
@@ -130,6 +130,7 @@ body.pdfmode .mn2.on,body.pdfmode .lyn.on{outline:none!important;background:tran
   <div id="songhead">
     <div class="shrow"><input id="title" class="shtitle" aria-label="歌曲名" autocomplete="off"></div>
     <div class="shinfo"><label>1＝<input id="mkey" class="shk" aria-label="調號" placeholder="C" autocomplete="off"></label><span>速度：♩＝<b id="shtempo"></b></span><span id="capo"></span><label>男調：<input id="km" class="shk" aria-label="男調" placeholder="—" autocomplete="off"></label><label>女調：<input id="kf" class="shk" aria-label="女調" placeholder="—" autocomplete="off"></label></div>
+    <div class="showopt"><span>顯示：</span><label><input type="checkbox" id="sh_lab" checked>行首標示</label><label><input type="checkbox" id="sh_cd" checked>和弦按法</label><label><input type="checkbox" id="sh_tab" checked>六線譜</label><label><input type="checkbox" id="sh_rh" checked>刷法</label><label><input type="checkbox" id="sh_mel" checked>簡譜</label></div>
   </div><div id="sheet" aria-label="六線譜"></div>
 </div></main>
 
@@ -148,6 +149,16 @@ body.pdfmode .mn2.on,body.pdfmode .lyn.on{outline:none!important;background:tran
 .padin.nonav .padr{height:auto;max-height:58vh}   /* 設定：隱藏方向鍵，面板放大 */
 #gs.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:24px;padding:4px 2px 8px}
 #songhead{text-align:center;padding:10px 0 4px;margin-bottom:28px}
+#sheet.h-tab .ev>b,#sheet.h-tab .lab i:not(.tl2):not(.ts),#sheet.h-tab .meas::before,#sheet.h-tab .row>.meas:last-of-type::after{visibility:hidden}
+#sheet.h-rh .rh{visibility:hidden}
+#sheet.h-lab .lab{width:0;visibility:hidden;overflow:hidden}
+#sheet.h-cd .cbx svg{display:none}
+#sheet.h-mel .mband{display:none}#sheet.h-ly .lband{display:none}
+#sheet.h-mel .lab .tl2:first-of-type{visibility:hidden}
+.showopt{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:600 14px "Noto Sans TC",sans-serif;color:var(--mut)}
+.showopt label{display:flex;align-items:center;gap:4px;cursor:pointer}.showopt input{width:18px;height:18px;accent-color:var(--acc)}
+body.pdfmode .showopt{display:none}
+@media print{.showopt{display:none}}
 .shrow{display:flex;justify-content:center;align-items:baseline;gap:4px}
 .shl{font:700 16px "Noto Sans TC",sans-serif;color:var(--mut)}
 .shtitle{font:900 28px/1.2 "Noto Sans TC",sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1.5px dashed transparent;text-align:center;width:12em;max-width:70vw;padding:0 4px}
@@ -163,6 +174,7 @@ body.pdfmode .meas.cm .ev b{background-color:transparent!important}
 body.pdfmode .on,body.pdfmode .ev b.on,body.pdfmode .chc.on,body.pdfmode .rh.on,body.pdfmode .ml.on,body.pdfmode .ly.on{outline:none!important;background:transparent!important;color:inherit!important}
 body.pdfmode .ev.ms,body.pdfmode .ev.cc{background:transparent!important}
 body.pdfmode .ev.pl::after{display:none}
+body.pdfmode #sheet{max-width:none!important;width:max-content!important;zoom:1!important}body.pdfmode .row{overflow:visible!important}
 #pdfbusy{position:fixed;inset:0;z-index:80;background:#0006;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700}
 @media print{
   @page{size:A4 portrait;margin:12mm}
@@ -301,7 +313,7 @@ body.pdfmode .capb{display:none}
 
   <div class="grp" id="gs">
     <select id="tuning" style="display:none"><option value="std">std</option></select>
-    <label class="nrow">每行小節<input type="number" class="num" id="vper" min="1" max="8" step="1" inputmode="numeric"><span class="u">小節</span><output id="oper" hidden></output></label>
+    <label class="nrow">每行小節<input type="number" class="num" id="vper" min="0" max="8" step="1" inputmode="numeric"><span class="u">0＝自動</span><output id="oper" hidden></output></label>
     <label class="nrow">弦距<input type="number" class="num" id="vsh" min="12" max="48" step="1" inputmode="numeric"><span class="u">px</span><output id="osh" hidden></output></label>
     <label class="nrow">數字大小<input type="number" class="num" id="vfs" min="10" max="30" step="1" inputmode="numeric"><span class="u">px</span><output id="ofs" hidden></output></label>
     <label class="nrow">數字寬度<input type="number" class="num" id="vcw" min="6" max="40" step="1" inputmode="numeric"><span class="u">px</span><output id="ocw" hidden></output></label>
@@ -567,16 +579,21 @@ function calcXW(r,per){
 function render(){
   S.m.forEach(migM);clampMn();
   const tu=tun(),per=S.view.per,G=grpQ(),MQ=mQ(),inSel=new Set(multi()?rng().map(x=>x.join(':')):[]);let h='';
-  const lab=t=>`<div class="lab"><i class="ts">${t}</i>${tu.map(m=>`<i>${NN[m%12]}</i>`).join('')}<i></i><i class="tl2">旋律</i><i class="tl2">歌詞</i></div>`;
+  const lab=t=>`<div class="lab"><i class="ts">${t}</i>${tu.map(m=>`<i>${NN[m%12]}</i>`).join('')}<i></i><i class="tl2"></i><i class="tl2"></i></div>`;
   /* 每一行一樣寬：先算每行自然寬度，再把不足的寬度依比例分給該行的每一格 */
-  const RX_={};{const all=[];for(let r=0;r<S.m.length;r+=per){const o=calcXW(r,per);RX_[r]=o.XW;all.push([r,o.tot])}
-    const full=r=>r+per<=S.m.length||all.length===1,target=Math.max(0,...all.filter(([r])=>full(r)).map(x=>x[1]));
+  /* 每行幾個小節：設定 0＝自動，依畫面寬度能放幾個就放幾個 */
+  const RR=[],PC={};if(per>0){for(let r=0;r<S.m.length;r+=per)RR.push([r,Math.min(per,S.m.length-r)])}
+  else{let avail=1000;try{avail=Math.max(300,(sheet.parentElement.clientWidth||1000)-48)}catch(e){}let r=0,w=0,n=0;
+    for(let i=0;i<S.m.length;i++){const mw=calcXW(i,1).tot+6;if(n&&w+mw>avail){RR.push([r,n]);r=i;w=0;n=0}w+=mw;n++}if(n)RR.push([r,n])}
+  RR.forEach(([r,c])=>PC[r]=c);
+  const RX_={};{const all=[];for(const [r,pc] of RR){const o=calcXW(r,pc);RX_[r]=o.XW;all.push([r,o.tot])}
+    const full=r=>r+PC[r]<S.m.length||(per>0&&PC[r]===per)||all.length===1,target=Math.max(0,...all.filter(([r])=>full(r)).map(x=>x[1]));
     all.forEach(([r,tot])=>{if(!full(r))return;const ex=target-tot;if(ex<=.5)return;const XW=RX_[r];let base=0;
-      S.m.slice(r,r+per).forEach(m=>m.ev.forEach(e=>base+=wU(e.d)*S.view.cw));
-      S.m.slice(r,r+per).forEach((m,j)=>m.ev.forEach((e,ei)=>{const kk=(r+j)+':'+ei;XW[kk]=(XW[kk]||0)+ex*(wU(e.d)*S.view.cw)/base}))})}
-  for(let r=0;r<S.m.length;r+=per){
+      S.m.slice(r,r+PC[r]).forEach(m=>m.ev.forEach(e=>base+=wU(e.d)*S.view.cw));
+      S.m.slice(r,r+PC[r]).forEach((m,j)=>m.ev.forEach((e,ei)=>{const kk=(r+j)+':'+ei;XW[kk]=(XW[kk]||0)+ex*(wU(e.d)*S.view.cw)/base}))})}
+  for(const [r,per] of RR){
     {let st=1,bm=0,hc=0;S.m.slice(r,r+per).forEach(m=>m.ev.forEach(e=>{if(e.ch)hc=1;if(e.s==='P')st=Math.max(st,pkParts(e).length);bm=Math.max(bm,beamsOf(e.d,e.trip))}));
-     h+=`<div class="row" style="--chr:${hc?76:24}px;--rh:${Math.max(34,st*11)+3+bm*4}px;--bh:${bm*4+1}px">`+lab('')}
+     const SW=showOpt();h+=`<div class="row" style="--chr:${hc&&SW.cd?76:24}px;--rh:${SW.rh?Math.max(34,st*11)+3+bm*4:0}px;--bh:${bm*4+1}px">`+lab('')}
     /* 和弦圖不要擠在一起：兩個和弦太近時，把前一個和弦後面那格加寬 */
     const XW=RX_[r];
     S.m.slice(r,r+per).forEach((m,j)=>{const mi=r+j,diff=sumD(m)-MQ;let t=0,cross=false;m.ev.forEach(e=>{if(!legal(t,e.d))cross=true;t+=e.d});t=0;const bad=Math.abs(diff)>EPS||cross;
@@ -599,11 +616,20 @@ function render(){
     if(r+per>=S.m.length)h+='<button class="addm" data-a="addend" aria-label="在最後加一小節">＋</button>';
     h+='</div>';
   }
-  sheet.innerHTML=h;applyView();renderPad();
+  sheet.innerHTML=h;applyView();fitSheet();renderPad();
   $('ascii').value=ascii();save();
   window.claude?.hot?.snapshot?.(()=>({S,cur}));
 }
-function applyView(){const v=S.view;['fs','cw','sh'].forEach(k=>sheet.style.setProperty('--'+k,v[k]+'px'));
+const showOpt=()=>Object.assign({lab:1,cd:1,tab:1,rh:1,mel:1},S.show||{},{ly:1});   /* 和弦名稱與歌詞一律顯示 */
+/* 譜太寬時整份等比例縮小到放得下，避免出現左右拉桿 */
+function fitSheet(){try{fitSheet0()}catch(e){}}
+function fitSheet0(){if(document.body.classList.contains('pdfmode')){sheet.style.zoom='';return}sheet.style.zoom='';
+  const avail=(sheet.parentElement?sheet.parentElement.clientWidth:window.innerWidth)-8;let w=0;sheet.querySelectorAll('.row').forEach(r=>{w=Math.max(w,r.scrollWidth)});
+  if(w>avail&&avail>200)sheet.style.zoom=(avail/w).toFixed(3)}
+try{window.addEventListener('resize',()=>{clearTimeout(window._fitT);window._fitT=setTimeout(fitSheet,120)})}catch(e){}
+function applyView(){const v=S.view,SW=showOpt();['fs','cw','sh'].forEach(k=>sheet.style.setProperty('--'+k,(k==='sh'&&!SW.tab?0:v[k])+'px'));
+  sheet.style.setProperty('--mlh',SW.mel?'46px':'0px');sheet.style.setProperty('--lyh',SW.ly?'24px':'0px');
+  ['lab','cd','tab','rh','mel'].forEach(k=>{sheet.classList.toggle('h-'+k,!SW[k]);const c=$('sh_'+k);if(c)c.checked=!!SW[k]});
   [['per',''],['fs','px'],['cw','px'],['sh','px']].forEach(([k,u])=>{$('v'+k).value=v[k];$('o'+k).textContent=v[k]+u})}
 function renderPad(){
   if(!$('roots').options.length){$('roots').innerHTML=NN.map(n=>`<option value="${n}">${n}</option>`).join('');
@@ -648,7 +674,7 @@ function pickList(id,val,keep){const L=patList(),KEEP='只換指法（保留原�
     +gh('刷',L.filter(x=>x.md==='s'&&!x.u))+gh('彈（分解）',L.filter(x=>x.md==='p'&&!x.u))+gh('我存的',L.filter(x=>x.u));
 }
 function ascii(){
-  const tu=tun(),per=S.view.per,lab=tu.map(m=>NN[m%12].padEnd(2,' '));const out=[];
+  const tu=tun(),per=S.view.per||4,lab=tu.map(m=>NN[m%12].padEnd(2,' '));const out=[];
   for(let r=0;r<S.m.length;r+=per){
     const L=['  ',...lab.map(l=>l+'|'),'  '];
     S.m.slice(r,r+per).forEach(m=>{
@@ -944,7 +970,7 @@ async function printPDF(){
     const dl=await window.claude?.use?.('downloads');if(!dl){flash('tmsg','這裡不能下載檔案，請在 claude.ai 開啟');return}
     await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    selA=null;render();document.body.classList.add('pdfmode');
+    selA=null;document.body.classList.add('pdfmode');render();sheet.style.zoom='';
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(r=>setTimeout(r,60));
     const parts=[$('songhead'),...$('sheet').querySelectorAll('.row')].filter(x=>x.offsetHeight);
     const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),PW=210,PH=297,M=12,W=PW-2*M;let y=M,first=true;
@@ -1004,12 +1030,13 @@ $('gc').addEventListener('change',ev=>{const id=ev.target.id;
   if(id==='beats'){selBeats=+ev.target.value;return}
   if(id==='cpat'){selPat=ev.target.value;return}
   sel={r:$('roots').value,q:$('quals').value,b:$('bass').value};renderPad();playCol(voice(chName())||[],ac().currentTime)});
-['per','fs','cw','sh'].forEach(k=>$('v'+k).addEventListener('input',ev=>{const el=ev.target,v=+el.value;if(!el.value||v<+el.min||v>+el.max)return;S.view[k]=v;if(k==='per')render();else{applyView();save()}}));
+['per','fs','cw','sh'].forEach(k=>$('v'+k).addEventListener('input',ev=>{const el=ev.target,v=+el.value;if(!el.value||v<+el.min||v>+el.max)return;S.view[k]=v;render()}));   /* 改寬度、字大小也重排（自動每行小節會跟著變） */
 $('play').addEventListener('click',play);
 document.querySelector('header').addEventListener('click',ev=>{const b=ev.target.closest('[data-tr]');if(b)transpose(+b.dataset.tr)});
 $('tempo').addEventListener('change',ev=>{S.tempo=Math.max(30,Math.min(300,+ev.target.value||84));ev.target.value=S.tempo;$('shtempo').textContent=S.tempo;render()});
 ['title','km','kf'].forEach(id=>$(id).addEventListener('input',ev=>{S[id]=ev.target.value;save()}));
-$('mkey').addEventListener('input',ev=>{S.mkey=ev.target.value;save();updCapo()});['km','kf'].forEach(id=>$(id).addEventListener('input',updCapo));
+$('mkey').addEventListener('input',ev=>{S.mkey=ev.target.value;save();updCapo()});
+['lab','cd','tab','rh','mel'].forEach(k=>$('sh_'+k).addEventListener('change',ev=>{S.show=Object.assign(showOpt(),{[k]:ev.target.checked?1:0});save();render()}));['km','kf'].forEach(id=>$(id).addEventListener('input',updCapo));
 function setMini(on){$('pad').classList.toggle('mini',on);document.body.classList.toggle('padmini',on);$('padmin').textContent=on?'▴':'▾';try{localStorage.setItem('gtab.padmini',on?'1':'')}catch(e){}}
 $('padmin').addEventListener('click',()=>setMini(!$('pad').classList.contains('mini')));
 try{if(localStorage.getItem('gtab.padmini'))setMini(true)}catch(e){}
@@ -1061,7 +1088,7 @@ function fromV2(o){
       return{ev}})};
 }
 function sample(){
-  S={v:3,title:'範例',tempo:84,tuning:'std',ts:'4/4',tr:0,wv:4,view:{per:2,fs:15,cw:13,sh:18},m:[]};
+  S={v:3,title:'範例',tempo:84,tuning:'std',ts:'4/4',tr:0,wv:4,view:{per:0,fs:10,cw:10,sh:10},wv:5,m:[]};
   const arp=(ch,ns)=>{const m={ev:ns.map(([s,f])=>{const e=blank(.5);e.n[s]=f;e.s='P';return e})};m.ev[0].ch=ch;return m};
   S.m.push(arp('Am',[[4,'0'],[3,'2'],[2,'2'],[1,'1'],[0,'0'],[1,'1'],[2,'2'],[3,'2']]));
   S.m.push(arp('C',[[4,'3'],[3,'2'],[2,'0'],[1,'1'],[0,'0'],[1,'1'],[2,'0'],[3,'2']]));
@@ -1072,13 +1099,12 @@ function sample(){
   applyPattern({md:'s',p:'D-DUXUDUD-DUXUDU'},5,0,4,'E7');
   return S;
 }
-{const _r=render;render=function(){_r.apply(this,arguments);try{updDotBtn()}catch(e){}}}
 function start(d){
   S=null;if(d&&d.S){S=d.S.v===3?d.S:(d.S.m?fromV2(d.S):null);if(S&&d.S.v===3&&d.cur)cur=Object.assign({m:0,e:0,s:5,row:'n'},d.cur)}
   if(!S){try{const o=JSON.parse(localStorage.getItem('gtab.v3'));if(o&&o.v===3)S=o}catch(e){}}
   if(!S){try{const o=JSON.parse(localStorage.getItem('gtab.v2'));if(o&&o.m)S=fromV2(o)}catch(e){}}
   if(!S||!S.m||!S.m.length)S=sample();
-  S.view=Object.assign({per:2,fs:15,cw:18,sh:18},S.view||{});if(!S.wv){S.wv=1;S.view.cw=18}if(S.wv<2){S.wv=2;S.view.sh=S.view.fs+3}if(S.wv<3){S.wv=3;S.view.cw=Math.round(S.view.fs*.65)}if(S.wv<4){S.wv=4;S.view.cw=Math.round(S.view.fs*.85)}S.ts='4/4';S.tuning='std';
+  S.view=Object.assign({per:0,fs:10,cw:10,sh:10},S.view||{});if(!S.wv){S.wv=1;S.view.cw=18}if(S.wv<2){S.wv=2;S.view.sh=S.view.fs+3}if(S.wv<3){S.wv=3;S.view.cw=Math.round(S.view.fs*.65)}if(S.wv<4){S.wv=4;S.view.cw=Math.round(S.view.fs*.85)}if(S.wv<5){S.wv=5;Object.assign(S.view,{per:0,fs:10,cw:10,sh:10})}S.ts='4/4';S.tuning='std';
   fix();showGrp('n');sync();render();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
