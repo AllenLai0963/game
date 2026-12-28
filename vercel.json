@@ -1,7 +1,12 @@
 {
-  "buildCommand": "mkdir -p public && cp index.html sw.js manifest.webmanifest icon-180.png icon-512.png public/",
+  "buildCommand": "rm -rf public && mkdir -p public && cp -r index.html sw.js manifest.webmanifest icon-180.png icon-512.png img wuxia shixing public/",
   "outputDirectory": "public",
   "framework": null,
   "installCommand": "",
-  "rewrites": [{ "source": "/admin", "destination": "/api/admin" }]
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/admin"
+    }
+  ]
 }

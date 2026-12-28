@@ -1,13 +1,13 @@
 {
- "name": "歸雲劍影錄",
- "short_name": "歸雲劍影錄",
- "description": "3D 開放地圖武俠遊戲",
+ "name": "Allen官方發佈頁面",
+ "short_name": "Allen遊戲",
+ "description": "選一款遊戲開始玩",
  "lang": "zh-Hant",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#102c2d",
- "theme_color": "#102c2d",
+ "background_color": "#0b1013",
+ "theme_color": "#0b1013",
  "icons": [
   {
    "src": "icon-180.png",
