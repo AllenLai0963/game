@@ -25,8 +25,15 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 .st{font-size:13px;color:var(--dim);min-height:1.5em}
 .play{margin-top:8px;min-height:50px;min-width:190px;padding:0 28px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;background:var(--btn);color:var(--on);border-radius:var(--r)}
 #wuxia{--sh:#0c2222f7;--btn:#f1d9a4;--on:#1b2a29;--r:2px}#wuxia picture img{object-position:14% 30%}
-#shixing{--sh:#060a16f7;--btn:#8ff4f7;--on:#06161c;--r:25px}
-#shixing{background:#0a0e1a}@media(max-aspect-ratio:1/1){#shixing picture{bottom:17%}#shixing::before{background:linear-gradient(to top,#0a0e1a 17.5%,#0a0e1abb 34%,transparent 60%)}}
+#shixing{--sh:#060a16f7;--btn:#5ff3ee;--on:#04141a;--r:0;background:#0a0e1a}#shixing h2 img{width:min(236px,62vw)}
+#shixing .play{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+#shixing .play::before{content:"";margin-right:12px;border:8px solid transparent;border-left:13px solid;border-right:0}
+/* 直式：圖在上、字在下；橫式：字在左邊的星空裡 */
+@media(max-aspect-ratio:1/1){#shixing picture{bottom:17%}#shixing::before{background:linear-gradient(to top,#0a0e1a 17.5%,#0a0e1acc 32%,transparent 50%)}}
+@media(max-aspect-ratio:1/1) and (max-height:640px){#shixing h2 img{width:150px}#shixing .txt{padding-bottom:46px;gap:2px}#shixing .st{min-height:0}}
+@media(min-aspect-ratio:1/1){#shixing{justify-content:center}#shixing picture img{object-position:82% 50%}#shixing::before{background:linear-gradient(to right,#060a16e6,#060a1699 28%,transparent 52%)}
+#shixing .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#shixing h2 img{width:clamp(150px,18vw,340px)}#shixing .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){#shixing picture img{object-position:56% 50%}}
 #guitar{--sh:#1c0c06fa;--btn:#e8452c;--on:#fff;--r:10px}#guitar h2{font-size:min(46px,12vw);letter-spacing:.03em;margin-right:-.03em}
 @media(max-height:480px){#guitar h2{font-size:32px}}
 .game:focus-visible{outline:3px solid var(--btn);outline-offset:-6px}
@@ -43,7 +50,7 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 <h1>Allen官方發佈頁面</h1>
 <div id="stage"><main aria-label="左右滑動切換">
 <a class="game" id="wuxia" href="wuxia/" draggable="false"><picture><img src="img/wuxia.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/wuxia-title.webp" alt="歸雲劍影錄" width="1134" height="214" draggable="false"></h2><p>3D 武俠。打怪升級，闖過十關，成為天下第一人。</p><span class="st" role="status"></span><span class="play">開始玩</span></div></a>
-<a class="game" id="shixing" href="shixing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/shixing-tall.webp"><img src="img/shixing.webp" alt="" draggable="false"></picture><div class="txt"><h2>噬星</h2><p>3D 太空冒險。駕駛太空艦走遍各大行星，擋下撞向地球的流浪行星。</p><span class="st" role="status"></span><span class="play">開始玩</span></div></a>
+<a class="game" id="shixing" href="shixing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/shixing-tall.webp"><img src="img/shixing.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/shixing-title.webp" alt="噬星" width="966" height="406" draggable="false"></h2><p>駕駛太空艦，穿越能量環<br>阻止噬星撞向地球。</p><span class="st" role="status"></span><span class="play">開始遊戲</span></div></a>
 <a class="game" id="guitar" href="guitar/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/guitar-tall.webp"><img src="img/guitar.webp" alt="" draggable="false"></picture><div class="txt"><h2>吉他譜編輯器</h2><p>自己編六線譜、和弦、刷法和簡譜，可以播放試聽，也能輸出 PDF。</p><span class="st" role="status"></span><span class="play">開始編譜</span></div></a>
 </main>
 <button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
