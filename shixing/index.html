@@ -93,6 +93,44 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:line
 @media(orientation:portrait) and (max-height:819px){
  #info,body:has(#go:not([hidden])) #info{bottom:auto;top:66px;left:12px;max-width:calc(100vw - 24px)}
 }
+/* 前窗投影，中央保留給能量環與實體能量管 */
+#glassHUD{position:fixed;inset:0;pointer-events:none;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;padding: max(12px,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-left));color:#ecfdff;text-shadow:0 1px 2px #00131d,0 0 4px #00131d,0 0 9px #00131d}
+#glassHUD section{text-align:left;position:relative;width:min(35vw,240px);padding:9px 12px 11px;border-top:1px solid #bafaffcb;border-bottom:1px solid #8eeef960;background:linear-gradient(115deg,#01202f99,#06233960 60%,#b5fcff1c);box-shadow:inset 0 0 20px #78efff12;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
+#glassHUD section:before{content:"";position:absolute;inset:0 auto auto 0;width:22px;height:9px;border-left:2px solid #98fcff;border-top:2px solid #98fcff}
+#glassHUD header{display:flex;align-items:center;gap:7px;color:#a6faff;font-size:13px;font-weight:600;letter-spacing:.12em}
+#glassHUD header:after{content:"";height:6px;width:22px;transform:skew(-28deg);background:repeating-linear-gradient(90deg,#9afaff 0 3px,transparent 3px 6px);margin-left:auto}
+#glassHUD canvas{position:static;width:100%;height:auto;filter:drop-shadow(0 1px 2px #001a28)}
+#glassHUD strong{font-size:clamp(23px,3vw,34px);display:block;line-height:1.25;margin:3px 0 5px;letter-spacing:.06em}
+#glassHUD small{display:block;white-space:pre-line;font-size:clamp(12px,1.3vw,15px);font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
+#glassHUD #origin{text-align:center;font-size:12px;color:#dbfdff}
+body.cab #top{top:max(12px,env(safe-area-inset-top))}
+body.cab #en{background:#02162069;border:0;border-radius:4px;box-shadow:none;backdrop-filter:none;padding:5px 12px 12px}
+body.cab #en:after{bottom:4px}
+body.cab #cabin{bottom:max(12px,env(safe-area-inset-bottom))}
+body.cab #ct{background:#02141ec9;border-radius:5px;font-size:14px;border-left:2px solid #90faff;padding:5px 12px;margin-bottom:8px}
+body.cab #cabin button{min-height:46px;border-radius:9px;font-size:16px}
+body.cab #launch{background:linear-gradient(110deg,#bafcff,#54dde5);color:#032231;border-color:#d3ffff;box-shadow:0 0 20px #5fefff4d}
+body.cab #skip{background:#04172199;border-color:#bafaff88}
+@media(orientation:portrait){
+ #glassHUD{padding-top:calc(max(12px,env(safe-area-inset-top)) + 48px)}
+ #glassHUD section{width:44vw;padding:6px 9px 8px}
+ #glassHUD canvas{max-height:10vh}
+}
+@media(max-height:540px){
+ #glassHUD section{width:26vw;padding:5px 8px}
+ #glassHUD canvas{max-height:19vh}
+ #glassHUD strong{font-size:21px}
+ #glassHUD small,#glassHUD header{font-size:12px}
+ body.cab #cabin{display:flex;justify-content:space-between;align-items:end;bottom:6px}
+ body.cab #ct{margin:0;font-size:12px}
+ body.cab #cabin button{font-size:14px;padding:0 12px}
+}
+@media(orientation:portrait) and (max-width:350px){
+ #glassHUD section{padding:5px 6px}
+ #glassHUD header{font-size:12px}
+ #glassHUD strong{font-size:21px}
+ #glassHUD small{font-size:11px}
+}
 </style><script>
 if(location.protocol==='https:'&&!/claude/.test(location.hostname)||window.__pwa){
  for(const[t,a]of[['link',{rel:'manifest',href:'manifest.webmanifest'}],['link',{rel:'icon',href:'icon-180.png'}],['link',{rel:'apple-touch-icon',href:'icon-180.png'}],['meta',{name:'apple-mobile-web-app-capable',content:'yes'}],['meta',{name:'mobile-web-app-capable',content:'yes'}],['meta',{name:'apple-mobile-web-app-title',content:'噬星'}],['meta',{name:'apple-mobile-web-app-status-bar-style',content:'black-translucent'}],['meta',{name:'theme-color',content:'#050810'}]]){const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.append(e)}
@@ -109,7 +147,11 @@ if(location.protocol==='https:'&&!/claude/.test(location.hostname)||window.__pwa
 <button id="go" hidden></button><div id="cap" role="status" hidden></div><div id="find"></div>
 <div id="scope" hidden><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="97"/><path d="M-97 0H-14M14 0H97M0-97V-14M0 14V97M-50-4V4M50-4V4M-4-50H4M-4 50H4"/><circle r="50" stroke-dasharray="1.5 4"/></svg>
 <div id="read"><b id="tn"></b><span id="tf"></span></div>
-<div id="bar"><button id="zo" aria-label="縮小">−</button><output id="zx"></output><button id="zi" aria-label="放大">＋</button><button id="nx">下一顆</button><button id="cl">收起</button></div></div><div id="cabin" hidden><p id="ct"></p><div><button id="launch"></button><button id="skip">跳過</button></div></div>
+<div id="bar"><button id="zo" aria-label="縮小">−</button><output id="zx"></output><button id="zi" aria-label="放大">＋</button><button id="nx">下一顆</button><button id="cl">收起</button></div></div><div id="cabin" hidden>
+<aside id="glassHUD">
+ <section><header>航線圖</header><canvas id="routeHUD" width="512" height="218"></canvas><small id="origin"></small></section>
+ <section><header id="flightStage"></header><strong id="targetName"></strong><small id="targetData"></small></section>
+</aside><p id="ct"></p><div><button id="launch"></button><button id="skip">跳過</button></div></div>
 <canvas id="warp" hidden></canvas><div id="wt" hidden></div><div id="fade">載入中…</div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -196,7 +238,7 @@ const W=[
 {const d=W[W.length-1];W.push({...d,id:'solar',quake:3,gate:[3,42],back:[-1.5,-94],goal:'跳回太空艦',dim:1,hl:.3,nm:'噬星・太陽旁',dot:'#ff8a1c',fact:'噬星被吸到太陽旁邊，正在崩解',note:'沿著原來的島跳回太空艦，架設穿越環逃回地球。',stars:0,haze:.3,sky:['#3a0d02','#b8420a'],fog:[70,1500],sun:['#ffb35c',3.1,[0,.5,-.8],.08],amb:['#ff9a4a','#ff5a1a',1.5],tags:[]})}
 
 
-/* ===== 四大衛星：接在各自的行星後面，只有仿造的能量環，沒有能量 ===== */
+/* ===== 四大衛星：排在各自的行星前面，只有仿造的能量環，沒有能量 ===== */
 const calC=makeCraters(43,170,1150,5,70),calB=calC.filter((_,i)=>i%5===0),tiaC=makeCraters(61,90,1150,5,60).filter(([x,,R])=>Math.abs(x)>95+R);
 const SPIRE=(()=>{const r=rng(37),a=[];let g=0;while(a.length<46&&g++<4000){const q=r()*6.283,d=34+r()**.7*240,x=-20+Math.cos(q)*d,z=-110+Math.sin(q)*d,k=.55+r()**2*1.5;if(Math.abs(x+20)<30&&z>-215&&z<-20)continue;if(a.some(p=>Math.hypot(p[0]-x,p[1]-z)<13))continue;a.push([x,z,3.1*k,13*k])}return a})();
 /* 不規則蜂巢：回傳 [到邊界的距離, 格子亂數] */
@@ -224,7 +266,7 @@ const lakeD=(x,z)=>Math.hypot((x-LAKE[0])*.8,z-LAKE[1])/LAKE[2]+(fbm(x*.025+3,z*
  h:(x,z)=>{const[e,n]=cellAt(x/64,z/64),s=Math.hypot(x-10,z+118),k=.25+.75*sm((s-62)/60);let h=k*(12.5*(1-sm(e/.42))**1.35-5*sm((e-.2)/.6)+n*4.5)+fbm(x*.03,z*.03)*2.2;const q=Math.abs(x*.8+z*.35+235+Math.sin(z*.01)*22);h+=(.3+.7*sm((s-70)/70))*(20*Math.exp(-((q/22)**2))-13*Math.exp(-((q/8)**2)));h+=sm((-z-700)/300)*50*ridge(x*.006,z*.006);for(const[a,b,v]of PLUME){const d=Math.hypot(x-a,z-b)/(34*v);if(d<1.6)h+=d<1?9*sm(d)-3:6*(1-sm((d-1)/.6))}return h},
  paint:(x,z,h,c)=>{const[e]=cellAt(x/64,z/64),n=fbm(x*.02,z*.02);if(e<.24)c.lerp(C('#a9cbd0'),sm((.24-e)*6)*.9);if(n>.55)c.lerp(C('#fff4ee'),sm((n-.55)*8)*.7);for(const[a,b,v]of PLUME){const u=(x-a)*.86+(z-b)*.5,q=-(x-a)*.5+(z-b)*.86;if(u>-20){const wd=(10+u*.2)*v;c.lerp(C('#3a2f30'),clamp(Math.exp(-((q/wd)**2))*sm((u+20)/30)*(1-sm((u-150*v)/140))*(.55+fbm(x*.05,z*.05)*.8),0,.85))}}for(const[a,b]of[[-60,-60],[62,-120],[40,-30],[-48,-170]]){const u=(x-a)*.86+(z-b)*.5,q=-(x-a)*.5+(z-b)*.86;if(u>-4&&u<62)c.lerp(C('#4a3b3b'),clamp(Math.exp(-((q/(2.5+u*.13))**2))*sm((u+4)/8)*(1-sm((u-28)/34))*(.45+fbm(x*.12,z*.12)*.75),0,.75))}},
  tags:[['氮氣噴流 約 8 km',PLUME[0][0],150,PLUME[0][1]],['哈密瓜皮地形',-45,14,-150]],
- wx:{nm:'氮霜飛雪',n:900,v:[9,-2.4,4],c:'#fff0ea',size:4,fog:[6,190],sky:['#1a2a44','#7f95b4'],wind:[.4,0],dim:.75}}].forEach((m,i)=>W.splice(W.findIndex(q=>q.id===['jupiter','saturn','uranus','neptune'][i])+1,0,m));
+ wx:{nm:'氮霜飛雪',n:900,v:[9,-2.4,4],c:'#fff0ea',size:4,fog:[6,190],sky:['#1a2a44','#7f95b4'],wind:[.4,0],dim:.75}}].forEach((m,i)=>W.splice(W.findIndex(q=>q.id===['jupiter','saturn','uranus','neptune'][i]),0,m));
 
 /* ---------- 渲染器與共用資源 ---------- */
 let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('fade').textContent='這個瀏覽器無法顯示 3D 畫面。';throw e}
@@ -363,24 +405,34 @@ const t=n/8,bx=mix(206,122,t),by=mix(58,176,t),q=mix(9,30,t);x.strokeStyle=x.fil
 x.fillStyle='#8ff4f7';for(let i=0;i<9;i++)i<=n?x.fillRect(36+i*21,284,11,11):x.fillRect(40+i*21,288,3,3);return new THREE.CanvasTexture(c)};
 /* 能量環：內徑約 15 公尺，比翼展約 11 公尺的太空艦大。未啟動時是暗的 */
 const RING=2.1,RINGY=4.4*RING;
-const makeGate=human=>{const G=new THREE.Group(),m=human?mat('#d8d8d2',{metalness:.3}):mat('#25323a',{metalness:.6,roughness:.4}),e=new THREE.MeshBasicMaterial({color:'#8ff4f7'});
-// Inlaid rails and nine segmented housings, instanced for mobile.
-const alloy=mat(human?'#384758':'#15232f',{metalness:.55,roughness:.42});
-add(G,new THREE.TorusGeometry(4,.48,12,72),m,0,4.4,0);
-add(G,new THREE.TorusGeometry(4.12,.13,8,72),alloy,0,4.4,.39);
-add(G,new THREE.TorusGeometry(3.81,.057,6,72),e,0,4.4,.45).castShadow=false;
-const brackets=new THREE.InstancedMesh(box(.12,.48,.09),alloy,54);
-const pins=new THREE.InstancedMesh(box(.095,.13,.07),e,54);
-const part=new THREE.Object3D();
-for(let i=0;i<54;i++){
- const a=(i+.5)*Math.PI/27+Math.PI/2;
- part.rotation.z=a-Math.PI/2;
- part.position.set(Math.cos(a)*4.15,4.4+Math.sin(a)*4.15,.47);
- part.updateMatrix();brackets.setMatrixAt(i,part.matrix);
- part.position.z+=.07;part.updateMatrix();pins.setMatrixAt(i,part.matrix);
-}
-G.add(brackets,pins);const t=add(G,new THREE.TorusGeometry(3.62,.1,8,48),e,0,4.4,0);t.castShadow=false;
-for(let i=0;i<9;i++){const a=i*.698+Math.PI/2,k=add(G,box(.5,1.1,.75),human?mat('#e8602e'):e,Math.cos(a)*4.15,4.4+Math.sin(a)*4.15,0);k.rotation.z=a-Math.PI/2;k.scale.set(.6,.7,1.6)}
+// 地表與太空過場共用同一個環框，以環心為原點。
+const gateFrame=()=>{
+ const frame=new THREE.Group(),m=mat('#25323a',{metalness:.6,roughness:.4}),alloy=mat('#15232f',{metalness:.55,roughness:.42});
+ const e=new THREE.MeshBasicMaterial({color:'#8ff4f7'});
+ add(frame,new THREE.TorusGeometry(4,.48,12,72),m);
+ add(frame,new THREE.TorusGeometry(3.62,.1,8,72),e).castShadow=false;
+ const part=new THREE.Object3D();
+ // 兩面共用相同的軌道與刻度，批次繪製。
+ const repeat=(geometry,material,count,radius,depth,offset=0)=>{
+  const mesh=new THREE.InstancedMesh(geometry,material,count*(depth?2:1));
+  for(let i=0;i<mesh.count;i++){
+   const a=(i%count+offset)*2*Math.PI/count;
+   part.rotation.z=a;
+   part.position.set(-Math.sin(a)*radius,Math.cos(a)*radius,i<count?depth:-depth);
+   part.updateMatrix();mesh.setMatrixAt(i,part.matrix);
+  }
+  frame.add(mesh);
+ };
+ repeat(new THREE.TorusGeometry(4.12,.13,8,72),alloy,1,0,.39);
+ repeat(new THREE.TorusGeometry(3.81,.057,6,72),e,1,0,.45);
+ repeat(box(.12,.48,.09),alloy,54,4.15,.47,.5);
+ repeat(box(.095,.13,.07),e,54,4.15,.54,.5);
+ repeat(box(.3,.77,1.2),e,9,4.15,0);
+ return {frame,m,e};
+};
+const makeGate=()=>{
+ const G=new THREE.Group(),{frame,m,e}=gateFrame();
+ frame.position.y=4.4;G.add(frame);
 const d=new THREE.Mesh(new THREE.CircleGeometry(3.6,48),discM);d.position.y=4.4;G.add(d);G.userData.disc=d;add(G,box(7,.7,4),m,0,.1,0);const b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.61,150,20,1,true),beamM);b.position.y=83.4;G.add(b);const mi=['trench','mars','mercury','venus','jupiter','saturn','uranus','neptune','pluto'].indexOf(w.id);if(mi>=0){const t=mural(mi),s=add(G,box(3,3.8,.35),[m,m,m,m,mat('#ffffff',{map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.45}),m],6.5,1.15,2.2);s.scale.setScalar(.66);s.rotation.y=-.35}
 const l=new THREE.PointLight('#5ce1e6',160,45);l.position.set(0,5,3);G.add(l);G.scale.setScalar(RING);G.userData.on=v=>{e.color.set(v?'#8ff4f7':'#388593');l.intensity=v?900:130;d.visible=v>0;d.scale.setScalar(Math.max(.001,v))};G.userData.on(0);return G};
 /* 啟動機台：放在能量環左前方 */
@@ -632,16 +684,35 @@ function beach(){
 const SKY={callisto:[['jupiter','木星',-13.7,15,16],['ganymede','木衛三',6.8,12.5,2.6],['europa','木衛二',12,28.5,1.3],['io','木衛一',8,24,1.4]],titan:[['saturn','土星',-16,14.6,14.5]],titania:[['uranus','天王星',-12.5,15.5,16],['miranda','天衛五',15,29,1.2],['ariel','天衛一',9.5,28,1.8]],triton:[['neptune','海王星',-12.8,16,16],['proteus','海衛八',14.5,31,1]],
  beach:[['moon','月球',12,16,5.5]],
  moon:[['earth','地球',-10.5,15,15.5]],
- mars:[['phobos','火衛一',-12,20,4],['deimos','火衛二',-4,22,1.7],['*#9cc8ff:earth','地球',5,13,1]],
- mercury:[['*#fff1c4:venus','金星',-5,20,1.6],['*#8fbcff:earth','地球',-13,16,1.1]],
+ mars:[['phobos','火衛一',-12,20,4],['deimos','火衛二',-4,22,1.7]],
+ mercury:[['venus','金星',-5,20,2]],
  venus:[],
- jupiter:[['io','木衛一',-13.5,17.5,4.6],['europa','木衛二',-5,21,3.6],['ganymede','木衛三',5.8,16,5.2],['callisto','木衛四',13.5,11.5,3.2]],
- saturn:[['titan','土衛六',8.5,11.5,5.6],['enceladus','土衛二',14.5,17,2.4],['mimas','土衛一',-4,20,2]],
- uranus:[['titania','天衛三',6.5,18,4.6],['miranda','天衛五',-4.5,21.5,2.8],['ariel','天衛一',13.5,12,3.2]],
- neptune:[['triton','海衛一',10,13,7],['proteus','海衛八',3,22,2.2]],
+ jupiter:[['io','木衛一',-13.5,17.5,4.6],['europa','木衛二',-4.3,17,3.6],['ganymede','木衛三',5.8,16,5.2],['callisto','木衛四',14.5,10.2,3.2]],
+ saturn:[['titan','土衛六',8.5,11.5,5.6],['enceladus','土衛二',14.5,17,2.4],['mimas','土衛一',-3.8,17,2]],
+ uranus:[['titania','天衛三',6,16.6,4.6],['miranda','天衛五',-2.8,17,2.8],['ariel','天衛一',13.5,12,3.2]],
+ neptune:[['triton','海衛一',10,13,7],['proteus','海衛八',3,17,2.2]],
  pluto:[['charon','冥衛一',11.5,23,6],['nix','冥衛二',4.8,26.5,1.4],['nix','冥衛三',15.5,28.5,1.5]],
  devourer:[['pluto','冥王星',7.5,19.5,10],['charon','冥衛一',-9,21,4.6]]
 };
+/* 行星排列規則：比這裡離太陽遠的在前方（能量環那側），離太陽近的在後方（太陽那側），離太陽的角度照真實上限。
+ 肉眼看不到的不畫：由各行星與太陽的距離算亮度，比 5.7 等暗就不列（例如從海王星看冥王星約 12 等）；離太陽太近、被強光蓋住的也不列。
+ 金星與土衛六有厚雲霧，海邊是白天，所以都沒有。[行星, 方位, 仰角, 星等]，方位 180 是正後方 */
+const PN={mercury:['水星','#d9cfc4'],venus:['金星','#fff1c4'],earth:['地球','#8fbcff'],mars:['火星','#ff9a68'],jupiter:['木星','#ffe2b8'],saturn:['土星','#ffe0a0'],uranus:['天王星','#b8f4f6'],neptune:['海王星','#86b2ff']};
+const PLANETS={
+ moon:[['jupiter',4,24,-2.8],['saturn',15.5,13,.6],['venus',184,17,-3.5],['mercury',204,20,-.9]],
+ mars:[['jupiter',5.5,15,-3],['saturn',12.5,20,.4],['earth',162,16,-2.6],['venus',149,18.5,-3.2],['mercury',138,20,0]],
+ mercury:[['earth',-13,16,-5],['mars',11.5,16.5,-.3],['jupiter',14,23,-2.4],['saturn',3.5,25,.7]],
+ callisto:[['saturn',15.5,12.5,-.9],['uranus',3.5,30,5.1],['mars',144,19,3.7],['earth',138.5,20.5,.5],['venus',120.5,23,-.7]],
+ jupiter:[['uranus',1.5,26,5.1],['mars',189,18,3.7],['earth',162.5,19,.5],['venus',181,19.5,-.7]],
+ saturn:[['jupiter',143,16,0],['mars',182.5,19,5.2],['earth',167,20,1.8]],
+ titania:[['neptune',3,25,5.7],['saturn',159,18,3],['jupiter',146,21,1.5]],
+ uranus:[['saturn',202,16,3],['jupiter',159,18,1.5]],
+ triton:[['saturn',212,18,4],['jupiter',219.5,19,2.4]],
+ neptune:[['saturn',192.5,18,4],['jupiter',165,20,2.4]],
+ pluto:[['saturn',205,20,4.8],['jupiter',211.5,21.5,3.1]],
+ devourer:[['saturn',163,17,4.8],['jupiter',156.5,18.5,3.1]]};
+SKY.moon.push(['mars','火星',11.5,19.5,2]);SKY.jupiter.push(['saturn','土星',12,17,2.2]);SKY.saturn.push(['uranus','天王星',5,17,1.8]);SKY.uranus.push(['neptune','海王星',12.6,16.8,1.7]);
+for(const id in PLANETS)for(const[k,az,el,mag]of PLANETS[id])SKY[id].push(['*'+PN[k][1]+':'+k,PN[k][0],az,el,clamp(1.35-.13*mag,.6,1.7)]);
 /* 太陽 [方位, 仰角, 視直徑]：越外圍越小，金星只剩雲後的光暈 */
 /* 太陽 [方位,仰角,視直徑]：視直徑照真實比例，全部放大 3 倍（地球 0.53 度、水星平均 1.4 度、冥王星 0.013 度） */
 const SUN={callisto:[13,20.5,.31],titan:[13,24,0],titania:[14,21,.084],triton:[14.5,22,.053],solar:[0,34,0],get beach(){return TK.past?[3.5,10.5,1.6]:[6,21.5,1.6]},moon:[11,20.5,1.6],mars:[11,20,1.05],mercury:[9.5,19.5,4.1],venus:[9,23,0],jupiter:[13,20.5,.31],saturn:[13,21,.17],uranus:[14,21,.084],neptune:[14.5,22,.053],pluto:[14,20.5,.04],devourer:[-1.8,15.5,.036]};
@@ -677,11 +748,11 @@ const sunAt=id=>{const[a,e,d]=SUN[id];return id==='beach'&&TK.past?[186,15,d]:BA
 const OMEN_AT={callisto:[13,19],titan:[13.7,13.5],titania:[12.5,15.5],triton:[13.6,16],beach:[5.5,14],moon:[6.5,10],mars:[-7,11.5],mercury:[5,11.5],jupiter:[-9.5,13.8],saturn:[-10.5,14.8],uranus:[-9.5,12],neptune:[-10.5,16.5],pluto:[-7.5,22]};
 const PARENT={callisto:'jupiter',titan:'saturn',titania:'uranus',triton:'neptune'};
 const OMEN_STEP=['beach','trench','moon','mars','mercury','venus','jupiter','saturn','uranus','neptune','pluto'];
-const OMEN=Object.fromEntries(Object.entries(OMEN_AT).map(([k,p])=>[k,[...p,.6*Math.pow(1.44,(PARENT[k]?OMEN_STEP.indexOf(PARENT[k])+.5:OMEN_STEP.indexOf(k))-1)]]));
+const OMEN=Object.fromEntries(Object.entries(OMEN_AT).map(([k,p])=>[k,[...p,.6*Math.pow(1.44,(PARENT[k]?OMEN_STEP.indexOf(PARENT[k])-.5:OMEN_STEP.indexOf(k))-1)]]));
 const BT={ /* 種類:[暗色,亮色,隕石坑數,對比,特殊] */
  moon:['#77777a','#d9d8d2',46,1.5],phobos:['#5d5047','#a08d7d',30,1.1,'lump'],deimos:['#776859','#b7a48f',14,.8,'lump'],io:['#c9912e','#f5e27a',0,1.6,'io'],europa:['#cdbfa6','#f7f3e8',0,.7,'crack'],ganymede:['#665a4e','#b9ab98',22,1.9],callisto:['#3f3832','#7d7062',60,1,'dots'],titan:['#c67f27','#eebb5e',0,.45,'haze'],enceladus:['#dfeaf0','#ffffff',10,.5,'stripe'],mimas:['#8f8f90','#cfcfce',30,.8,'big'],titania:['#7d736d','#bfb4ab',34,1],miranda:['#777d82','#c6ccd0',14,2.2,'patch'],ariel:['#8b8d90','#d6d8d8',24,1.2],triton:['#c79c94','#f4e3da',0,1.1,'cant'],proteus:['#3f4247','#75797f',22,.8,'lump'],charon:['#7c7a78','#b9b5b0',26,1,'pole'],pluto:['#6d3b28','#d9b993',8,1.7,'heart'],nix:['#a59f98','#dcd7d0',8,.7,'lump'],devourer:['#0b0709','#2c1c1f',10,1,'lava'],earth:['#18508c','#2f74b4',0,1,'earth'],venus:['#d9bd86','#fbefcf',0,.5,'band'],sun:['#f57a14','#ffc23c',0,.9,'sun'],mars:['#8f3d1f','#d98a56',12,1.3,'mars'],mercury:['#5a4f48','#a5968a',70,1.1],jupiter:['#b98058','#f3e3c8',0,.35,'jup'],saturn:['#c9a766','#f6e7bd',0,.25,'sat'],uranus:['#8fd3d8','#c4eef0',0,.2],neptune:['#2f5fbe','#7faaf0',0,.35,'nep']};
 /* 望遠鏡讀數：直徑與距離（到所在行星中心） */
-const FACT={木星:'直徑約 14 萬 km，太陽系最大的行星',土星:'直徑約 11.6 萬 km，光環主要是水冰',天王星:'直徑約 5.1 萬 km，躺著自轉',海王星:'直徑約 4.9 萬 km，離太陽最遠的行星',月球:'直徑 3,474 km，距地球約 38 萬 km',地球:'直徑 12,742 km，人類的家',金星:'直徑 12,104 km，被濃厚硫酸雲包住',火衛一:'長約 27 km，正慢慢靠近火星',火衛二:'長約 15 km，表面比火衛一平滑',木衛一:'直徑 3,643 km，太陽系火山活動最劇烈',木衛二:'直徑 3,122 km，冰殼下可能有海洋',木衛三:'直徑 5,268 km，太陽系最大的衛星',木衛四:'直徑 4,821 km，布滿古老隕石坑',土衛六:'直徑 5,150 km，有濃厚大氣和甲烷湖',土衛二:'直徑 504 km，南極會噴出水柱',土衛一:'直徑 396 km，有一個巨大隕石坑',天衛三:'直徑 1,577 km，天王星最大的衛星',天衛五:'直徑 472 km，地形像拼布，有巨大斷崖',天衛一:'直徑 1,158 km，表面峽谷縱橫',海衛一:'直徑 2,707 km，公轉方向與海王星自轉相反',海衛八:'直徑約 420 km，顏色很深、形狀不圓',冥衛一:'直徑 1,212 km，約冥王星的一半寬',冥衛二:'長約 50 km，形狀不規則',冥衛三:'長約 50 km，形狀不規則',冥王星:'直徑 2,377 km，看得到心形冰原',噬星:'直徑約 1,000 km，正朝地球飛來',太陽:'直徑約 139 萬 km，望遠鏡已加上太陽濾鏡'};
+const FACT={水星:'直徑 4,879 km，最小、離太陽最近的行星',火星:'直徑 6,779 km，有太陽系最高的火山',木星:'直徑約 14 萬 km，太陽系最大的行星',土星:'直徑約 11.6 萬 km，光環主要是水冰',天王星:'直徑約 5.1 萬 km，躺著自轉',海王星:'直徑約 4.9 萬 km，離太陽最遠的行星',月球:'直徑 3,474 km，距地球約 38 萬 km',地球:'直徑 12,742 km，人類的家',金星:'直徑 12,104 km，被濃厚硫酸雲包住',火衛一:'長約 27 km，正慢慢靠近火星',火衛二:'長約 15 km，表面比火衛一平滑',木衛一:'直徑 3,643 km，太陽系火山活動最劇烈',木衛二:'直徑 3,122 km，冰殼下可能有海洋',木衛三:'直徑 5,268 km，太陽系最大的衛星',木衛四:'直徑 4,821 km，布滿古老隕石坑',土衛六:'直徑 5,150 km，有濃厚大氣和甲烷湖',土衛二:'直徑 504 km，南極會噴出水柱',土衛一:'直徑 396 km，有一個巨大隕石坑',天衛三:'直徑 1,577 km，天王星最大的衛星',天衛五:'直徑 472 km，地形像拼布，有巨大斷崖',天衛一:'直徑 1,158 km，表面峽谷縱橫',海衛一:'直徑 2,707 km，公轉方向與海王星自轉相反',海衛八:'直徑約 420 km，顏色很深、形狀不圓',冥衛一:'直徑 1,212 km，約冥王星的一半寬',冥衛二:'長約 50 km，形狀不規則',冥衛三:'長約 50 km，形狀不規則',冥王星:'直徑 2,377 km，看得到心形冰原',噬星:'直徑約 1,000 km，正朝地球飛來',太陽:'直徑約 139 萬 km，望遠鏡已加上太陽濾鏡'};
 let skyT=[];
 const texCache={};
 /* 地球：真實海岸線（Natural Earth 公共領域資料，已簡化），貼圖把東經 121 度放在正面 */
@@ -834,10 +905,10 @@ function skyBodies(){if(w.quake)giantSun();
  /* 太陽光暈與星芒 */
  {const g=GLARE[w.id],q=(m,c,sz,o,f)=>{if(!sz)return;const p=new THREE.Sprite(new THREE.SpriteMaterial({map:m,color:c,fog:false,depthWrite:false,blending:2,transparent:true,opacity:o}));p.scale.setScalar(sz);p.position.copy(sdir).multiplyScalar(3700);p.renderOrder=-7;dome.add(p);dome.x.push(p);anim.push((t,e)=>{p.material.opacity=o*mix(1,veil(t),f)*(g[9]?1+.05*Math.sin(t*5.3)*Math.sin(t*3.1):1)*(w.wx.fog?1-e*.85:1)*(scope?clamp((cam.fov-Math.max(5,sd*6.5))/12,0,1):1);p.visible=!(w.sea!==undefined&&cam.position.y<w.sea)})};if(g){q(soft,g[0],g[1],g[2],.5);q(soft,g[3],g[4],g[5],.8);q(burst,g[3],g[6],g[7],1);sunDisc.material.color.set(g[8])}}
  for(const[k,nm,az,el,deg]of list){const G=new THREE.Group(),rad=D*Math.tan(deg*Math.PI/360),star=k[0]==='*',kind=star?k.split(':')[1]:k;let m;
-  if(star){for(const[z,o]of[[1,1],[4.2,.45]]){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:k.slice(1,8),fog:false,depthWrite:false,blending:2,opacity:o,transparent:true}));q.scale.setScalar(rad*2*z);G.add(q);q.userData.o=o}m=new THREE.Mesh(ball(1,36,24),bodyM(bodyTex(kind),0,0,kind==='sun'?.5:0));m.scale.setScalar(rad*(kind==='sun'?1:.42));if(kind==='sun'){m.material.uniforms.tn.value.set({beach:'#ffe9a8',moon:'#fffbee',mercury:'#fffdf4',mars:'#ffe2c0',jupiter:'#ffdf9c',saturn:'#ffce70',uranus:'#8cf0ff',neptune:'#b4d6ff'}[w.id]||'#fffaf0');m.material.uniforms.ds.value=w.id==='beach'?.45:.85}m.userData.star=1;G.add(m)}
+  if(star){for(const[z,o]of[[1,1],[4.2,.45]]){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:k.slice(1,8),fog:false,depthWrite:false,blending:2,opacity:o,transparent:true}));q.scale.setScalar(rad*2*z);G.add(q);q.userData.o=o}m=new THREE.Mesh(ball(1,36,24),bodyM(bodyTex(kind),0,0,kind==='sun'?.5:0));m.scale.setScalar(rad*(kind==='sun'?1:.42));if(kind==='sun'){m.material.uniforms.tn.value.set({beach:'#ffe9a8',moon:'#fffbee',mercury:'#fffdf4',mars:'#ffe2c0',jupiter:'#ffdf9c',saturn:'#ffce70',uranus:'#8cf0ff',neptune:'#b4d6ff'}[w.id]||'#fffaf0');m.material.uniforms.ds.value=w.id==='beach'?.45:.85}m.userData.star=1;G.add(m);if(kind==='saturn')planetRing(G,rad*.42,kind)}
   else{const sp=BT[k][4];m=new THREE.Mesh(sp==='lump'?lumpGeo():k==='earth'||deg>14?ball(1,72,48):ball(1,44,30),bodyM(bodyTex(k,deg>14||k==='devourer'&&deg>5?'hi':''),k==='devourer'?air*.5:air,1,k==='devourer'?1:0));m.scale.setScalar(rad);if(w.id==='titan'&&k==='saturn')m.material.uniforms.op.value=.81;
    if(k==='jupiter'||k==='saturn'){m.material.uniforms.hz.value.set(k==='saturn'?'#ffd792':'#ffc598');m.material.uniforms.hk.value=.44}
-   if(PARENT[w.id]===k&&(k==='saturn'||k==='uranus'))planetRing(G,rad,k);if(k==='neptune'||k==='uranus'){m.material.uniforms.hz.value.set(k==='uranus'?'#c8fbff':'#7fb2ff');m.material.uniforms.hk.value=.9}if(sp==='earth'||sp==='haze'){m.material.uniforms.hz.value.set(sp==='earth'?'#6fb4ff':'#ffb45a');m.material.uniforms.hk.value=1.3}G.add(m);
+   if(k==='saturn'||PARENT[w.id]===k&&k==='uranus')planetRing(G,rad,k);if(k==='neptune'||k==='uranus'){m.material.uniforms.hz.value.set(k==='uranus'?'#c8fbff':'#7fb2ff');m.material.uniforms.hk.value=.9}if(sp==='earth'||sp==='haze'){m.material.uniforms.hz.value.set(sp==='earth'?'#6fb4ff':'#ffb45a');m.material.uniforms.hk.value=1.3}G.add(m);
    if(k==='devourer'){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#ff2a14',fog:false,depthWrite:false,blending:2,transparent:true,opacity:.6}));q.scale.setScalar(rad*(deg<2?7:4.4));q.userData.o=.6;G.add(q)}}
   {const d=toDir(az,el),l=sdir.clone().addScaledVector(d,-sdir.dot(d)).normalize().multiplyScalar(.85).addScaledVector(d,-.6).normalize();m.material.uniforms.L.value=l}
   const faint=kind==='devourer'&&w.id==='beach'; /* 地球上肉眼看不到，要用望遠鏡 */
@@ -850,7 +921,7 @@ function skyBodies(){if(w.quake)giantSun();
    const altitude=el+compact*(parent?3.4:1.6);
    const a=base+(offset+(kind==='sun'||kind==='devourer'?0:Math.sin(t*.05+az)*.9))*Math.PI/180;if(grid&&kind!=='sun'){ /* 被地形擋到就升高，底邊至少高出山頂 1.2 度 */
    if(tick++%23===0||!T2.up){const hz=skyline(a,T2.deg);want=clamp(hz+1.2+T2.deg/2-altitude,0,Math.max(0,44-altitude));if(!T2.up){T2.up=1;lift=want}}lift+=(want-lift)*.03}
-  T2.dir.copy(toDir((a-base)*180/Math.PI,altitude+lift));G.position.copy(T2.dir).multiplyScalar(D);const f=w.wx.fog?1-e:1;G.visible=f>.02&&!(w.sea!==undefined&&cam.position.y<w.sea);T2.vis=G.visible&&f>.3;if(faint&&!scope)G.visible=false;const near=scope?clamp((Math.max(14,kind==='sun'?deg*11:0)-cam.fov)/10,0,1):0;G.children.forEach(c=>{if(c.userData.ring){c.material.uniforms.o.value=f*(kind==='saturn'?.74:.86);return}if(c.isSprite)c.material.opacity=c.userData.o*f*(star?1-near*.93:1-near*.75)*(k==='devourer'?.8+.2*Math.sin(t*1.7):1);else{c.material.uniforms.f.value=f;if(c.userData.star)c.material.uniforms.op.value=near;else c.material.uniforms.air.value=air*(1-near*.7);if(kind==='earth')faceTW(c,T2.dir);else c.rotation.y=(k==='pluto'||k==='charon'?-a-.0:t*(BT[kind][4]==='lump'?.18:.025))}})});
+  T2.dir.copy(toDir((a-base)*180/Math.PI,altitude+lift));G.position.copy(T2.dir).multiplyScalar(D);const f=w.wx.fog?1-e:1;G.visible=f>.02&&!(w.sea!==undefined&&cam.position.y<w.sea);T2.vis=G.visible&&f>.3;if(faint&&!scope)G.visible=false;const near=scope?clamp((Math.max(14,kind==='sun'?deg*11:0)-cam.fov)/10,0,1):0;G.children.forEach(c=>{if(c.userData.ring){c.material.uniforms.o.value=f*(star?near:1)*(kind==='saturn'?.74:.86);return}if(c.isSprite)c.material.opacity=c.userData.o*f*(star?1-near*.93:1-near*.75)*(k==='devourer'?.8+.2*Math.sin(t*1.7):1);else{c.material.uniforms.f.value=f;if(c.userData.star)c.material.uniforms.op.value=near;else c.material.uniforms.air.value=air*(1-near*.7);if(kind==='earth')faceTW(c,T2.dir);else c.rotation.y=(k==='pluto'||k==='charon'?-a-.0:t*(BT[kind][4]==='lump'?.18:.025))}})});
   const E=document.createElement('div');E.className='tag star';E.textContent=nm;if(k==='devourer')E.style.color='#ff9a86';document.body.append(E);{const tg={e:E,sky:T2.dir,off:deg/2+1.3,no:faint};tags2.push(tg);if(k==='devourer'){const g0=Math.hypot(gatePos.x,gatePos.z);anim.push(()=>{const z=Math.pow(1.2,sm(1-Math.hypot(P.x-gatePos.x,P.z-gatePos.z)/g0));G.scale.setScalar(z);T2.deg=deg*z;tg.off=deg*z/2+1.3})}}}
 }
 let tags2=[];
@@ -1134,7 +1205,7 @@ function build(){
  if(grp){S.remove(grp);dispose(grp)}dome.x.forEach(m=>{dome.remove(m);dispose(m)});dome.x=[];tags.concat(tags2).forEach(t=>t.e.remove());tags2=[];anim=[];plats=[];grid=null;grp=new THREE.Group();S.add(grp);
  sun.userData={i:w.sun[1],d:V(...w.sun[2]).normalize()};skyT=[];
  if(w.cloud){cloudSea();platforms()}else terrain();
- extras();gateG=deskG=null;if(!w.steep){const hu=w.id==='moon'||!!PARENT[w.id],G=gateG=makeGate(hu),l=Math.hypot(gatePos.x,gatePos.z)||1;if(w.cloud)gdir.set(0,0,-1);else gdir.set(gatePos.x/l,0,gatePos.z/l);const ry=Math.atan2(-gdir.x,-gdir.z),rt=V(-gdir.z,0,gdir.x);G.position.copy(gatePos);G.rotation.y=ry;grp.add(G);
+ extras();gateG=deskG=null;if(!w.steep){const hu=w.id==='moon'||!!PARENT[w.id],G=gateG=makeGate(),l=Math.hypot(gatePos.x,gatePos.z)||1;if(w.cloud)gdir.set(0,0,-1);else gdir.set(gatePos.x/l,0,gatePos.z/l);const ry=Math.atan2(-gdir.x,-gdir.z),rt=V(-gdir.z,0,gdir.x);G.position.copy(gatePos);G.rotation.y=ry;grp.add(G);
   desk.copy(gatePos).addScaledVector(rt,-10.5).addScaledVector(gdir,-6.5);desk.y=w.cloud?gatePos.y:heightAt(desk.x,desk.z);const D=deskG=makeDesk(hu);D.position.copy(desk);D.rotation.y=ry;grp.add(D);anim.push(k=>{if(!lit&&!cine?.on)D.userData.tick(k)});boss=w.id==='devourer'?makeBoss():w.id==='solar'?makeSolar():null}
  tags=w.tags.map(([t,x,y,z])=>{const e=document.createElement('div');e.className='tag';e.textContent=t;document.body.append(e);return{e,p:V(x,y,z)}}).concat(tags2);tags2=[];
  const[c]=w.sun;sun.color.set(c);amb.color.set(w.amb[0]);amb.groundColor.set(w.amb[1]);
@@ -1237,7 +1308,8 @@ let US=null,pend=null;const UC=new THREE.PerspectiveCamera(55,1,.1,9000);
 const soften=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?.4:1;
 const toSolar=()=>{const n=W.find(x=>x.id==='solar');load(n);history.replaceState(null,'','#solar');cap('');cine=calm()?null:{type:'wake',t:0,hide:false}},cap=x=>{$('cap').textContent=x;$('cap').hidden=!x},white=v=>{const f=$('fade');f.textContent='';f.style.background='#fff3dc';f.style.opacity=v;if(!v)setTimeout(()=>{if(!busy)f.style.background=''},450)};
 function space(){const s=new THREE.Scene(),rr=rng(5),a=new Float32Array(1500*3);for(let i=0;i<1500;i++){const v=V(rr()-.5,rr()-.5,rr()-.5).normalize().multiplyScalar(4000);a.set([v.x,v.y,v.z],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const st=new THREE.Points(g,new THREE.PointsMaterial({size:2.2,sizeAttenuation:false,color:'#dfe8ff'}));s.add(st);
- const pl=new THREE.Mesh(ball(10,72,48),bodyM(bodyTex('devourer','hi'),0,1,1));s.add(pl);const R=new THREE.Group(),rm=mat('#24323a',{metalness:.5,roughness:.4,emissive:'#0d2a33'}),re=new THREE.MeshBasicMaterial({color:'#8ff4f7'});R.add(new THREE.Mesh(new THREE.TorusGeometry(16,1.5,18,110),rm),new THREE.Mesh(new THREE.TorusGeometry(14.6,.32,10,110),re));for(let i=0;i<18;i++){const q=new THREE.Mesh(box(1.3,4,3.2),i%3?rm:re),b=i*.349;q.position.set(Math.cos(b)*16.2,Math.sin(b)*16.2,0);q.rotation.z=b-Math.PI/2;R.add(q)}
+ const pl=new THREE.Mesh(ball(10,72,48),bodyM(bodyTex('devourer','hi'),0,1,1));s.add(pl);const R=new THREE.Group(),{frame}=gateFrame();
+ frame.scale.setScalar(4);R.add(frame);
  const bk=new THREE.Mesh(new THREE.CircleGeometry(14.7,72),new THREE.MeshBasicMaterial({color:'#04222c',side:2}));bk.position.z=0;const dk=new THREE.Mesh(new THREE.CircleGeometry(14.7,72),discM);dk.position.z=.08;const d2=dk.clone();d2.position.z=-.08;R.add(bk,dk,d2);const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#4fd8e6',blending:2,transparent:true,opacity:.55,depthWrite:false}));hl.scale.setScalar(78);R.add(hl);s.add(R);
  const N=260,M=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat('#3a2a2a',{flatShading:true,emissive:'#3a0d04'}),N),Q=[...Array(N)].map(()=>[rr()*6.283,rr()*3.14,rr(),.08+rr()**3*.55,.3+rr()*.5]);M.frustumCulled=false;s.add(M);const su=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),sunMat());su.material.depthWrite=true;s.add(su);const sh=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#ff7a20',blending:2,transparent:true,opacity:.75,depthWrite:false}));s.add(sh);
  const l=new THREE.DirectionalLight('#ffffff',2.4),h=new THREE.HemisphereLight('#8fb0d0','#40201a',.8);s.add(l,h);return{s,pl,R,M,Q,su,sh,l,o:new THREE.Object3D()}}
@@ -1264,15 +1336,15 @@ const gatePose=t=>{const rt=V(-gdir.z,0,gdir.x),ce=V(gatePos.x,gatePos.y+RINGY,g
  sub.rotation.set(up*(1-up)*.3,ry+mix(Math.atan(L/D),Math.atan(slope),sm(u/1.1)),Math.min(.45,slope*.7)+Math.sin(t*2.2)*.03*up);sub.userData.legs.visible=up<.3;thrust(t<1?.05:.3+up*.5+Math.min(1.6,u*.7));return{rt,ce,D,L,lift,u,go}};
 /* 艙內視角：窗外就是目前這一關的實景 */
 const povE=new THREE.Euler(0,0,0,'YXZ'),povQ=new THREE.Quaternion();
-function povStep(c,dt){if(calm()&&cab.ph===1){suck.visible=false;cine=null;cab.mode='in';cab.ph=2;cab.t=0;infoScreen(cab.to,1);cabStep(0);return}cabStep(dt);if(!cab||cab.mode!=='out')return;const tp=cab.ph===1?1+cab.t:0,{ce,D,go}=gatePose(tp);sub.visible=false;c.hide=true;
+function povStep(c,dt){if(calm()&&cab.ph===1){suck.visible=false;cine=null;cab.mode='in';$('glassHUD').hidden=false;cab.ph=2;cab.t=0;infoScreen(cab.to,1);cabStep(0);return}cabStep(dt);if(!cab||cab.mode!=='out')return;const tp=cab.ph===1?1+cab.t:0,{ce,D,go}=gatePose(tp);sub.visible=false;c.hide=true;
  const p=cam.position.copy(sub.position).addScaledVector(gdir,2);p.y+=.95;if(grid){p.y=Math.max(p.y,heightAt(p.x,p.z)+1.6);let m=p.y;const gy=gatePos.y+1.5;for(let f=.12;f<.75;f+=.09)m=Math.max(m,(heightAt(mix(p.x,gatePos.x,f),mix(p.z,gatePos.z,f))+.8-gy*f)/(1-f));p.y+=Math.min(9,m-p.y)*(1-sm(go/9))}P.x=p.x;P.z=p.z;
  const fv=mix(w.cloud?114:106,CC.fov,sm(go/(D-13))); /* 出發前用廣角，看得到周圍的實景 */
  tmp.copy(ce).addScaledVector(gdir,40*sm(go/(D-12))).sub(p);povE.set(Math.atan2(tmp.y,Math.hypot(tmp.x,tmp.z))-Math.atan(.24*Math.tan(fv*Math.PI/360))+.055,Math.atan2(-tmp.x,-tmp.z),sub.rotation.z*.6);cam.quaternion.setFromEuler(povE).multiply(CC.quaternion);cam.fov=fv;cam.updateProjectionMatrix();
  suck.visible=go>2;if(suck.visible){suckStep(tp,ce,V(-gdir.z,0,gdir.x));suck.material.opacity=Math.min(1,go/8)}
  if(go>D-10.5){ /* 快碰到漩渦：切到艙外，看太空艦沒入能量環 */
   let t=2.1;for(;t<9;t+=.02){const u=t-2.1;if(16*(u-.8*(1-Math.exp(-u/.8)))>D-17)break}
-  cab.mode='ext';cam.fov=baseFov();cam.updateProjectionMatrix();clipP.setFromNormalAndCoplanarPoint(gdir.clone().negate(),ce);for(const m of shipMats)m.clippingPlanes=[clipP];
-  cine={type:'gate',bd:1,t:t+.1,hide:true,end:()=>{for(const m of shipMats)m.clippingPlanes=null;suck.visible=false;cine=null;cab.mode='in';cab.ph=2;cab.t=0;infoScreen(cab.to,1);cabStep(0)}}}}
+  cab.mode='ext';$('glassHUD').hidden=true;cam.fov=baseFov();cam.updateProjectionMatrix();clipP.setFromNormalAndCoplanarPoint(gdir.clone().negate(),ce);for(const m of shipMats)m.clippingPlanes=[clipP];
+  cine={type:'gate',bd:1,t:t+.1,hide:true,end:()=>{for(const m of shipMats)m.clippingPlanes=null;suck.visible=false;cine=null;cab.mode='in';$('glassHUD').hidden=false;cab.ph=2;cab.t=0;infoScreen(cab.to,1);cabStep(0)}}}}
 function gateStep(c,t){const{rt,ce,D,L,lift,u,go}=gatePose(t);c.hide=true;
  suck.visible=u>.4&&!(c.tg&&t-c.tg>.7);if(suck.visible){suckStep(t,ce,rt);suck.material.opacity=Math.min(1,(u-.4)*1.2)}
  if(!c.hit&&go>D-SHIPL){c.hit=t}
@@ -1298,7 +1370,7 @@ const warp=async(n,sea)=>{if(busy)return;busy=true;const o=$('warp'),x=o.getCont
  o.style.opacity=$('wt').style.opacity=1;await new Promise(r=>setTimeout(r,620));try{load(n);history.replaceState(null,'','#'+n.id);if(!w.deep&&!(w.times&&TK.past)&&!calm())cine={type:w.quake?'wake':'arrive',t:0,hide:!w.quake}}finally{await new Promise(r=>setTimeout(r,sea?300:650));o.style.opacity=$('wt').style.opacity=0;busy=false;setTimeout(()=>{on=false;o.hidden=$('wt').hidden=true},420)}};
 const fly=n=>{if(!w.steep)return lit?depart(n):boss&&boss.n<5?placeDevice():activate();if(busy||cine)return;if(scope)setScope(false);TK.past=false;if(calm())return n.deep?warp(n,true):board(n);vel.set(0,0,0);jumpHeld=false;cine={type:'leave',t:0,hide:false,from:sub.position.clone(),ry:sub.rotation.y,sea:!!n.deep&&w.sea!==undefined,end:()=>n.deep&&w.sea!==undefined?warp(n,true):board(n)}};
 /* ---------- 艦內駕駛艙：獨立場景，窗外是星空與下一顆星 ---------- */
-const CS=new THREE.Scene(),CC=new THREE.PerspectiveCamera(66,1,.05,6000),KIND={beach:'earth',trench:'earth',moon:'moon',mars:'mars',mercury:'mercury',venus:'venus',jupiter:'jupiter',saturn:'saturn',uranus:'uranus',neptune:'neptune',pluto:'pluto',devourer:'devourer',solar:'devourer',callisto:'callisto',titan:'titan',titania:'titania',triton:'triton'},HOP={callisto:.0126,titan:.0082,titania:.0029,triton:.0024,moon:.0038,mars:.78,mercury:1.7,venus:.5,jupiter:6.7,saturn:6.55,uranus:14.4,neptune:16.2,pluto:14.1,beach:57.6};
+const CS=new THREE.Scene(),CC=new THREE.PerspectiveCamera(66,1,.05,6000),KIND={beach:'earth',trench:'earth',moon:'moon',mars:'mars',mercury:'mercury',venus:'venus',jupiter:'jupiter',saturn:'saturn',uranus:'uranus',neptune:'neptune',pluto:'pluto',devourer:'devourer',solar:'devourer',callisto:'callisto',titan:'titan',titania:'titania',triton:'triton'},HOP={callisto:6.7,titan:6.55,titania:14.4,triton:16.2,moon:.0038,mars:.78,mercury:1.7,venus:.5,jupiter:.0126,saturn:.0082,uranus:.0029,neptune:.0024,pluto:14.1,beach:57.6};
 let cab=null,CB=null;const pn=n=>n.id==='beach'?'地球':n.nm;
 function cabin(){ /* 第一次登艦時才建立 */
  const sh=mat('#c9ccd0',{side:1,roughness:.7,map:grit}),d=mat('#262d33',{metalness:.5,roughness:.45}),wh=mat('#e9e7e1',{roughness:.5}),o=mat('#e8602e'),e=new THREE.MeshBasicMaterial({color:'#8ff4f7'}),wm=new THREE.MeshBasicMaterial({color:'#ffdca8'}),A=(g,m,x,y,z,q)=>add(CS,g,m,x,y,z,q);
@@ -1308,10 +1380,25 @@ function cabin(){ /* 第一次登艦時才建立 */
  A(new THREE.TorusGeometry(2.45,.1,12,140),d,0,1.55,-2.45).scale.y=1.42;const rim=A(new THREE.TorusGeometry(2.33,.022,8,160),e,0,1.55,-2.4);rim.scale.y=1.42;
  /* 儀表台 */
  const ds=A(box(4.3,.16,1.15),d,0,.66,-1.55);ds.rotation.x=.32;A(box(4.3,.6,.5),wh,0,.28,-1.85);A(box(4.32,.06,.08),o,0,.54,-1.02);
- const scr=(x,w0)=>{const c=document.createElement('canvas');c.width=512;c.height=320;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w0,w0*.625),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,1.0,-1.24);m.rotation.set(-.62,x*-.12,0);CS.add(m);const f=A(box(w0+.08,w0*.625+.08,.05),d,x,.995,-1.27);f.rotation.copy(m.rotation);return[c,t]};
- const map=scr(-.84,1.24),inf=scr(.84,1.24);for(let i=0;i<14;i++)A(box(.05,.03,.06),[e,wm,o][i%3],-.18+(i%7)*.06,0.76-(i>6?.035:0),-1.26+(i>6?.13:0)).rotation.x=.32;
- /* 九支能量管 */
- const cells=CELLS.map((_,i)=>{const x=(i-4)*.27,z=-1.98-Math.abs(i-4)*-.02,y=1.2;A(cyl(.085,.1,.07,14),d,x,y,z);A(cyl(.085,.085,.05,14),d,x,y+.42,z);const g=new THREE.Mesh(cyl(.072,.072,.38,14),new THREE.MeshBasicMaterial({color:'#8ff4f7',transparent:true,opacity:.12}));g.position.set(x,y+.22,z);CS.add(g);const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#5ce1e6',blending:2,transparent:true,opacity:0,depthWrite:false}));s2.scale.set(.5,.8,1);s2.position.copy(g.position);CS.add(s2);return[g,s2]});
+ /* 九個獨立玻璃管座，前方不放螢幕。 */
+ const rail=mat('#142534',{metalness:.62,roughness:.35}),silver=mat('#829aa7',{metalness:.7,roughness:.3});
+ A(box(3.02,.15,.43),rail,0,.83,-1.53);
+ A(box(2.94,.012,.014),e,0,.835,-1.31);
+ const cells=CELLS.map((_,i)=>{
+  const x=(i-4)*.32,z=-1.53,y=.94;
+  A(cyl(.117,.135,.09,24),rail,x,y,z);
+  A(cyl(.11,.11,.025,24),silver,x,y+.05,z);
+  A(cyl(.111,.111,.064,24),rail,x,y+.53,z);
+  A(cyl(.105,.105,.014,24),silver,x,y+.57,z);
+  const g=A(cyl(.078,.078,.45,24),new THREE.MeshBasicMaterial({color:'#8ff4f7',transparent:true,opacity:.12,depthWrite:false}),x,y+.28,z);
+  const shell=A(new THREE.CylinderGeometry(.101,.101,.45,24,1,true),new THREE.MeshBasicMaterial({color:'#80ddfa',transparent:true,opacity:.14,depthWrite:false}),x,y+.28,z);
+  shell.renderOrder=1;
+  const glint=A(box(.012,.413,.008),new THREE.MeshBasicMaterial({color:'#d9ffff',transparent:true,opacity:.64,depthWrite:false}),x-.064,y+.28,z+.08);
+  glint.renderOrder=2;
+  const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#5ce1e6',blending:2,transparent:true,opacity:0,depthWrite:false}));
+  s2.scale.set(.47,.73,1);s2.position.copy(g.position);CS.add(s2);
+  return[g,s2]
+ });
  /* 駕駛座與太空人 */
  {const b=A(new THREE.CapsuleGeometry(.36,.5,8,20),d,0,.52,1.5);b.scale.set(1.12,1,.34);b.rotation.x=.12;const h2=A(new THREE.CapsuleGeometry(.1,.26,6,16),o,0,1.02,1.52);h2.rotation.z=Math.PI/2}A(box(.9,.2,.9),d,0,.1,1.05);const p=hero.clone(true);p.visible=true;p.children.filter(o=>o.name==='headL').forEach(o=>p.remove(o));p.position.set(0,-.78,1.02);p.rotation.set(0,0,0);const L=p.children.filter(c=>c.isGroup&&c.children.length===2);L.forEach((g,i)=>{if(i<2)g.rotation.set(1.45,0,0);else g.rotation.set(1.05,0,i===2?.12:-.12)});CS.add(p);
  for(const x of[-1,1]){A(cyl(.03,.03,.34,8),d,x*.26,.66,.36).rotation.x=-.5;A(ball(.06,12,8),o,x*.26,.81,.28)}
@@ -1330,16 +1417,25 @@ function cabin(){ /* 第一次登艦時才建立 */
   }`}),wt=new THREE.Mesh(wg,wh2);wt.frustumCulled=false;wt.renderOrder=-1;wt.visible=false;CS.add(wt);const wc=new THREE.Mesh(new THREE.CircleGeometry(60,24),new THREE.MeshBasicMaterial({color:'#eafcff',transparent:true,depthWrite:false}));wc.renderOrder=-2;wc.visible=false;CS.add(wc);
  CS.add(new THREE.HemisphereLight('#dfe9f5','#3a3230',.75));const l1=new THREE.PointLight('#ffe3b8',9,9,1.4),l2=new THREE.PointLight('#6fe6ee',7,7,1.4),l3=new THREE.PointLight('#ffffff',0,12,1.2);l1.position.set(0,3.4,2.6);l2.position.set(0,1.9,-1.2);l3.position.set(0,2.4,-2.2);CS.add(l1,l2,l3);
  const orb=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#b4fbff',blending:2,transparent:true,depthWrite:false}));CS.add(orb);
- return{wt,wc,map,inf,cells,pl,om,st,l2,l3,orb,p}}
-/* 儀表台兩塊螢幕：航線圖、目的地資料 */
+ return{wt,wc,cells,pl,om,st,l2,l3,orb,p}}
+/* 透明前窗航線投影 */
 const ORB=['mercury','venus','beach','mars','jupiter','saturn','uranus','neptune','pluto'];
-function infoScreen(n,st){const[c,t]=CB.inf,x=c.getContext('2d'),F=z=>'600 '+z+'px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';x.fillStyle='#04161c';x.fillRect(0,0,512,320);
- if(st===1){for(let i=0;i<9;i++){x.strokeStyle='hsl('+i*40+' 95% 65%)';x.lineWidth=1+i*.5;x.globalAlpha=.25+i*.08;x.beginPath();x.ellipse(256+Math.sin(i*.7)*(9-i)*5,176,14+i*i*3.1,9+i*i*2.1,0,0,7);x.stroke()}x.globalAlpha=1;x.fillStyle='#8ff4f7';x.font=F(34);x.fillText('蟲洞穿越中',26,52)}
- else{const k=KIND[n.id],m=bodyTex(k).image,W=m.width,H=m.height,R=96,X=396,Y=196;x.save();x.beginPath();x.arc(X,Y,R,0,7);x.clip();const e=k==='earth',sx=e?W*.03:W*.28,sw=W*.44,sy=e?H*.03:H*.06,sh=H*.88*(e?.8:1);x.drawImage(m,sx,sy,sw,sh,X-R,Y-R,R*2,R*2);const g=x.createRadialGradient(X-34,Y-34,8,X,Y,R*1.04);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,6,14,.88)');x.fillStyle=g;x.fillRect(X-R,Y-R,R*2,R*2);x.restore();x.strokeStyle='#8ff4f7';x.lineWidth=3;x.beginPath();x.arc(X,Y,R+7,0,7);x.stroke();x.fillStyle='#8ff4f7';x.font=F(34);x.fillText('已抵達',26,52);x.fillStyle='#fff';x.font=F(74);x.fillText(pn(n),22,160)}
- t.needsUpdate=true}
-function screens(n){const f='600 30px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';{const[c,t]=CB.map,x=c.getContext('2d');x.fillStyle='#04161c';x.fillRect(0,0,512,320);x.strokeStyle='#1f5a66';x.lineWidth=2;const at=id=>{if(PARENT[id]){const p=at(PARENT[id]);return[p[0]+15,p[1]-22]}const k=id==='trench'||id==='moon'?'beach':id,i=ORB.indexOf(k);if(id==='devourer')return[478,62];if(id==='solar')return[62,236];const R=52+i*46,a=[.3,-.42,.16,-.2,.24,-.3,.18,-.16,-.33][i];return[24+Math.cos(a)*R,186+Math.sin(a)*R]};ORB.forEach((_,i)=>{x.beginPath();x.arc(24,186,52+i*46,-.75,.75);x.stroke()});x.fillStyle='#ffcf6a';x.beginPath();x.arc(24,186,20,0,7);x.fill();ORB.forEach(id=>{const q=at(id);x.fillStyle=got.has(id==='beach'?'trench':id)?'#8ff4f7':'#5d7f88';x.beginPath();x.arc(...q,8,0,7);x.fill()});x.fillStyle='#ff4a2a';x.beginPath();x.arc(478,62,15,0,7);x.fill();const a=at(w.id),b=n.id==='moon'?[a[0]+15,a[1]-22]:at(n.id);x.strokeStyle='#ff9a5a';x.lineWidth=5;x.setLineDash([13,9]);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.setLineDash([]);x.beginPath();x.arc(...b,17,0,7);x.stroke();x.fillStyle='#8ff4f7';x.font=f;x.fillText('航線圖',18,42);t.needsUpdate=true}
- {const[c,t]=CB.inf,x=c.getContext('2d');x.fillStyle='#04161c';x.fillRect(0,0,512,320);x.fillStyle='#8ff4f7';x.font=f;x.fillText('目的地',26,50);x.fillStyle='#fff';x.font=f.replace('30px','74px');x.fillText(pn(n),24,138);x.fillStyle='#b9dfe4';x.font=f.replace('30px','27px');const q=n.fact.split('，').slice(0,3);q.forEach((l,i)=>x.fillText(l,26,190+i*37));x.fillStyle='#ffb27a';x.font=f;x.fillText('能量 '+got.size+' / 9',330,50);t.needsUpdate=true}}
-const board=async(n,lit)=>{if(busy)return;busy=true;const f=$('fade');f.textContent='';if(lit)f.style.background='#bdf8fb';f.style.opacity=1;await new Promise(r=>setTimeout(r,360));try{CB??=cabin();cine=null;orbB.visible=suck.visible=false;for(const m of shipMats)m.clippingPlanes=null;document.body.classList.remove('cn');step.c=false;document.body.classList.add('cab');screens(n);
+function infoScreen(n,st){
+ $('flightStage').textContent=['目的地','蟲洞穿越中','已抵達'][st];
+ $('targetName').textContent=pn(n);
+ $('targetData').textContent=n.fact.replace(/每小時 ([\d,]+) km/g,'$1 km/h').split('，').slice(0,3).join('\n');
+}
+function screens(n){
+ infoScreen(n,0);
+ $('origin').textContent=pn(w)+'  →  '+pn(n);
+ const c=$('routeHUD'),x=c.getContext('2d');
+ x.clearRect(0,0,c.width,c.height);x.save();x.scale(1,.8);x.translate(0,-20);
+ x.strokeStyle='#91efff80';x.lineWidth=3;const at=id=>{if(PARENT[id]||id==="moon"){const p=at(PARENT[id]||"beach");return[p[0]+19,p[1]-40]}const k=id==='trench'?'beach':id,i=ORB.indexOf(k);if(id==='devourer')return[478,62];if(id==='solar')return[62,236];const R=52+i*46,a=[.3,-.42,.16,-.2,.24,-.3,.18,-.16,-.33][i];return[24+Math.cos(a)*R,186+Math.sin(a)*R]};ORB.forEach((_,i)=>{x.beginPath();x.arc(24,186,52+i*46,-.75,.75);x.stroke()});x.fillStyle='#ffcf6a';x.beginPath();x.arc(24,186,20,0,7);x.fill();ORB.forEach(id=>{const q=at(id);x.fillStyle=got.has(id==='beach'?'trench':id)?'#8ff4f7':'#5d7f88';x.beginPath();x.arc(...q,8,0,7);x.fill()});x.fillStyle='#ff4a2a';x.beginPath();x.arc(478,62,15,0,7);x.fill();const a=at(w.id),b=at(n.id);
+ x.strokeStyle='#ffbf77';x.lineWidth=6;x.setLineDash([12,8]);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.setLineDash([]);
+ x.fillStyle='#afffff';x.beginPath();x.arc(...a,11,0,7);x.fill();
+ x.beginPath();x.arc(...b,20,0,7);x.stroke();x.fillStyle='#ffbf77';x.beginPath();x.arc(...b,8,0,7);x.fill();x.restore()
+}
+const board=async(n,lit)=>{if(busy)return;busy=true;const f=$('fade');f.textContent='';if(lit)f.style.background='#bdf8fb';f.style.opacity=1;await new Promise(r=>setTimeout(r,360));try{CB??=cabin();cine=null;orbB.visible=suck.visible=false;for(const m of shipMats)m.clippingPlanes=null;document.body.classList.remove('cn');step.c=false;document.body.classList.add('cab');$('glassHUD').hidden=false;screens(n);
  while(CB.pl.children.length){const c=CB.pl.children[0];CB.pl.remove(c);c.geometry.dispose()}const k=KIND[n.id],m=new THREE.Mesh(ball(1,56,40),bodyM(bodyTex(k),0,1,k==='devourer'?1:0));m.material.uniforms.L={value:V(-.62,.38,.68).normalize()};const hz={earth:'#6fb4ff',venus:'#ffcf7a',mars:'#e8a274',uranus:'#bff4f6',neptune:'#7fb0ff',jupiter:'#f0cda4',saturn:'#f2dfa8'}[k];if(hz){m.material.uniforms.hz.value.set(hz);m.material.uniforms.hk.value=1.1}m.rotation.set(.18,k==='pluto'||k==='mars'||k==='jupiter'||k==='neptune'?-1.45:0,.12);if(k==='earth')m.userData.tw=1;CB.pl.add(m);
  if(k==='saturn'||k==='uranus'){const g=new THREE.RingGeometry(k==='saturn'?1.3:1.75,k==='saturn'?2.3:1.8,110,1),q=g.attributes.position,u=g.attributes.uv,r0=k==='saturn'?1.3:1.75,r1=k==='saturn'?2.3:1.8;for(let i=0;i<q.count;i++)u.setXY(i,(Math.hypot(q.getX(i),q.getY(i))-r0)/(r1-r0),.5);ringT??=canvasTex(256,1,u=>{const n=fbm(u*34,3,4);return[236,214,170,(u>.6&&u<.66?18:255*clamp(n*1.8-.2,.1,1))*Math.min(1,u*12,(1-u)*12)]});const G=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ringT,transparent:true,side:2,depthWrite:false}));G.rotation.set(k==='saturn'?1.2:.15,k==='saturn'?.25:1.25,0);CB.pl.add(G)}
  const om=OMEN[w.id]?.[2]||.8;CB.om.visible=n.id!=='devourer'&&w.id!=='devourer'&&w.id!=='solar'&&w.id!=='trench';CB.om.scale.setScalar(900*Math.tan(Math.min(om,7)*Math.PI/360));
