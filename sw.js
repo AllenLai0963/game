@@ -1,6 +1,6 @@
 // 遊戲首頁的離線快取。只管首頁自己；每個遊戲在自己的資料夾裡有各自的 sw.js，這裡完全不插手。
 // 以前《歸雲劍影錄》放在這個位置，舊版快取只清掉首頁那一筆；玩家的紀錄在 localStorage，不會碰到。
-const BOX='game-home-6',FILES=['./','manifest.webmanifest','icon-180.png','icon-512.png','img/wuxia.webp','img/wuxia-title.webp','img/shixing.webp','img/shixing-tall.webp','img/shixing-title.webp','img/guitar.webp','img/guitar-tall.webp','img/wheatkeep.webp','img/wheatkeep-tall.webp'];
+const BOX='game-home-7',FILES=['./','manifest.webmanifest','icon-180.png','icon-512.png','img/wuxia.webp','img/wuxia-title.webp','img/shixing.webp','img/shixing-tall.webp','img/shixing-title.webp','img/guitar.webp','img/guitar-tall.webp','img/wheatkeep.webp','img/wheatkeep-tall.webp','img/moxing.webp','img/moxing-tall.webp','img/moxing-title.webp'];
 const url=f=>new URL(f,self.registration.scope).href,MINE=new Set(FILES.map(url));
 self.addEventListener('install',e=>e.waitUntil(caches.open(BOX).then(c=>c.addAll(FILES.map(f=>new Request(url(f),{cache:'no-cache'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
