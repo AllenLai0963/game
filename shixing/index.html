@@ -2226,4 +2226,15 @@ window.claude?.hot?.snapshot(()=>({id:w.id,p:P.toArray()}));
 window.dev={HOME,arrive:()=>{cine={type:'arrive',t:0,hide:true}},W,TK,heightAt,isGrid:()=>!!grid,cam,got,fly,sub,get cine(){return cine},get busy(){return busy},get dive(){return dive},turn:()=>{yaw+=Math.PI},setScope,get skyT(){return skyT},aim,load,step,P,look:(y,p)=>{yaw=y;pit=p},stop:()=>{run=false;halt=true},render:()=>draw(),get cab(){return cab},park,desk,get boss(){return boss},get lit(){return lit},setStorm:v=>{storm=k=v;wxUI()},gate:gatePos,get plats(){return plats},info:()=>R.info.render,hold:v=>jumpHeld=v,keys,get ground(){return ground}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
+</script>
+<style>html.zoomed,html.zoomed body,html.zoomed canvas,html.zoomed #stick,html.zoomed #jump{touch-action:pan-x pan-y pinch-zoom!important}</style>
+<script>
+/* ---------- 防止網頁被兩指放大（iPhone 會忽略 user-scalable=no） ---------- */
+{const vv=window.visualViewport,root=document.documentElement,meta=document.querySelector('meta[name=viewport]'),base=meta.content,zoomed=()=>!!vv&&vv.scale>1.02,no={passive:false},stop=e=>{if(!zoomed()&&e.cancelable)e.preventDefault()};
+for(const k of['gesturestart','gesturechange'])document.addEventListener(k,stop,no);
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)stop(e)},no);
+for(const el of[document.querySelector('canvas'),document.getElementById('stick'),document.getElementById('jump')])el?.addEventListener('touchstart',stop,no);
+/* 萬一還是被放大：先自動縮回；縮不回時，放行兩指手勢讓玩家自己縮小 */
+let timer=0,n=0;const fix=()=>{clearTimeout(timer);const z=zoomed();root.classList.toggle('zoomed',z);if(!z){if(n)meta.content=base;n=0;return}if(n>3){meta.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5';return}timer=setTimeout(()=>{if(!zoomed())return fix();n++;meta.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale='+(n%2?'1':'1.001')+',user-scalable=no';setTimeout(fix,300)},250)};
+vv?.addEventListener('resize',fix);addEventListener('orientationchange',()=>setTimeout(fix,400));addEventListener('pageshow',fix)}
 </script></body></html>
