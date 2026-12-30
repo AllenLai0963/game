@@ -258,7 +258,7 @@ const W=[
  h:(x,z)=>{const m=sm((Math.hypot(x*.9,z+40)-250)/170);let h=fbm(x*.02,z*.02)*3+m*(8+ridge(x*.0075,z*.0075,5)*(z<0?92:165));const cx=-40+Math.sin(z*.05)*7,d=Math.abs(x-cx),e=sm((95-Math.abs(z+165))/40);return h-15*sm((31-d)/17)*e},
  paint:(x,z,h,c)=>{if(h>22)c.lerp(C('#6b3a2a'),sm((h-22)/20)*.75);if(h>95)c.lerp(C('#f4f1ec'),sm((h-95)/20));if(h<-3)c.lerp(C('#a9cfe6'),.8)},ice:1,tags:[['丹增山脈 約 6,200 m',260,150,-420],['心形冰原',30,8,-70]],
  wx:{nm:'氮霜濃霧',n:900,v:[2,-2.6,1],c:'#e9f4ff',size:4,fog:[3,85],sky:['#26405e','#8fb4d6'],dim:.7}},
-{id:'devourer',lava:0,isles:[[3,-6,14,4.6,0],[-7,-34,6,3.6,1],[-17,-46,3.1,3,0],[-20,-59,6,4.2,2],[-8,-56,3,3.2,0],[4,-56,6,3.8,3],[21,-61,6,4.4,4],[19,-73,3.2,3.6,0],[7,-86,14,4,0],[3,-101,16,4,0],[0,-119,16,4,0],[3,14,17,4.6,0],[3,40,17,4.6,0]],stn:[[-7,-34],[-20,-59],[4,-56],[21,-61],[-5,-99]],dim:.85,hl:1,nm:'噬星',dot:'#b3001b',fact:'直徑約 1,000 km，九座巨型火山',note:'地面全是熔岩，掉下去會退回上一座島。跳到發橘光的島，架設五個裝置。',g:4.6,jv:7.4,sky:['#030414','#271126'],stars:1,haze:.25,fog:[160,1500],land:['#140e1c','#392739'],rock:'#1c1417',sun:['#ffd9cc',.6,[-.4,.5,.5],.08],amb:['#8a4a4a','#b8401a',.95],gate:[0,-120],crack:{c:'#ff2a12',s:.021,w:.034,glow:2.6},
+{id:'devourer',lava:0,isles:[[3,-6,14,4.6,0],[-7,-34,6,3.6,1],[-17,-46,3.1,3,0],[-20,-59,6,4.2,2],[-8,-56,3,3.2,0],[4,-56,6,3.8,3],[21,-61,6,4.4,4],[19,-73,3.2,3.6,0],[7,-86,14,4,0],[3,-101,16,4,0],[0,-119,16,4,0],[3,14,17,4.6,0],[3,40,17,4.6,0]],stn:[[-7,-34],[-20,-59],[4,-56],[21,-61],[-5,-99]],dim:.85,hl:1,nm:'噬星',dot:'#b3001b',fact:'直徑約 1,000 km，九座巨型火山',note:'地面全是熔岩，掉下去會退回上一座島。到五座發橘光的島架設裝置，不分順序。',g:4.6,jv:7.4,sky:['#030414','#271126'],stars:1,haze:.25,fog:[160,1500],land:['#140e1c','#392739'],rock:'#1c1417',sun:['#ffd9cc',.6,[-.4,.5,.5],.08],amb:['#8a4a4a','#b8401a',.95],gate:[0,-120],crack:{c:'#ff2a12',s:.021,w:.034,glow:2.6},
  h:(x,z)=>{let h=-7+fbm(x*.05,z*.05)*3;for(const[a,b,r,H]of VOL){const d=Math.hypot(x-a,z-b);if(d<r)h+=H*Math.pow(1-d/r,1.25)*(.85+.3*ridge(x*.03,z*.03));if(d<r*.17)h-=H*.38*(1-sm(d/(r*.17)))}return h},volc:1,tags:[['九座火山',VOL[0][0],VOL[0][3]+8,VOL[0][1]]],
  wx:{nm:'地震與噴發',n:900,v:[5,-9,2],c:'#ff7a3a',size:5,spark:1,fog:[20,330],sky:['#1c0204','#7a1410'],shake:.35,flash:'#ff3a1a',dim:.8}}
 ];
@@ -512,10 +512,22 @@ const NEAR={venus:88,pluto:106,moon:92,devourer:120,solar:120,mars:84};
 const setPads=()=>{w._pads=[];if(w.steep||w.cloud||w.isles)return;const[gx,gz]=w.gate,l=Math.hypot(gx,gz)||1,fx=gx/l,fz=gz/l,f=1-(NEAR[w.id]||72)/l,at=(x,z,a,b)=>{let h=0;for(const[u,v]of[[0,0],[5,0],[-5,0],[0,5],[0,-5]])h+=landH(x+u,z+v)/5;return{x,z,a,b,h}},L=[];
  if(!w.deep)L.push(at(gx*f+fx*10-fz*3.2,gz*f+fz*10+fx*3.2,13,27));L.push(at(gx-fx*36-fz*(w.deep?5:9),gz-fz*36+fx*(w.deep?5:9),10,21));w._pads=L};
 /* 噬星的石島 [x,z,半徑,高度] */
-const isleOf=(x,z)=>{let b=null;if(w.isles)for(const q of w.isles)if(Math.hypot(x-q[0],z-q[1])<q[2]&&(!b||q[3]>b[3]))b=q;return b};
-const heightAt=(x,z)=>{if(w.isles&&grid){const q=isleOf(x,z);if(q)return q[3]} /* 與地形網格同步的雙線性取樣 */
+/* 島的外緣：和 mk() 畫出來的形狀用同一條公式，看得到的地面就站得住 */
+const isleEdge=(q,k,x,z)=>{const d=Math.hypot(x,z)||1;return q[2]*(1.02+.13*noise(x/d*2.2+k*7+9,z/d*2.2+9))};
+const isleOf=(x,z)=>{let b=null;if(w.isles)w.isles.forEach((q,k)=>{const X=x-q[0],Z=z-q[1],d=Math.hypot(X,Z);if(d<q[2]*1.17+.3&&d<isleEdge(q,k,X,Z)+.3&&(!b||q[3]>b[3]))b=q});return b};
+/* 島邊的玄武岩柱頂也能踩：把朝上的面記成 0.5 公尺一格的高度表 */
+const LEDGE={x0:-34,z0:-142,nx:140,nz:416,s:.5,h:null};
+function ledgeFrom(pos){const{x0,z0,nx,nz,s}=LEDGE,H=new Float32Array(nx*nz).fill(-99);
+ for(let i=0;i<pos.length;i+=9){const[ax,ay,az,bx,by,bz,cx,cy,cz]=pos.slice(i,i+9),D=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(D)<.004)continue;
+  const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nX=uy*vz-uz*vy,nY=uz*vx-ux*vz,nZ=ux*vy-uy*vx;if(Math.abs(nY)<.6*Math.hypot(nX,nY,nZ))continue;
+  const e=.3,i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-e-x0)/s)),i1=Math.min(nx-1,Math.ceil((Math.max(ax,bx,cx)+e-x0)/s)),j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-e-z0)/s)),j1=Math.min(nz-1,Math.ceil((Math.max(az,bz,cz)+e-z0)/s));
+  for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const x=x0+k*s,z=z0+j*s,a=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/D,b=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/D,c=1-a-b,t=-.35;if(a<t||b<t||c<t)continue;const y=clamp(a*ay+b*by+c*cy,Math.min(ay,by,cy),Math.max(ay,by,cy));if(y>H[j*nx+k])H[j*nx+k]=y}}
+ LEDGE.h=H}
+const ledgeAt=(x,z)=>{const{x0,z0,nx,nz,s,h}=LEDGE,i=Math.round((x-x0)/s),j=Math.round((z-z0)/s);return h&&i>=0&&j>=0&&i<nx&&j<nz?h[j*nx+i]:-99};
+const heightAt=(x,z)=>{if(w.isles&&grid){const q=isleOf(x,z);if(q)return q[3];const l=ledgeAt(x,z);if(l>w.lava+.7)return l} /* 與地形網格同步的雙線性取樣 */
  const f=v=>Math.sign(v)*Math.pow(Math.min(1,Math.abs(v)/RAD),1/EXP),a=(f(x)+1)/2*SEG,b=(f(z)+1)/2*SEG,i=clamp(a|0,0,SEG-1),j=clamp(b|0,0,SEG-1),n=SEG+1,u=a-i,v=b-j;return mix(mix(grid[j*n+i],grid[j*n+i+1],u),mix(grid[(j+1)*n+i],grid[(j+1)*n+i+1],u),v)};
 function terrain(){
+ LEDGE.h=null;
  const[gx,gz]=w.gate;w._h0=rawH(0,0);gatePos.set(gx,w.isles?isleOf(gx,gz)[3]:rawH(gx,gz),gz);setPads();
  const n=SEG+1,P=new Float32Array(n*n*3),K=new Float32Array(n*n*3),U=new Float32Array(n*n*2),I=new Uint32Array(SEG*SEG*6);grid=new Float32Array(n*n);
  const f=i=>{const u=i/SEG*2-1;return Math.sign(u)*Math.pow(Math.abs(u),EXP)*RAD},lo=C(w.land[0]),hi=C(w.land[1]),c=C(0);
@@ -1467,6 +1479,7 @@ function finaleLandscape(){
    }
    if(pos.length/3>start)g.addGroup(start,pos.length/3-start,pass);
   }
+  if(name==='Columnar basalt')ledgeFrom(pos);
   for(const [key,a,n] of [['position',pos,3],['uv',uv,2],['color',rgb,3]])g.setAttribute(key,new THREE.Float32BufferAttribute(a,n));
   g.computeVertexNormals();const mesh=new THREE.Mesh(g,[rock,hot]);mesh.name=name;grp.add(mesh);
  }
@@ -1728,8 +1741,9 @@ function makeBoss(){const cx=-1,cz=-62,cy=w.lava,H=48,B={n:0,open:0,pts:[],c:V(c
   }`}));vx.position.set(cx,cy+H,cz);vx.visible=false;vx.frustumCulled=false;vx.renderOrder=3;grp.add(vx);B.vx=vx;
  const N=90,rk=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat('#3a2a30',{flatShading:true,emissive:'#200806'}),N),ob=new THREE.Object3D(),rr=rng(77),Q=[...Array(N)].map(()=>[rr()*6.283,8+rr()*34,rr(),.2+rr()**2*1.3,.1+rr()*.1]);rk.frustumCulled=false;rk.visible=false;grp.add(rk);
  const L=B.L=new THREE.PointLight('#9fd8ff',0,130,1.1);L.position.set(cx,cy+30,cz);grp.add(L);
- B.next=()=>B.pts.find(q=>!q.on);
- anim.push(t=>{const nx=B.next();B.pts.forEach((q,i)=>{q.K.visible=!q.on&&cine?.q!==q;q.K.children[0].scale.setScalar((q===nx?1.15:.9)+.1*Math.sin(t*4+i));q.K.children[1].material.opacity=q===nx?.5:.24;q.K.children[2].material.opacity=q===nx?.85:.5;if(q.G.visible){q.cr.rotation.y=t*2+i;q.cr.position.y=2.4+Math.sin(t*2.4+i)*.09;q.hp.rotation.set(t*1.3+i,t*.9,0);q.up.material.opacity=(B.open?.5:.3)+.12*Math.sin(t*9+i)}});B.links.forEach((m,i)=>{m.visible=!!(B.pts[i].on&&B.pts[(i+1)%5].on);m.material.opacity=.55+.25*Math.sin(t*7+i*2)});
+ /* 不分順序：指向離主角最近、還沒架的點 */
+ B.next=()=>B.pts.filter(q=>!q.on).sort((a,b)=>Math.hypot(a.p.x-P.x,a.p.z-P.z)-Math.hypot(b.p.x-P.x,b.p.z-P.z))[0];
+ anim.push(t=>{B.pts.forEach((q,i)=>{q.K.visible=!q.on&&cine?.q!==q;q.K.children[0].scale.setScalar(1.05+.1*Math.sin(t*4+i));q.K.children[1].material.opacity=.42;q.K.children[2].material.opacity=.75;if(q.G.visible){q.cr.rotation.y=t*2+i;q.cr.position.y=2.4+Math.sin(t*2.4+i)*.09;q.hp.rotation.set(t*1.3+i,t*.9,0);q.up.material.opacity=(B.open?.5:.3)+.12*Math.sin(t*9+i)}});B.links.forEach((m,i)=>{m.visible=!!(B.pts[i].on&&B.pts[(i+1)%5].on);m.material.opacity=.55+.25*Math.sin(t*7+i*2)});
   const k=B.open;U.k.value=k;vx.visible=k>.01;rk.visible=k>.2;L.intensity=k*(150+30*Math.sin(t*3));if(rk.visible){Q.forEach(([a,R,s,z,v],i)=>{const h=(s+t*v)%1,g=a+t*.35+h*5,q=R*(1-h*.82);ob.position.set(cx+Math.cos(g)*q,cy-1+h*h*(H+4),cz+Math.sin(g)*q);ob.rotation.set(t+i,t*.7+i,0);ob.scale.setScalar(z*k*(1-h*.6));ob.updateMatrix();rk.setMatrixAt(i,ob.matrix)});rk.instanceMatrix.needsUpdate=true}});
  gateG.visible=deskG.visible=false;return B}const desk=V(0,0,0),gdir=V(0,0,-1);
 function build(){
@@ -1828,7 +1842,7 @@ function placeStep(c,t){const q=c.q,B=boss,T1=calm()?.5:2;if(!c.c0){c.c0=cam.pos
  kneel(sm(t/.35)*(1-sm((t-1.05)/.35)));const g=sm((t-.3)/.55);q.G.visible=t>.28;const h=V(P.x-Math.sin(face)*.7,P.y+.9,P.z-Math.cos(face)*.7);q.G.position.copy(h).lerp(q.p,sm((t-.3)/.4));q.G.scale.setScalar(mix(.18,1,g));q.G.rotation.y=(1-g)*4;
  const f=sm((t-1)/.6);q.up.scale.y=Math.max(.01,f*(B.H-1));if(t>1&&!c.f){c.f=1;flashE.position.copy(q.p).add(V(0,2.4,0));flashE.userData.t=.5}
  cam.position.copy(c.c0).lerp(c.c1,sm(t/.6));look.copy(q.p).lerp(hero.position,.35).add(V(0,1.3+f*2.2,0));cam.lookAt(look);
- if(t>T1){q.G.position.copy(q.p);q.G.scale.setScalar(1);q.G.rotation.y=0;q.up.scale.y=B.H-1;q.on=1;B.n++;hero.rotation.set(0,face,0);cine=null;if(B.n<5){const e=B.next();yaw=Math.atan2(-(e.p.x-P.x),-(e.p.z-P.z));say('裝置 '+B.n+' / 5 架好了。','跳到下一座發橘光的島。')}else cine={type:'vortex',t:0,hide:false}}}
+ if(t>T1){q.G.position.copy(q.p);q.G.scale.setScalar(1);q.G.rotation.y=0;q.up.scale.y=B.H-1;q.on=1;B.n++;hero.rotation.set(0,face,0);cine=null;if(B.n<5){const e=B.next();yaw=Math.atan2(-(e.p.x-P.x),-(e.p.z-P.z));say('裝置 '+B.n+' / 5 架好了。','剩下的橘光島，先去哪一座都可以。')}else cine={type:'vortex',t:0,hide:false}}}
 /* 結局的日蝕：太陽和噬星畫在同一片面板上，p 以太陽半徑為單位；噬星是太陽的 1/3 大，一碰到太陽邊緣就從接觸的那一側開始瓦解，邊飄邊散，停不下來也不到正中央 */
 const HU={T,off:{value:new THREE.Vector2(2.1,.9)},gone:{value:0},fl:{value:0},rg:{value:0},op:{value:1}};
 function eclipse(){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:HU,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
@@ -2216,7 +2230,7 @@ function step(dt){if(pend){const f=pend;pend=null;f()}
  skyU.weather.value=e;skyU.gl.value=HM.sn*skyU.g0*(scope?clamp((cam.fov-10)/20,.12,1):1);wU.o.value=under?0:e*.85+(q.len?0:.13);wU.q.value.copy(cam.position);for(const f2 of anim)f2(t,e);
  if(wind){const air=!(w.sky[0]==='#000000')&&!w.deep,g=sound?(air?.10+e*.9:.05*(1+Math.sin(t*1.9))):0;wind.gain.setTargetAtTime(g,ac.currentTime,.2);wf.frequency.setTargetAtTime(air?260+e*420+Math.sin(t*.7)*90:900,ac.currentTime,.2)}
  /* 介面 */
- const onIsle=boss?.solar?P.z>-19:P.z<-74,gd=Math.hypot(P.x-gatePos.x,P.z-gatePos.z),near2=gd<8&&Math.abs(P.y-gatePos.y)<7;const tg=w.steep?gatePos:lit?park:boss?.solar?drop:boss&&boss.n<5?(boss.next()?.p||desk):desk,bd=Math.hypot(P.x-tg.x,P.z-tg.z);{const x=w.steep?w.goText:lit?boss?'登艦，回地球':'登艦，穿越能量環':boss?boss.n<5?'架設裝置 '+(boss.n+1)+' / 5':'架設穿越環':'啟動能量環';if(x&&step.l!==w.id+x){step.l=w.id+x;$('go').textContent=x}}$('go').hidden=!(w.steep?near2:lit?!come&&(boss&&onIsle&&P.y>w.lava+2||bd<7.5&&Math.abs(P.y-park.y)<6):boss&&boss.n>4&&onIsle&&P.y>w.lava+2||bd<4.3&&Math.abs(P.y-tg.y)<3.5)||!!cine||dive||(w.times&&TK.past);{const u=flashE.userData.t+=dt,o=Math.max(0,1-u/1.3);flashE.visible=o>0;flashE.scale.setScalar(6+u*26);flashE.material.opacity=o}if(w.times&&!TK.past&&!cine){const n3=Math.hypot(P.x+6,P.z+24)<8;if(n3&&!step.r)say('刻紋寫著：2327 年，流浪行星「噬星」將撞上地球。','箭頭指向海底。搭上太空艦，下去看看。');step.r=n3}let a=Math.atan2(-(tg.x-P.x),-(tg.z-P.z))-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));$('find').textContent=cine?'':boss&&lit&&come?'太空艦正在飛過來':dive?(Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))<.7?'↑ ':Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))>2.4?'↓ ':Math.sin(yaw)<0?'← ':'→ ')+'古城　深度 '+Math.round(depthOf(P.y)/10)*10+' 公尺':!$('go').hidden?'':(Math.abs(a)<.35?'↑':Math.abs(a)>2.4?'↓':a>0?'←':'→')+' '+(lit?'回太空艦':boss?boss.n<5?'架設點 '+(boss.n+1)+' / 5':w.goal||'前往最後一座島':w.goal||'啟動機台')+' '+Math.round(bd)+' 公尺';
+ const onIsle=boss?.solar?P.z>-19:P.z<-74,gd=Math.hypot(P.x-gatePos.x,P.z-gatePos.z),near2=gd<8&&Math.abs(P.y-gatePos.y)<7;const tg=w.steep?gatePos:lit?park:boss?.solar?drop:boss&&boss.n<5?(boss.next()?.p||desk):desk,bd=Math.hypot(P.x-tg.x,P.z-tg.z);{const x=w.steep?w.goText:lit?boss?'登艦，回地球':'登艦，穿越能量環':boss?boss.n<5?'架設裝置（已架 '+boss.n+' / 5）':'架設穿越環':'啟動能量環';if(x&&step.l!==w.id+x){step.l=w.id+x;$('go').textContent=x}}$('go').hidden=!(w.steep?near2:lit?!come&&(boss&&onIsle&&P.y>w.lava+2||bd<7.5&&Math.abs(P.y-park.y)<6):boss&&boss.n>4&&onIsle&&P.y>w.lava+2||bd<4.3&&Math.abs(P.y-tg.y)<3.5)||!!cine||dive||(w.times&&TK.past);{const u=flashE.userData.t+=dt,o=Math.max(0,1-u/1.3);flashE.visible=o>0;flashE.scale.setScalar(6+u*26);flashE.material.opacity=o}if(w.times&&!TK.past&&!cine){const n3=Math.hypot(P.x+6,P.z+24)<8;if(n3&&!step.r)say('刻紋寫著：2327 年，流浪行星「噬星」將撞上地球。','箭頭指向海底。搭上太空艦，下去看看。');step.r=n3}let a=Math.atan2(-(tg.x-P.x),-(tg.z-P.z))-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));$('find').textContent=cine?'':boss&&lit&&come?'太空艦正在飛過來':dive?(Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))<.7?'↑ ':Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))>2.4?'↓ ':Math.sin(yaw)<0?'← ':'→ ')+'古城　深度 '+Math.round(depthOf(P.y)/10)*10+' 公尺':!$('go').hidden?'':(Math.abs(a)<.35?'↑':Math.abs(a)>2.4?'↓':a>0?'←':'→')+' '+(lit?'回太空艦':boss?boss.n<5?'最近的架設點（已架 '+boss.n+' / 5）':w.goal||'前往最後一座島':w.goal||'啟動機台')+' '+Math.round(bd)+' 公尺';
  cam.updateMatrixWorld();
  for(const g of tags){if(g.sky)tmp.copy(g.sky).multiplyScalar(3500).add(cam.position).addScaledVector(V(0,1,0),-3500*Math.tan(g.off*Math.PI/180)).project(cam);else tmp.copy(g.p).project(cam);const ok=tmp.z<1&&Math.abs(tmp.x)<.9&&Math.abs(tmp.y)<.95&&(1-tmp.y)*innerHeight>132&&e<.5&&!under&&!g.no&&!cine;g.e.hidden=!ok;if(ok)g.e.style.transform=`translate(${(tmp.x+1)/2*innerWidth}px,${(1-tmp.y)/2*innerHeight}px) translate(-50%,-50%)`}
 }
