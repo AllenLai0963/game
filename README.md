@@ -9,7 +9,7 @@ Allen 的遊戲網站：https://allenlai0963.github.io/game/
 | `shixing/` | 《噬星》離線版（原始碼在 devourer-star，用 `build_offline.py` 打包） |
 | `guitar/` | 吉他譜編輯器離線版（公開版不含任何現成歌曲） |
 | `moxing/` | 《墨行者》水墨動作遊戲（字型已內嵌，離線可玩） |
-| （外部連結） | 《麥穗堡守城記》，放在 https://wheatkeep-3d-k72.allenlai0963.chatgpt.site/ ，首頁只有封面和連結，需要網路 |
+| `wheatkeep/` | 《麥穗堡守城記》離線版（原始碼在 wheatkeep-3d，用 `build_offline.py` 打包） |
 | `api/`、`vercel.json` | 後台，目前只有《歸雲劍影錄》使用 |
 
 **更新遊戲時，檔案要放進各自的資料夾，不要放在根目錄**，否則會蓋掉首頁。

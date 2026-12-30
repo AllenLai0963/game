@@ -36,7 +36,6 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){#shixing picture img{object-position:56% 50%}}
 #guitar{--sh:#1c0c06fa;--btn:#e8452c;--on:#fff;--r:10px}#guitar h2{font-size:min(46px,12vw);letter-spacing:.03em;margin-right:-.03em}
 @media(max-height:480px){#guitar h2{font-size:32px}}
-/* 麥穗堡守城記放在別的網站，要有網路才能玩 */
 #wheatkeep{--sh:#12252cfa;--btn:#ffd873;--on:#17323a;--r:14px}#wheatkeep picture img{object-position:50% 0}#wheatkeep h2{font-size:min(54px,13vw);letter-spacing:.03em;margin-right:-.03em;color:#ffe9b0}
 #wheatkeep::before{background:linear-gradient(to top,var(--sh) 12%,#12252ccc 36%,transparent 60%)}
 @media(max-height:480px){#wheatkeep h2{font-size:34px}}
@@ -64,7 +63,7 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 <a class="game" id="shixing" href="shixing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/shixing-tall.webp"><img src="img/shixing.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/shixing-title.webp" alt="噬星" width="966" height="406" draggable="false"></h2><p>遙遠的噬星正撲向地球<br>人類駕駛太空船前往阻止一切</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始遊戲</span></div></a>
 <a class="game" id="moxing" href="moxing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/moxing-tall.webp"><img src="img/moxing.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/moxing-title.webp" alt="墨行者" width="1014" height="277" draggable="false"></h2><p>水墨動作遊戲。紅巾劍客奔入畫中<br>闖過七章，決戰墨龍</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開卷</span></div></a>
 <a class="game" id="guitar" href="guitar/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/guitar-tall.webp"><img src="img/guitar.webp" alt="" draggable="false"></picture><div class="txt"><h2>吉他譜編輯器</h2><p>自己編六線譜、和弦、刷法和簡譜，可以播放試聽，也能輸出 PDF。</p><span class="st" role="status">可下載到裝置，沒有網路也能用</span><span class="play">開始編譜</span></div></a>
-<a class="game" id="wheatkeep" href="https://wheatkeep-3d-k72.allenlai0963.chatgpt.site/" data-online draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/wheatkeep-tall.webp"><img src="img/wheatkeep.webp" alt="" draggable="false"></picture><div class="txt"><h2>麥穗堡守城記</h2><p>種田、伐木、蓋箭塔<br>守住城門，撐過春夏秋冬</p><span class="st">需要網路才能玩</span><span class="play">開始守城</span></div></a>
+<a class="game" id="wheatkeep" href="wheatkeep/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/wheatkeep-tall.webp"><img src="img/wheatkeep.webp" alt="" draggable="false"></picture><div class="txt"><h2>麥穗堡守城記</h2><p>種田、伐木、升級城牆<br>守住城門，撐過春夏秋冬</p><span class="st">可下載到裝置，沒有網路也能玩</span><span class="play">開始守城</span></div></a>
 </main>
 <button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
 <script>
@@ -79,7 +78,7 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
  // 電腦用滑鼠拖曳也能滑
  let x0=null,moved=0;m.addEventListener('pointerdown',e=>{moved=0;x0=e.pointerType==='mouse'?e.clientX:null});addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){moved=1;to(Math.max(0,Math.min(L.length-1,at-Math.sign(d))))}});m.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=0}},true);
  try{const i=L.findIndex(a=>a.id===localStorage.getItem('home-at'));if(i>0){at=i;to(i,1)}}catch{}ui()}
-// 離線：打開首頁一次，就把首頁和每個遊戲都存進裝置（data-online 的在別的網站，不能存）
+// 離線：打開首頁一次，就把首頁和每個遊戲都存進裝置（在別的網站的加上 data-online，不會存）
 const games=[...document.querySelectorAll('.game:not([data-online])')],sw=navigator.serviceWorker,wait=(p,t)=>Promise.race([p,new Promise(r=>setTimeout(r,t))]);
 // 等到某個 service worker 真的啟用
 const live=async(path,scope)=>{const r=await sw.register(path,scope?{scope}:undefined);const w=r.installing||r.waiting;if(w&&w.state!=='activated')await new Promise((ok,no)=>w.addEventListener('statechange',()=>w.state==='activated'?ok():w.state==='redundant'&&no()));return r};

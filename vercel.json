@@ -1,5 +1,5 @@
 {
-  "buildCommand": "rm -rf public && mkdir -p public && cp -r index.html sw.js manifest.webmanifest icon-180.png icon-512.png img wuxia shixing guitar moxing public/",
+  "buildCommand": "rm -rf public && mkdir -p public && cp -r index.html sw.js manifest.webmanifest icon-180.png icon-512.png img wuxia shixing guitar moxing wheatkeep public/",
   "outputDirectory": "public",
   "framework": null,
   "installCommand": "",

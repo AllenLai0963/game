@@ -1,0 +1,23 @@
+{
+ "name": "麥穗堡守城記",
+ "short_name": "麥穗堡守城記",
+ "description": "四季種田與守城的 3D 遊戲",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#99d6ef",
+ "theme_color": "#5a3419",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
