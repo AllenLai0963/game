@@ -56,6 +56,7 @@ header>*{pointer-events:auto}
 .resource small{display:block;font-size:12px;line-height:1.1;color:var(--ink-2)}
 .delta{position:absolute;left:50%;top:100%;pointer-events:none;font-size:16px;color:#fff;text-shadow:0 0 3px #1d4d18,0 1px 3px #1d4d18,0 0 2px #1d4d18;white-space:nowrap}
 .delta.minus{text-shadow:0 0 3px #7d1408,0 1px 3px #7d1408,0 0 2px #7d1408}
+.resource small.lack{color:var(--red);font-weight:800}.resource small.enough{color:#3f7a1c;font-weight:800}
 .resource.locked{background:#6d5a45;color:#d9c8ab}
 .resource.locked svg{filter:grayscale(1);opacity:.5}.resource.locked small{color:#d9c8ab}
 .resource.locked :is(#stoneQty,#ironQty,#powderQty,#coins){font-size:0}
@@ -189,6 +190,7 @@ dialog #leave{background:linear-gradient(var(--wood-hi),var(--wood-lo));color:#f
  #view,#assist,#settingsButton{width:46px;font-size:11px}#gear svg{width:19px;height:19px}
  #resources{gap:2px}
  .resource{flex:0 1 48px;width:48px;min-height:36px;flex-direction:column;justify-content:center;gap:0;padding:1px;font-size:13px;text-align:center}.resource svg{width:17px;height:17px}.resource small{display:none}
+ .resource:has(.lack,.enough) svg{width:14px;height:12px}.resource:has(.lack,.enough){font-size:12px;line-height:1}.resource small:is(.lack,.enough){display:block;font-size:10.5px;line-height:1}
  #settings,#views{top:calc(var(--t) + 54px);max-height:calc(100dvh - var(--t) - 62px)}
  #toast{top:calc(var(--t) + 58px);font-size:14px;padding:5px 14px}
  #dock{grid-template-columns:repeat(8,1fr);gap:5px;width:min(calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)),760px)}
@@ -242,8 +244,8 @@ dialog #leave{background:linear-gradient(var(--wood-hi),var(--wood-lo));color:#f
 <div id="toast"></div>
 <div id="dock"></div><div id="views" class="panel" role="group" aria-label="視角選單" hidden></div><dialog id="market" aria-labelledby="marketTitle"><h2 id="marketTitle">市集</h2><div id="goods"><div class="good" id="purse"></div></div><div class="acts"><button id="leave" autofocus>離開</button></div></dialog><dialog id="menu"><h2 id="title">麥穗堡守城記</h2><p id="intro"></p><div class="guide">
 <details><summary>派工與種田</summary><ul><li>亮起的按鈕可以派工，全員忙碌時會排隊。</li><li>第一關有兩位工人，之後每關增加一位。</li><li>有空地時按鈕是「種田」，作物成熟後變成「採收」，採收完會自動重新播種。生長需 16 秒。</li><li>城牆受損時先修好，修好後材料夠了，同一顆按鈕就會變成「升級城牆」。修理和升級都會扣材料。</li><li>夏季起可到市集，用金幣買進材料，或把多的材料賣掉換金幣。逛市集時遊戲會暫停。</li></ul></details>
-<details><summary>四季建設</summary><ul><li>每關可升級一次：春建雙箭塔、夏改石牆、秋加鐵飾、冬建大砲。</li><li>夏季：可到左邊山腳的礦洞採石。</li><li>秋季：左側增建打鐵舖，用 2 木、2 石鑄成 2 鐵。</li><li>冬季：右側增建火藥庫，可進山洞採集火藥。箭塔每發消耗 1 份，傷害增加 4。</li></ul></details>
-<details><summary>敵人與守城</summary><ul><li>每季守城 30 秒，勝利後推進三個月，整備 45 秒。</li><li>春季步兵，夏季增加弓兵，秋季增加騎兵，冬季增加砲兵。弓兵與砲兵會在遠處攻城。</li><li>箭塔只會攻擊已抵達城門的敵人，主角可從遠處先行攻擊。</li><li>敵軍來襲會切到城外，擊退後自動移回城內。</li><li>守完春夏秋冬，隔年春天援軍抵達。</li></ul></details>
+<details><summary>四季建設</summary><ul><li>每季可升級一次：春建雙箭塔、夏改石牆、秋加鐵飾、冬建大砲。需要的數量會顯示在上方材料格。</li><li>夏季：可到左邊山腳的礦洞採石。</li><li>秋季：左側增建打鐵舖，用 2 木、2 石鑄成 2 鐵。</li><li>冬季：右側增建火藥庫，可進山洞採集火藥。箭塔每發消耗 1 份，傷害增加 4。</li></ul></details>
+<details><summary>敵人與守城</summary><ul><li>每季守城 30 秒，勝利後推進三個月，整備 45 秒。</li><li>春季步兵，夏季增加弓兵，秋季增加騎兵，冬季增加砲兵。弓兵與砲兵會在遠處攻城。</li><li>箭塔只會攻擊已抵達城門的敵人，主角在城門上方，可從遠處先行攻擊。</li><li>敵人一季比一季強。城牆等級越高，城門受到的傷害越少，漏升一季會很危險。</li><li>敵軍來襲會切到城外，擊退後自動移回城內。</li><li>守完春夏秋冬，隔年春天援軍抵達。</li></ul></details>
 <details><summary>主角招式</summary><ul><li>春季：點按或按住星光彈（1）連發。</li><li>夏季：改用射箭（1），解鎖流星火雨（2）。</li><li>秋季：新增冰霜箭（3）。</li><li>冬季：再加連鎖閃電（4）。</li><li>三種絕招各自冷卻 5 秒，自動模式也會出手。</li></ul></details>
 </div><div class="acts"><button id="resume" autofocus>繼續</button><button id="skip">提前迎戰</button><button onclick="location.reload()">重玩</button></div></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -383,7 +385,7 @@ for(let i=-2;i<=2;i++)brick(i,5.24,0,.59,.7,1.8,stone)
 for(let i=-5;i<=5;i++)box(i*.4,1.84,0,.39,3.68,.53,i%2?brown:oak)
 for(let y of [.52,2.78]){box(0,y,.31,4.45,.25,.16,0x453a35);for(let j=-4;j<=4;j++)box(j*.48,y,.41,.1,.1,.09,gold)}
 brick(0,4.04,1,1.08,1.3,.19,blue);brick(0,4.08,1.12,.56,.56,.12,gold).rotation.z=.785
-const fields=[],trees=[],towers=[],enemies=[],bolts=[]
+const fields=[],trees=[],towers=[],enemies=[]
 for(let s of [-1,1]){
 for(let j=0;j<3;j++){let x=s*6.45,z=12+j*4.05,g=group(x,.18,z)
 box(x,.08,z,4.65,.18,3.22,0x834529)
@@ -507,6 +509,19 @@ for(let s of [-1,1]){
 }
 for(let j=0;j<4;j++)geoAt(loggingFort,0,3.81+j*.32,0,4.83,.3,1.66,j%2?brown:oak)
 for(let j=-3;j<=3;j++)geoAt(loggingFort,j*.64,5.24,0,.46,.55,1.18,brown)
+// 城門上的瞭望台與內側左右兩座梯子，主角在這裡守城
+const deckY=6.1,ladderX=1.42,ladderZ=1.5
+hill(0,deckY-.09,.15,3.7,.18,2.3,oak)
+for(let j=-3;j<=3;j++)hill(j*.52,deckY+.01,.15,.47,.04,2.3,j%2?0x9c5a30:oak)
+hill(0,deckY-.25,1.2,3.8,.2,.16,brown);hill(0,deckY-.25,-.9,3.8,.2,.16,brown)
+for(let s of mirror){
+ for(let z of [-.8,1.1])hill(s*1.7,deckY-.6,z,.2,1.1,.2,brown)
+ hill(s*1.78,deckY+.32,.1,.12,.66,2.1,brown);hill(s*1.78,deckY+.66,.1,.2,.1,2.3,gold)
+ for(let a of [-.3,.3])hill(s*ladderX+a,deckY/2+.2,ladderZ-.12,.1,deckY+.4,.12,brown)
+ for(let j=0;j<14;j++)hill(s*ladderX,.32+j*.435,ladderZ-.08,.56,.09,.1,0xd89a55)
+}
+hill(0,deckY+.3,-.98,3.6,.6,.12,brown);hill(0,deckY+.64,-.98,3.76,.1,.2,gold)
+hill(0,deckY+.3,-1.07,.5,.5,.08,gold).rotation.z=.785
 // 礦洞開在左邊的山腳，跟右邊的風車對望。零件以洞口 (-11.15, 3.1) 為準建好，再整組移過去
 const quarry=group(),mineAt={x:-13.9,z:6.9,turn:.72}
 const dig=(...v)=>geoAt(quarry,...v)
@@ -738,10 +753,16 @@ function createTroop(kind){
 let yaw=0,tilt=.59,started=false,paused=false,over=false,wave=1,rest=60,spawn=0,delay=0,life=100,grain=0,wood=12,msg=0,time=0
 const dist=o=>Math.hypot(hero.position.x-o.x,hero.position.z-o.z),near=list=>list.slice().sort((a,b)=>dist(a)-dist(b))[0],gate={x:0,z:0},clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 function say(t){$('toast').textContent=t;msg=2.4}
-const queue=[],tasks=['採收','種田','伐木','升級','修門','採石','鑄鐵','採火藥'],fees=[[0,0],[0,0],[0,0],[8,4],[0,4],[0,0],[2,0],[0,0]]
+const repairCost=[6,6,0,0,0]
+// 每季敵人的血量；城牆等級越高，城門受到的傷害越少
+const foeHP=[9,70,220,470],wallGuard=[.8,.95,.83,.7,.6]
+const skillPower={arrow:[1,1.3,1.8,2.5],meteor:[0,3,5,7],ice:[0,0,3,4],bolt:14}
+function hurtGate(n){life=Math.max(0,life-n*wallGuard[fortTier])}
+const queue=[],tasks=['採收','種田','伐木','升級','修門','採石','鑄鐵','採火藥'],fees=[[0,0],[0,0],[0,0],[8,4],[repairCost[0],repairCost[1]],[0,0],[2,0],[0,0]]
 let coins=0,maxHP=100,fortTier=0
 const buildSite={x:0,z:2.5,busy:false}
-const upgradeCost=[[8,4,0,0,0],[0,0,6,0,0],[0,0,4,2,0],[0,0,0,2,5]]
+// 平衡：每季升級約花掉該季一半的產量。順序：木、糧、石、鐵、火藥
+const upgradeCost=[[24,12,0,0,0],[40,16,24,0,0],[40,20,24,8,0],[50,24,30,10,20]]
 const upgradeNames=['雙箭塔','石造城牆','鐵飾石城','城牆大砲']
 const materialNames=['木','糧','石','鐵','火藥']
 // 花費說明；不夠的材料標成紅色。順序：木、糧、石、鐵、火藥
@@ -849,7 +870,9 @@ function assignNext(dt){
  if(wave>1)cycle.push(5)
  if(wave>2)cycle.push(6)
  if(wave>3)cycle.push(7)
- let i=[life<maxHP?4:-1,wave>=2&&stock[0]<6?5:-1,wave>=3&&stock[1]<2?6:-1,wave>=4&&stock[2]<8?7:-1,3,grain<4?0:-1,wood<8?2:-1].find(i=>i>=0&&can(i))
+ // 先修城、再升級；升級還缺什麼就先去做什麼
+ const short=fortTier<wave&&!buildSite.busy?upgradeCost[wave-1].map((need,k)=>[wood,grain,...stock][k]<need):[]
+ let i=[life<maxHP?4:-1,3,short[4]?7:-1,short[3]?6:-1,short[2]?5:-1,short[0]?2:-1,short[1]?0:-1,short[1]?1:-1,wave>=2&&stock[0]<6?5:-1,wave>=3&&stock[1]<2?6:-1,wave>=4&&stock[2]<8?7:-1,grain<6?0:-1,wood<8?2:-1].find(i=>i>=0&&can(i))
  if(i===undefined)for(let j=0;j<cycle.length;j++){
   let k=cycle[rotation++%cycle.length]
   if(can(k)){i=k;break}
@@ -875,7 +898,22 @@ function dispatch(i){
  if(worker&&!queue.length){worker.task=task;worker.label=tasks[i]}else queue.push(task)
  hud()
 }
+// 升級需要的數量顯示在上方材料格，按鈕只寫還缺哪幾種
+function lackText(){
+ const have=[wood,grain,...stock],lack=upgradeCost[wave-1].map((need,i)=>have[i]<need?'木糧石鐵藥'[i]:'').join('')
+ return lack?'<span class="missing">缺 '+lack+'</span>':'材料已齊'
+}
+const cells=['wood','food','stoneQty','ironQty','powderQty'].map(id=>{const e=$(id).nextElementSibling;return {e,name:e.textContent}})
+function showNeeds(){
+ const have=[wood,grain,...stock],pending=fortTier<wave&&!buildSite.busy&&phase==='nap'
+ cells.forEach(({e,name},i)=>{
+  const need=pending?upgradeCost[wave-1][i]:0,text=need?'需 '+need:name
+  if(e.textContent!==text)e.textContent=text
+  e.classList.toggle('lack',need>have[i]);e.classList.toggle('enough',need>0&&need<=have[i])
+ })
+}
 function refreshJobs(){
+ showNeeds()
  const empty=available(1).length,ripe=available(0).length,growing=fields.filter(f=>f.t>0&&f.t<1)
  if(empty)paint(0,5,'種田',empty+' 塊空地',can(1))
  else if(ripe)paint(0,1,'採收',ripe+' 塊成熟',can(0))
@@ -883,8 +921,8 @@ function refreshJobs(){
  const trunks=available(2).length
  paint(1,2,'伐木',trunks?trunks+' 棵可砍':'等樹長大',can(2))
  if(gate.busy||buildSite.busy)paint(2,gate.busy?0:3,gate.busy?'修城牆':'升級城牆','施工中',false)
- else if(life<maxHP)paint(2,0,'修城牆',priceTag([0,4,0,0,0]),can(4))
- else if(fortTier<wave)paint(2,3,can(3)?'升級城牆':'城牆',priceTag(upgradeCost[wave-1]),can(3))
+ else if(life<maxHP)paint(2,0,'修城牆',priceTag(repairCost),can(4))
+ else if(fortTier<wave)paint(2,3,can(3)?'升級城牆':'城牆',lackText(),can(3))
  else paint(2,3,'城牆','本季已升級',false)
  buttons[2].title=fortTier<wave?upgradeNames[wave-1]:''
  buttons[2].classList.toggle('ready',can(3))
@@ -966,8 +1004,8 @@ el.onlostpointercapture=e=>{if(id===e.pointerId)id=null}}
 drag(r.domElement)
 const gateLine=-.86
 const atGate=e=>e.g.position.z>=gateLine
-function shoot(p,range,damage,eligible=()=>true){let target=enemies.filter(e=>e.hp>0&&eligible(e)&&Math.hypot(p.x-e.g.position.x,p.z-e.g.position.z)<range).sort((a,b)=>b.g.position.z-a.g.position.z)[0];if(!target)return false
-let end=target.g.position.clone();end.y=1.1;let b=box(p.x,p.y,p.z,.085,.085,.95,0xffdc63,scene);b.material.depthTest=false;b.renderOrder=4;b.lookAt(end);bolts.push({b,end});target.hp-=damage;target.flash=.13;return true}
+function shoot(p,range,damage,eligible=()=>true,kind='arrow'){let target=enemies.filter(e=>e.hp>0&&eligible(e)&&Math.hypot(p.x-e.g.position.x,p.z-e.g.position.z)<range).sort((a,b)=>b.g.position.z-a.g.position.z)[0];if(!target)return false
+const time=launch(p,target.g.position.clone().setY(1.1),kind,target);target.hp-=damage;target.wait=Math.max(target.wait||0,time);return true}
 let crew=[],focus=0
 const seat=group(),restBody=hero.children[0]
 for(let side of [-1,1]){
@@ -1057,17 +1095,102 @@ const fireballs=Array.from({length:26},(_,i)=>{
 })
 let frostCD=0,boltCD=0,blink=0
 const attacks=['arrow','ult','ice','lightning']
+// ---- 攻擊動畫 ----
+// 傷害在出手時就算好；這裡只管看得到的部分：飛行、拖尾、命中、倒地
+const fx=[],flights=[],fallen=[]
+let shake=0,cast=0
+const tint={},paintOf=c=>tint[c]??=new T.MeshBasicMaterial({color:c,depthTest:false,fog:false})
+const chip=new T.BoxGeometry,ringShape=new T.TorusGeometry(1,.09,4,20)
+function spark(x,y,z,size,color,life,step,geo=chip){
+ if(fx.length>170)return
+ const m=new T.Mesh(geo,paintOf(color));m.position.set(x,y,z);m.scale.setScalar(size);m.renderOrder=5;scene.add(m)
+ fx.push({m,size,life,age:0,step});return m
+}
+// 碎片往外噴，再落下縮小
+function burst(p,colors,n,power=3.2,size=.17){
+ for(let i=0;i<n;i++){
+  const a=i*2.4+time*7,up=power*(.5+.5*Math.abs(Math.sin(i*1.7))),out=power*(.45+.4*Math.abs(Math.cos(i*2.3)))
+  const vx=Math.cos(a)*out,vz=Math.sin(a)*out
+  spark(p.x,p.y,p.z,size,colors[i%colors.length],.42,(o,k)=>{
+   const t=o.age;o.m.position.set(p.x+vx*t,Math.max(.06,p.y+up*t-7*t*t),p.z+vz*t);o.m.rotation.set(t*9+i,t*7,0);o.m.scale.setScalar(size*(1-k*k))
+  })
+ }
+}
+function ring(x,z,radius,color,life=.45){
+ const m=spark(x,.12,z,.01,color,life,(o,k)=>{const r=radius*(1-(1-k)*(1-k));o.m.scale.set(r,r,1.4*(1-k)+.05)},ringShape)
+ if(m)m.rotation.x=Math.PI/2
+}
+function puff(p,n=5,size=.42,color=0xe9e2d5){
+ for(let i=0;i<n;i++){const a=i*2.4;spark(p.x,p.y,p.z,size,color,.5,(o,k)=>{o.m.position.set(p.x+Math.cos(a)*k*.9,p.y+k*1.1,p.z+Math.sin(a)*k*.9);o.m.scale.setScalar(size*(.6+k)*(1-k*k))},rock)}
+}
+function explode(p){
+ for(const [c,z] of [[0xff7a1f,1.25],[0xffd45e,.8],[0xffffff,.45]])spark(p.x,p.y,p.z,z,c,.26,(o,k)=>o.m.scale.setScalar(z*(.4+.9*k)*(1-k*k*.9)),rock)
+ burst(p,[0xffc04a,0xff6a2a,0x5a4a44],9,5,.24);ring(p.x,p.z,2.3,0xffb84d);puff(p,4,.5,0x8a8078);shake=Math.max(shake,.22)
+}
+// 飛行物：箭有箭桿、箭頭、箭羽；其他是砲彈
+function dart(shaft,head,feather,k=1){
+ const g=new T.Group,add=(z,w,h,d,c,geo=chip)=>{const m=new T.Mesh(geo,paintOf(c));m.position.z=z*k;m.scale.set(w*k,h*k,d*k);m.renderOrder=6;g.add(m);return m}
+ add(0,.08,.08,1.15,shaft);add(.72,.15,.34,.15,head,cone).rotation.x=Math.PI/2
+ add(-.5,.3,.045,.32,feather);add(-.5,.045,.3,.32,feather);return g
+}
+function shell(color,size){const g=new T.Group,m=new T.Mesh(rock,paintOf(color));m.scale.setScalar(size);m.renderOrder=6;g.add(m);return g}
+const shots={
+ hero:{make:()=>dart(0x9ffcff,0xffffff,0x35d6e6,1.3),speed:40,arc:.03,trail:0x7df4ff,hit:p=>{burst(p,[0x9ffcff,0xffffff],5);ring(p.x,p.z,.8,0x7df4ff,.25)}},
+ arrow:{make:()=>dart(0xc98a4b,0xf2f4f6,0xe9523f,1.15),speed:26,arc:.09,trail:0xffe9b0,hit:p=>burst(p,[0xffe08a,0xffffff,0xd9482f],4)},
+ fire:{make:()=>dart(0x7a4426,0xffb52e,0xff5a22,1.45),speed:26,arc:.1,trail:0xff8a2a,hit:p=>{burst(p,[0xffc04a,0xff6a2a],7,4);ring(p.x,p.z,1.2,0xff9a3c,.3)}},
+ cannon:{make:()=>shell(0x2f343c,.42),speed:21,arc:.13,trail:0x9a9088,hit:explode},
+ foeArrow:{make:()=>dart(0x8a5a33,0x2d3340,0x9bdd59,1),speed:19,arc:.12,trail:0,hit:p=>burst(p,[0xd89a55,0x8a5a33],4,2.4)},
+ foeShell:{make:()=>shell(0x4a4f5a,.36),speed:14,arc:.2,trail:0x8a8078,hit:p=>{burst(p,[0xd89a55,0x9aa0a6,0xffb84d],9,4,.22);puff(p,4,.5,0x9a9088);shake=Math.max(shake,.16)}}
+}
+function launch(from,to,kind,target){
+ const s=shots[kind],m=s.make(),d=from.distanceTo(to),life=clamp(d/s.speed,.14,1.3)
+ m.position.copy(from);m.lookAt(to);scene.add(m)
+ flights.push({m,s,from:from.clone(),to:to.clone(),target,life,age:0,rise:d*s.arc,next:0});return life
+}
+const ahead=new T.Vector3
+function along(f,k,out){return out.lerpVectors(f.from,f.to,k).setY(out.y+f.rise*4*k*(1-k))}
+function fxTick(dt){
+ for(let i=flights.length-1;i>=0;i--){
+  const f=flights[i];f.age+=dt
+  if(f.target&&f.target.hp>0){f.to.x=f.target.g.position.x;f.to.z=f.target.g.position.z}
+  if(f.age>=f.life){f.s.hit(f.to);if(f.target)f.target.flash=.15;scene.remove(f.m);flights.splice(i,1);continue}
+  const k=f.age/f.life;along(f,k,f.m.position);f.m.lookAt(along(f,Math.min(1,k+.04),ahead))
+  if(f.s.trail&&(f.next-=dt)<=0){f.next=.028;const p=f.m.position;spark(p.x,p.y,p.z,.15,f.s.trail,.24,(o,k)=>o.m.scale.setScalar(.15*(1-k)))}
+ }
+ for(let i=fx.length-1;i>=0;i--){
+  const o=fx[i];o.age+=dt
+  if(o.age>=o.life){scene.remove(o.m);fx.splice(i,1)}else o.step(o,o.age/o.life)
+ }
+ // 被打倒的敵人：等箭飛到 → 往後倒 → 冒煙縮小
+ for(let i=fallen.length-1;i>=0;i--){
+  const e=fallen[i],g=e.g;e.age+=dt
+  if(e.age<0)continue
+  if(!e.down){e.down=true;e.marker.visible=false;if(e.crystal)e.crystal.visible=false;burst(g.position.clone().setY(1.2),[0xc84532,0xffcf5e,0xffffff],6,3.6)}
+  const k=Math.min(1,e.age/.38);g.rotation.x=-1.5*k*k;g.position.z=e.z-.9*k;g.position.y=.5*Math.sin(k*Math.PI)+.12
+  if(e.age>.62){if(!e.gone){e.gone=true;puff(g.position.clone().setY(.4),5)}g.scale.setScalar(1.23*Math.max(.01,1-(e.age-.62)/.22))}
+  if(e.age>.84){scene.remove(g);fallen.splice(i,1)}
+ }
+ shake=Math.max(0,shake-dt*.7);cast=Math.max(0,cast-dt)
+}
+function fxClear(){
+ for(const f of flights.splice(0))scene.remove(f.m)
+ for(const o of fx.splice(0))scene.remove(o.m)
+ for(const e of fallen.splice(0))scene.remove(e.g)
+ shake=cast=0
+}
 const iceShape=new T.OctahedronGeometry(1)
 const arc=group()
 for(let i=0;i<32;i++)box(0,0,0,.112,.112,1,0xb2f8ff,arc)
+arc.children.forEach((m,i)=>{m.material=paintOf(i%5%2?0xffffff:0xa56bff);m.renderOrder=7;m.castShadow=false})
 arc.visible=false
 function iceArrow(){
  if(phase!=='fight'||wave<3||paused||over||frostCD>0)return
  const live=enemies.filter(e=>e.hp>0)
  if(!live.length){say('等敵軍進入射程');return}
- frostCD=5
+ frostCD=5;cast=.55
+ ring(0,-7,9,0xbdf6ff,.6);ring(0,-7,6,0xffffff,.45)
  for(let e of live){
-  e.iced=2.6;e.hp-=1;e.flash=.15
+  e.iced=2.6;e.hp-=skillPower.ice[wave-1];e.flash=.15;e.pop=.3;burst(e.g.position.clone().setY(1.1),[0xd8fbff,0x7fe3ff],5,3)
   if(!e.crystal){
    e.crystal=box(0,.85,0,.94,1.36,.91,0x69d8fd,e.g,iceShape)
    e.crystal.material.transparent=true;e.crystal.material.opacity=.66
@@ -1080,7 +1203,7 @@ function lightning(){
  if(phase!=='fight'||wave<4||paused||over||boltCD>0)return
  let live=enemies.filter(e=>e.hp>0).sort((a,b)=>b.g.position.z-a.g.position.z).slice(0,6)
  if(!live.length){say('等待敵軍到達');return}
- boltCD=5;blink=.55;arc.visible=true;arc.children.forEach(m=>m.visible=false)
+ boltCD=5;blink=.55;cast=.55;shake=Math.max(shake,.18);arc.visible=true;arc.children.forEach(m=>m.visible=false)
  let p=V(hero.position.x,hero.position.y+1.42,hero.position.z),index=0
  for(let e of live){
   let q=e.g.position.clone();q.y+=1.4
@@ -1091,7 +1214,7 @@ function lightning(){
    let line=arc.children[index++];line.visible=true;line.position.copy(prev).lerp(v,.5)
    line.scale.z=v.distanceTo(prev)+.08;line.lookAt(v);prev=v
   }
-  p=q;e.hp-=6;e.flash=.2
+  p=q;e.hp-=skillPower.bolt;e.flash=.25;burst(q,[0xffffff,0x9fe8ff,0xc9a6ff],7,4.4);ring(e.g.position.x,e.g.position.z,1.3,0xb79bff,.35)
  }
  say('連鎖閃電 · 命中 '+live.length+' 人');fireHud()
 }
@@ -1139,7 +1262,7 @@ function moveStar(s,dt){
  if(s.target){
   s.end.copy(s.target.g.position);s.end.y=1.25
   if(t>=1){
-   if(s.target.hp>0){s.target.hp--;s.target.flash=.13}
+   if(s.target.hp>0){s.target.hp-=skillPower.arrow[0];s.target.flash=.13;burst(s.end,[0xffe45c,0xffffff,0x74ffff],4,3)}
    s.target=null
   }
  }
@@ -1159,14 +1282,14 @@ function moveStar(s,dt){
 function arrow(){
  if(phase!=='fight'||paused||over||shotDelay>0)return
  const p=hero.position.clone();p.y+=1.33
- if(wave===1?castStar():shoot(p,60,1)){
-  shotDelay=.16;if(wave>1){let a=bolts[bolts.length-1];a.b.scale.set(.14,.14,2.1);a.b.material=materials[0x50ffef];a.b.material.depthTest=false}
+ if(wave===1?castStar():shoot(p,60,skillPower.arrow[wave-1],()=>true,'hero')){
+  shotDelay=.16
   $('arrow').animate?.([{filter:'brightness(1.75)'},{filter:'brightness(1)'}],{duration:155})
  }
 }
 function meteor(){
  if(phase!=='fight'||wave<2||paused||over||cooldown>0)return
- cooldown=5;rain=3.1;pulse=.46;fireIndex=0;say('流星火雨！');fireHud()
+ cooldown=5;cast=.55;rain=3.1;pulse=.46;fireIndex=0;say('流星火雨！');fireHud()
 }
 function fireHud(){
  attacks.forEach((id,i)=>$(id).hidden=i>=wave)
@@ -1193,6 +1316,10 @@ function battleTick(dt){
   for(const s of stars)if(s.root.visible)moveStar(s,dt)
  }
  bow.position.z=-.77+shotDelay*1.7
+ // 出手往後一頓；放絕招時跳起、舉杖
+ const lift=Math.sin(Math.PI*cast/.55)
+ restBody.rotation.x=shotDelay*1.5-lift*.25;restBody.position.y=.55*lift
+ if(cast)handWand.rotation.x=-1.5*lift
  if(rain>0){
   rain=Math.max(0,rain-dt);pulse-=dt
   for(let {g,delay,z,x} of fireballs){
@@ -1201,10 +1328,12 @@ function battleTick(dt){
    if(!g.visible)continue
    let y=Math.max(.21,13-t*18)
    g.position.set(x+.35*y,y,z)
+   if(t>.71&&!g.userData.hit){g.userData.hit=true;explode(g.position.clone().setY(.4))}
+   if(t<=.71){g.userData.hit=false;if(Math.random()<.6)spark(g.position.x,g.position.y+.5,g.position.z,.3,Math.random()<.5?0xff8a2a:0xffd45e,.3,(o,k)=>o.m.scale.setScalar(.3*(1-k)))}
    if(t>.71){let u=(t-.71)*4;g.scale.set(1.3+u,1-u,1.3+u)}else g.scale.setScalar(1)
   }
   if(pulse<=0&&fireIndex<5){
-   for(let e of enemies){e.hp-=2;e.flash=.18}
+   for(let e of enemies){e.hp-=skillPower.meteor[wave-1];e.flash=.18}
    fireIndex++;pulse+=.52
   }
  }
@@ -1216,6 +1345,7 @@ $('ult').onclick=meteor
 onkeyup=e=>{if(e.key==='1'||e.key===' ')held=false}
 
 function enter(next){
+ fxClear()
  closeViews()
  document.body.classList.toggle('inbattle',next==='fight')
  held=false;shotDelay=0;bow.visible=next==='fight'&&wave>1
@@ -1263,12 +1393,11 @@ function bubble(){
 }
 function route(t,back){
  t=clamp(t,0,4.48)
- const run=clamp(t/2.18,0,1),turn=clamp((t-2.18)/.55,0,1)
- const inside=ease((t-2.73)/1.28),deck=clamp((t-4.01)/.47,0,1)
- const p=hero.position,step=Math.sin(t*14)
- hero.visible=t<=2.73||t>=4.01
- p.set(1.28+1.74*run+(houseX-6.34)*clamp((run-.6)/.4,0,1)+1.23*turn+2.55*inside-.56*deck,roofY*inside+.07*Math.abs(step)*Math.sin(Math.PI*t/4.48),mix(restZ-.6,houseZ,run)+.38*inside-.52*deck)
- hero.rotation.y=(back?Math.PI:0)+mix(-.18-.43*ease((run-.49)/.12),-1.57,ease((t-2)/.3))+inside*1.57
+ // 沿主路跑到城門 → 爬梯子 → 走到瞭望台中央
+ const run=clamp(t/2.35,0,1),climb=clamp((t-2.35)/1.6,0,1),deck=clamp((t-3.95)/.53,0,1)
+ const p=hero.position,step=Math.sin(t*14),onLadder=clamp((t-2.2)/.2,0,1)*(1-clamp((t-3.9)/.2,0,1))
+ p.set(mix(mix(1.28,ladderX,run),0,ease(deck)),deckY*climb+.07*Math.abs(step)*(1-onLadder)*Math.sin(Math.PI*t/4.48),mix(mix(restZ-.6,ladderZ+.3,run),.2,ease(deck)))
+ hero.rotation.y=back?Math.PI*(1-onLadder):0
  pose(0,step*.72)
  const q=ease(t/2.7),r=cam.aspect<.85?1.22:1
  cam.position.set(p.x-(3.4+1.7*q)*r,p.y+4.65*r,p.z+(6.6+q)*r)
@@ -1278,7 +1407,7 @@ function outside(k=1,from=false){
  const narrow=cam.aspect<.95
  const zoom=clamp((frontZ+22)/19,0,1)
  const endYaw=(narrow?-3.42:-2.4)+pan
- const aim=V(mix(houseX-.1,narrow?3.4:4,k),mix(8.73,3.25,k),mix(houseZ-.64,-10.6+zoom*6.6,k))
+ const aim=V(mix(0,narrow?3.4:4,k),mix(deckY+1.38,3.25,k),mix(-.3,-10.6+zoom*6.6,k))
  const radius=mix((narrow?1.22:1)*9.16,(narrow?Math.max(36,15/cam.aspect):29)-zoom*5,k)
  const angle=mix(-.59,endYaw,k),a=mix(.365,elevation,k)
  const h=radius*Math.sin(a)+6*Math.sin(k*Math.PI),b=radius*Math.cos(a)
@@ -1363,6 +1492,7 @@ document.addEventListener('pointerdown',e=>{
 function battlefield(){
  frontZ=-22
  outside()
+ if(shake){cam.position.x+=Math.sin(time*71)*shake;cam.position.y+=Math.cos(time*83)*shake*.7}
 }
 function flyHome(dt){
  if(!returnFlight)return
@@ -1595,7 +1725,8 @@ if(finale>=7.3)menu('援軍抵達，守城成功！')}
 function update(dt){
 frostCD=frostCD<=dt+.000001?0:frostCD-dt
 boltCD=boltCD<=dt+.000001?0:boltCD-dt
-blink=Math.max(0,blink-dt);arc.visible=blink>0&&phase==='fight'
+blink=Math.max(0,blink-dt);arc.visible=blink>0&&Math.sin(blink*70)>-.35&&phase==='fight'
+if(arc.visible)for(const m of arc.children)m.scale.x=m.scale.y=.08+.42*blink
 cooldown=cooldown<=dt+.000001?0:cooldown-dt;weather(time)
 if(finale){parade(dt);flyHome(dt);return}
 birds.position.x=20*Math.sin(time*.12)-5;birds.position.y=Math.sin(time*1.4)*.45
@@ -1613,13 +1744,13 @@ if(fightLeft>.75&&(delay-=dt)<=0){
  const lineup=[[0],[0,1,0],[0,1,0,2,0],[0,1,2,0,3,0]][wave-1],kind=lineup[spawn%lineup.length]
  let {g,marker}=createTroop(kind);scene.add(g);g.scale.setScalar(1.23)
  g.position.set((spawn%3-1)*1.46,0,-22)
- enemies.push({g,marker,kind,hp:[12,33,53,66][wave-1]*(kind===2?1.12:kind===3?1.05:1),flash:0,cd:0})
+ enemies.push({g,marker,kind,hp:foeHP[wave-1]*(kind===2?1.12:kind===3?1.05:1),flash:0,cd:0})
  delay=1.56-wave*.165;spawn++
 }
 for(let e of enemies){
  const q=e.g.position;e.g.rotation.y=Math.PI
- e.flash-=dt;q.y=e.flash>0?.24:Math.abs(Math.sin(time*8+q.x))*.115
- if(e.iced>0){e.iced-=dt;if(e.iced<=0)e.crystal.visible=false;continue}
+ e.flash-=dt;q.y=e.flash>0?.24:e.iced>0?0:Math.abs(Math.sin(time*8+q.x))*.115
+ if(e.iced>0){e.iced-=dt;e.pop=Math.max(0,(e.pop||0)-dt);const k=1-e.pop/.3,big=k<1?1.25*Math.sin(k*1.9):1;e.crystal.scale.set(.94*big,1.36*big,.91*big);if(e.iced<=0){e.crystal.visible=false;burst(q.clone().setY(1),[0xd8fbff,0x7fe3ff,0xffffff],6,3.4)}continue}
  const stop=e.kind===1?-4.2:e.kind===3?-13:gateLine
  if(q.z<stop){
   q.z=Math.min(stop,q.z+dt*(1.65+.22*wave)*(e.kind===2?2.5:e.kind===3?.72:1))
@@ -1627,32 +1758,39 @@ for(let e of enemies){
  }else{
   if(e.kind===1||e.kind===3){
    if((e.cd-=dt)<=0){
-    const end=V(0,1.8,0),b=box(q.x,1.45,q.z,e.kind===3?.29:.09,e.kind===3?.29:.09,e.kind===3?.29:1.15,e.kind===3?0x49505c:0xe5b265,scene)
-    b.lookAt(end);bolts.push({b,end});life=Math.max(0,life-(e.kind===3?4:1.6));e.cd=e.kind===3?3.8:1.8
+    const end=V(0,1.8,0),from=V(q.x,1.45,q.z+(e.kind===3?1.8:.5))
+    launch(from,end.setX(Math.sin(time*5+q.x)*1.6),e.kind===3?'foeShell':'foeArrow');e.kick=.3;if(e.kind===3){puff(from,4,.45,0xb8b0a6);spark(from.x,from.y,from.z,.5,0xffd45e,.14,(o,k)=>o.m.scale.setScalar(.5*(1-k)),rock)}
+    hurtGate(e.kind===3?4:1.6);e.cd=e.kind===3?3.8:1.8
    }
-  }else life=Math.max(0,life-dt*(e.kind===2?5.6:5))
-  e.g.rotation.x=.10*Math.sin(time*12)
+  }else hurtGate(dt*(e.kind===2?5.6:5))
+  if(e.kind===1||e.kind===3){e.kick=Math.max(0,(e.kick||0)-dt);e.g.rotation.x=-.9*e.kick}
+  else{
+   // 揮砍城門：蓄力往後，再往前撲，砍中時噴木屑
+   const beat=(time*1.5+q.x*.37+10)%1;e.g.rotation.x=beat<.55?-.24*beat/.55:.55*Math.sin((beat-.55)/.45*Math.PI)
+   if(beat<(e.beat??0)&&fx.length<110)burst(V(q.x,1.5,-.45),fortTier>1?[0xd7dcdf,0x9aa0a6,0xffe08a]:[0xe0a566,0x8a5a33,0xffe08a],4,2.6,.14)
+   e.beat=beat
+  }
  }
 }
 for(let a of towers)if(a.l&&(a.cd-=dt)<=0){
  let charged=wave===4&&stock[2]>0
- if(shoot(new T.Vector3(a.x,4.02*a.g.scale.y,a.z),13,[0,7,12,18,22][a.l]+(charged?4:0),atGate)){
- a.cd=.92-a.l*.08;bolts[bolts.length-1].b.scale.set(.2,.2,2.35)
- if(charged){stock[2]--;let shot=bolts[bolts.length-1].b;shot.scale.set(.36,.36,1.3);shot.material=materials[0xf34a1e]}
+ if(shoot(new T.Vector3(a.x,4.02*a.g.scale.y,a.z),13,[0,7,12,18,22][a.l]+(charged?4:0),atGate,charged?'fire':'arrow')){
+ a.cd=.92-a.l*.08;if(charged)stock[2]--
  }}
-if(fortTier>=4)for(const c of cannons)if((c.cd-=dt)<=0&&shoot(V(c.x,4.1,-1.25),18,stock[2]>0?12:8)){
+if(fortTier>=4)for(const c of cannons)if((c.cd-=dt)<=0&&shoot(V(c.x,4.1,-1.45),18,stock[2]>0?12:8,()=>true,'cannon')){
+ c.kick=.35;puff(V(c.x,4.1,-1.9),5,.5,0xcfc8bd);spark(c.x,4.1,-1.8,.6,0xffd45e,.14,(o,k)=>o.m.scale.setScalar(.6*(1-k)),rock)
  c.cd=2.2
  if(stock[2]>0)stock[2]--
- const shot=bolts[bolts.length-1].b;shot.scale.set(.48,.48,.48);shot.material=materials[0xf34a1e]
 }
+for(const c of cannons){c.kick=Math.max(0,(c.kick||0)-dt);c.g.position.z=1.6*c.kick}
 battleTick(dt)
-for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){scene.remove(enemies[i].g);enemies.splice(i,1)}
+for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){const e=enemies[i];enemies.splice(i,1);e.age=-(e.wait||0);e.z=e.g.position.z;fallen.push(e)}
 if(!life)menu('城門失守')
 else if(fightLeft===0){
  for(const e of enemies.splice(0)){e.g.rotation.set(0,0,0);e.marker.visible=false;if(e.crystal)e.crystal.visible=false;retreat.push(e.g)}
  view(false);returnFlight=null;pan=0;elevation=.65;focus=0;enter('home');cleared()
 }}
-for(let i=bolts.length-1;i>=0;i--){let {b,end}=bolts[i];b.position.lerp(end,Math.min(1,dt*13));if(b.position.distanceTo(end)<.5){scene.remove(b);bolts.splice(i,1)}}
+fxTick(dt)
 }
 function hud(){
 if(phase==='fight')fireHud()
@@ -1660,7 +1798,7 @@ if(phase==='fight')fireHud()
 for(let f of fields){f.g.visible=!!f.t;f.g.scale.y=Math.max(.12,f.t)}
 count('food',grain);count('wood',wood);$('health').textContent=Math.ceil(life)+'/'+maxHP;$('hp').style.width=(life/maxHP*100)+'%';$('hp').style.background=life<maxHP*.35?'#f0593f':'#7fc650'
 $('wave').textContent=finale?'隔年春天':dates[wave-1]+' ｜ '+wave+'/4'
-$('timer').textContent=finale?'援軍抵達':phase==='wake'?'警報！':phase==='climb'?'登上風車':phase==='orbit'?'敵軍來襲':phase==='home'||phase==='descend'||phase==='settle'||phase==='dawn'?'守住了':rest?'0'+Math.floor(Math.ceil(rest)/60)+':'+String(Math.ceil(rest)%60).padStart(2,'0'):'00:'+String(Math.ceil(fightLeft)).padStart(2,'0')
+$('timer').textContent=finale?'援軍抵達':phase==='wake'?'警報！':phase==='climb'?'登上城牆':phase==='orbit'?'敵軍來襲':phase==='home'||phase==='descend'||phase==='settle'||phase==='dawn'?'守住了':rest?'0'+Math.floor(Math.ceil(rest)/60)+':'+String(Math.ceil(rest)%60).padStart(2,'0'):'00:'+String(Math.ceil(fightLeft)).padStart(2,'0')
 if(phase==='fight')$('wave').textContent=dates[wave-1]+' ｜ 敵軍 '+enemies.length
 $('clock').dataset.tone=rest||finale?season:'war'
 refreshJobs() }
