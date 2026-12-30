@@ -242,7 +242,7 @@ dialog #leave{background:linear-gradient(var(--wood-hi),var(--wood-lo));color:#f
 <div id="toast"></div>
 <div id="dock"></div><div id="views" class="panel" role="group" aria-label="視角選單" hidden></div><dialog id="market" aria-labelledby="marketTitle"><h2 id="marketTitle">市集</h2><div id="goods"><div class="good" id="purse"></div></div><div class="acts"><button id="leave" autofocus>離開</button></div></dialog><dialog id="menu"><h2 id="title">麥穗堡守城記</h2><p id="intro"></p><div class="guide">
 <details><summary>派工與種田</summary><ul><li>亮起的按鈕可以派工，全員忙碌時會排隊。</li><li>第一關有兩位工人，之後每關增加一位。</li><li>有空地時按鈕是「種田」，作物成熟後變成「採收」，採收完會自動重新播種。生長需 16 秒。</li><li>城牆受損時先修好，修好後材料夠了，同一顆按鈕就會變成「升級城牆」。修理和升級都會扣材料。</li><li>夏季起可到市集，用金幣買進材料，或把多的材料賣掉換金幣。逛市集時遊戲會暫停。</li></ul></details>
-<details><summary>四季建設</summary><ul><li>每關可升級一次：春建雙箭塔、夏改石牆、秋加鐵飾、冬建大砲。</li><li>夏季：可到左側山洞採石。</li><li>秋季：左側增建打鐵舖，用 2 木、2 石鑄成 2 鐵。</li><li>冬季：右側增建火藥庫，可進山洞採集火藥。箭塔每發消耗 1 份，傷害增加 4。</li></ul></details>
+<details><summary>四季建設</summary><ul><li>每關可升級一次：春建雙箭塔、夏改石牆、秋加鐵飾、冬建大砲。</li><li>夏季：可到左邊山腳的礦洞採石。</li><li>秋季：左側增建打鐵舖，用 2 木、2 石鑄成 2 鐵。</li><li>冬季：右側增建火藥庫，可進山洞採集火藥。箭塔每發消耗 1 份，傷害增加 4。</li></ul></details>
 <details><summary>敵人與守城</summary><ul><li>每季守城 30 秒，勝利後推進三個月，整備 45 秒。</li><li>春季步兵，夏季增加弓兵，秋季增加騎兵，冬季增加砲兵。弓兵與砲兵會在遠處攻城。</li><li>箭塔只會攻擊已抵達城門的敵人，主角可從遠處先行攻擊。</li><li>敵軍來襲會切到城外，擊退後自動移回城內。</li><li>守完春夏秋冬，隔年春天援軍抵達。</li></ul></details>
 <details><summary>主角招式</summary><ul><li>春季：點按或按住星光彈（1）連發。</li><li>夏季：改用射箭（1），解鎖流星火雨（2）。</li><li>秋季：新增冰霜箭（3）。</li><li>冬季：再加連鎖閃電（4）。</li><li>三種絕招各自冷卻 5 秒，自動模式也會出手。</li></ul></details>
 </div><div class="acts"><button id="resume" autofocus>繼續</button><button id="skip">提前迎戰</button><button onclick="location.reload()">重玩</button></div></dialog>
@@ -358,8 +358,14 @@ let seed=57;function rand(){return (seed=seed*16807%2147483647)/2147483647}
 function bake(g){g.updateWorldMatrix(true,true);let pos=[],norm=[],col=[],inv=g.matrixWorld.clone().invert()
 g.traverse(m=>{if(!m.isMesh)return;let a=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();a.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));pos.push(...a.attributes.position.array);norm.push(...a.attributes.normal.array);for(let j=0;j<a.attributes.position.count;j++)col.push(...m.material.color.toArray());a.dispose()})
 g.clear();let a=new T.BufferGeometry;for(let [k,v] of Object.entries({position:pos,normal:norm,color:col}))a.setAttribute(k,new T.Float32BufferAttribute(v,3));let m=new T.Mesh(a,new T.MeshStandardMaterial({vertexColors:true}));g.add(m);m.castShadow=m.receiveShadow=true}
-for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)box(i*10,-.26,j*10,10,.5,10,0x93bf5b);box(0,0,0,4.3,.035,80,0xd8ab6a);box(0,0,4,34,.04,2,0xdab678)
+for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)box(i*10,-.26,j*10,10,.5,10,0x93bf5b);box(0,0,0,4.3,.035,80,0xd8ab6a);
+// 地圖左右對稱：礦洞與風車隔著橫路對望，路繞著田各走一圈
+const roadZ=7.6,laneX=10.15,backZ=23.4,mirror=[-1,1]
+box(0,.005,roadZ,25.6,.045,1.5,0xdab678);box(0,.003,backZ,2*laneX+1.3,.041,1.3,0xdab678)
+for(let s of mirror)box(s*laneX,.004,(roadZ+backZ)/2,1.3,.043,backZ-roadZ,0xdab678)
+const onRoad=(x,z)=>Math.abs(z-roadZ)<.95&&Math.abs(x)<13||Math.abs(Math.abs(x)-laneX)<.85&&z>7||Math.abs(z-backZ)<.85&&Math.abs(x)<11
 for(let i=0;i<680;i++){let x=rand()*42-21,z=rand()*45-23;if(Math.abs(x)<2.4){box(x,.024,z,.12+rand()*.4,.018,.14,rand()<.5?0xc29458:0xe7be7a);continue}
+if(onRoad(x,z)){rand();rand();continue}
 box(x,.04,z,.13,.08+rand()*.18,.1,rand()<.5?0x67983f:0xabce56);if(i%5==0)box(x,.24,z,.14,.14,.14,i%3?0xfff5c4:0xff994c)}
 function pine(x,z,s,p=land){box(0,.85,0,.46,1.7,.46,brown,p);for(let i=0;i<3;i++)box(0,1.7+i*.77,0,1.45-i*.28,2.4-i*.24,1.45-i*.28,[0x25644a,0x348751,0x64a846][i],p,cone);p.position.set(x,0,z);p.scale.setScalar(s)}
 for(let i=0;i<65;i++){let a=i*2.4,l=24+rand()*18;if(Math.sin(a)>.52)l+=42;pine(Math.cos(a)*l,Math.sin(a)*l,1+rand()*1.9,group(0,0,0,land));if(i%2)box(Math.cos(a)*55,-2,Math.sin(a)*55,10+rand()*15,10+rand()*14,15,i%3?0x578d84:0x6aa498,land,rock)}
@@ -370,7 +376,7 @@ for(let s of [-1,1]){
 for(let i=0;i<14;i++){let x=s*(3+i*1.5);brick(x,1.38,0,1.49,2.76,1.15,i%2?0x92989a:stone);brick(x,2.8,0,1.5,.28,1.35,0xc8c5b6);brick(x,3.25,0,.82,.75,1.2,stone)}
 let x=s*3.46;brick(x,2.38,0,2.5,4.76,2.45,0xb5b4a9);for(let y of [.38,3.95,4.7])brick(x,y,0,2.8,.32,2.74,0x787d83)
 brick(x,3,1.24,.36,1,.08,0x383944);brick(x,5.85,0,2.45,2.5,2.45,blue,land,new T.ConeGeometry(1,1,4,1,false,Math.PI/4));flag(x,6.85,0)
-if(s>0)for(let i=0;i<5;i++){box(s*(9.4+i*1.6),.55,6, .16,1.15,.16,brown);if(i<4)for(let y of [.42,.88])box(s*(10.2+i*1.6),y,6,1.6,.14,.12,oak)}
+for(let i=0;i<5;i++){box(s*11.35,.55,10.3+i*1.5,.16,1.15,.16,brown);if(i<4)for(let y of [.42,.88])box(s*11.35,y,11.05+i*1.5,.12,.14,1.5,oak)}
 }
 brick(0,4.2,0,4.6,1.12,1.75,stone);brick(0,4.8,0,5,.27,2,0xd7cfba)
 for(let i=-2;i<=2;i++)brick(i,5.24,0,.59,.7,1.8,stone)
@@ -385,8 +391,8 @@ for(let i=0;i<8;i++){box(x-2+i*.57,.16,z,.43,.14,3.1,0xa45d37);for(let k=0;k<5;k
 let a=-2+i*.57+rand()*.24,b=-1.3+k*.57+rand()*.18,h=.58+rand()*.39
 box(a,h/2,b,.065,h,.065,0xb9af32,g);box(a,h,b,.175,.39,.18,rand()<.5?0xffb51f:0xffdb4b,g).rotation.z=rand()*.36-.18;box(a+.093,.33,b,.13,.46,.09,0x9caf34,g).rotation.z=-.48}}
 bake(g);fields.push({x,z,g,t:j==0?.38:j==1?1:0})}
-for(let j=0;j<5;j++){let x=s*((j<2?14.55:18.8)+rand()*1.45),z=10.6+j*3.15,g=group();pine(x,z,.9+rand()*.53,g);bake(g);trees.push({x,z,g,t:0});box(x,.21,z,.52,.42,.52,brown)}
-let x=s*3.7,z=3.7,g=group(x,0,z);box(x,.18,z,2.15,.36,2.15,brown);box(x,.38,z,1.85,.08,1.85,oak)
+for(let j=0;j<5;j++){let x=s*(j<2?15.4+j*.5:19+(j%2)*.9),z=11.4+j*3,g=group();pine(x,z,[1.05,1.3,1.1,1.35,1.15][j],g);bake(g);trees.push({x,z,g,t:0});box(x,.21,z,.52,.42,.52,brown)}
+let x=s*8.4,z=0,g=group(x,0,z);box(x,.12,z,3,.24,3,brown);box(x,.26,z,2.7,.06,2.7,oak)
 for(let a of [-.68,.68])for(let b of [-.68,.68])box(a,1.65,b,.26,3.2,.26,brown,g)
 for(let y of [.62,2.8,3.35])box(0,y,0,1.95,.3,1.95,oak,g)
 box(0,4,0,1.08,1.2,1.08,blue,g);box(0,5,0,1.82,1.31,1.82,red,g,cone);bake(g);g.visible=false;towers.push({x,z,g,l:0,cd:0})}
@@ -429,7 +435,7 @@ for(let j=0;j<3;j++)brick(u+(j%2)*s*.45,.81+j*.61,.6,1.38,.53,.07,[0xb2b4aa,0xc4
 if(i%3===0){brick(u,2.08,.76,.79,1.96,.13,blue);brick(u,1.2,.78,.56,.56,.11,blue).rotation.z=.785;brick(u,1.99,.85,.44,.44,.09,gold).rotation.z=.78}
 }
 for(let i=0;i<2;i++){
-let u=s*(2.19+i*7.1),z=1.42+i*4.52;if(i===1&&s<0)continue
+let u=s*(2.19+i*7.1),z=1.42+i*4.52
 trim(u,1.17,z,.15,2.34,.15,brown);trim(u,.23,z,.47,.45,.48,slate)
 trim(u,2.44,z,.44,.65,.44,0xffd15b)
 for(let y of [2.14,2.8])trim(u,y,z,.56,.1,.56,slate)
@@ -437,17 +443,17 @@ trim(u,2.98,z,.43,.34,.43,blue,cone)
 }
 for(let i=0;i<28;i++){
 let z=10.5+i*.43,u=s*(2.32+rand()*.16)
-if(s>0&&z>10.7&&z<12.8)continue
+if(z>10.7&&z<12.8)continue
 trim(u,.1,z,.28,.18,.32,leaf)
 trim(u,.25+rand()*.12,z,.19,.19,.19,[0xff6941,0xfff9d7,0xffbc27,0xe84755][i%4])
 }
-if(s>0)for(let i=0;i<10;i++){
-let u=s*(9.4+i*.69)
-trim(u,.4,5.72,.56,.52,.53,i%2?0x599741:0x73ab39,rock)
-for(let j=0;j<2;j++)trim(u+rand()*.55,.83,5.94,.2,.23,.22,j?0xffebbc:0xec573f)
+for(let i=0;i<9;i++){
+let z=10.4+i*.71
+trim(s*11.7,.4,z,.53,.52,.56,i%2?0x599741:0x73ab39,rock)
+for(let j=0;j<2;j++)trim(s*11.5,.83,z+.1+j*.3,.22,.23,.2,j?0xffebbc:0xec573f)
 }
-for(let j=2;j<5;j++){
-let u=s*(22.8+rand()*2),z=j*5
+for(let j=3;j<5;j++){
+let u=s*(22.8+(j%2)*1.6),z=j*5
 trim(u,1.6,z,.58,3.2,.56,brown)
 for(let k=0;k<4;k++)trim(u+Math.sin(k*2)*1.2,3.6+k*.45,z+Math.cos(k*2),1.95,1.7,2,[0xc76231,0xe9842d,0xffad31,0xffca50][k],rock)
 }
@@ -456,10 +462,6 @@ for(let i=-8;i<=8;i++){let x=i*.66,y=6.04-.018*i*i
 trim(x,y,1.48,.69,.044,.048,brown).rotation.z=-.054*i
 if(i%2)trim(x,y-.24,1.48,.29,.46,.16,i%3?red:gold,cone).rotation.z=Math.PI}
 for(let j=0;j<26;j++)for(let s of [-1,1])trim(s*(.5+rand()*.34),.033,j*.79,.76+rand()*.42,.045,.52+rand()*.2,j%3?0xe1b877:0xe8c88e).rotation.y=rand()*.24-.12
-// Cross paths between the orchard, farm and lookout
-trim(-6.7,.026,9.2,9.35,.045,1.12,0xdab678)
-trim(4.7,.026,9.2,5.16,.045,1.12,0xdab678)
-trim(7.13,.028,10.32,1.33,.048,2.1,0xdab678)
 bake(decor);decor.children[0].fixed=land.children[0].fixed=true
 // Twin mountain ridges, with a pass only in front of the central gate.
 const ridge=group(),loggingFort=group(),workshop=group(),oreFace=group(),powderCache=group()
@@ -505,31 +507,34 @@ for(let s of [-1,1]){
 }
 for(let j=0;j<4;j++)geoAt(loggingFort,0,3.81+j*.32,0,4.83,.3,1.66,j%2?brown:oak)
 for(let j=-3;j<=3;j++)geoAt(loggingFort,j*.64,5.24,0,.46,.55,1.18,brown)
-// West mine set into the cliff.
-hill(-11.5,1.8,.52,4.85,5.6,2.65,0x80736a,rock)
-hill(-11.15,1.48,3.12,3.44,3,.35,0x181822)
-hill(-11.15,2.94,3.1,1.76,1.46,.24,0x181822,rock)
+// 礦洞開在左邊的山腳，跟右邊的風車對望。零件以洞口 (-11.15, 3.1) 為準建好，再整組移過去
+const quarry=group(),mineAt={x:-13.9,z:6.9,turn:.72}
+const dig=(...v)=>geoAt(quarry,...v)
+function minePoint(u,v){const c=Math.cos(mineAt.turn),n=Math.sin(mineAt.turn);return {x:mineAt.x+u*c+v*n,z:mineAt.z-u*n+v*c}}
+dig(-11.5,1.8,.52,4.85,5.6,2.65,0x80736a,rock)
+dig(-11.15,1.48,3.12,3.44,3,.35,0x181822)
+dig(-11.15,2.94,3.1,1.76,1.46,.24,0x181822,rock)
 for(let j=0;j<9;j++){
  let a=j*Math.PI/8
- hill(-11.15+2.08*Math.cos(a),2.33+1.95*Math.sin(a),3.15,.99,.92,.93,cliffCols[(j+2)%4],rock)
+ dig(-11.15+2.08*Math.cos(a),2.33+1.95*Math.sin(a),3.15,.99,.92,.93,cliffCols[(j+2)%4],rock)
 }
 for(let s of [-1,1]){
  let x=-11.15+1.52*s
- hill(x,1.69,3.5,.35,3.38,.45,brown)
- hill(x,2.1,3.81,.34,.58,.32,0xffba3f)
- for(let y of [1.76,2.44])hill(x,y,3.81,.39,.11,.39,slate)
- hill(x+s*.59,1.1,3,1.04,1.89,1.04,cliffCols[2],rock)
+ dig(x,1.69,3.5,.35,3.38,.45,brown)
+ dig(x,2.1,3.81,.34,.58,.32,0xffba3f)
+ for(let y of [1.76,2.44])dig(x,y,3.81,.39,.11,.39,slate)
+ dig(x+s*.59,1.1,3,1.04,1.89,1.04,cliffCols[2],rock)
 }
-hill(-11.15,3.31,3.52,3.99,.4,.5,oak)
+dig(-11.15,3.31,3.52,3.99,.4,.5,oak)
 // The vein and cut blocks are inside the portal.
-for(let i=0;i<4;i++){
- const x=-15.1+i*1.55,h=[9.8,8,6.65,5.85][i]
- hill(x,h*.48,.02,2.22,h,2.65,cliffCols[(i+1)%5],crag)
- hill(x,h*.96,.02,1.49,.28,1.77,0x62894a,crag)
+// 洞口上方的岩層，往後接進山壁
+for(const [u,v,w,h] of [[-3,-2.2,2.4,6.4],[0,-4.1,3.2,8.2],[2.8,-2.6,2,5]]){
+ dig(-11.15+u,h*.48,3.1+v,w,h,w*1.05,cliffCols[(h|0)%5],crag)
+ dig(-11.15+u,h*.96,3.1+v,w*.7,.28,w*.72,0x62894a,crag)
 }
 for(let side of [-1,1]){
- hill(-11.15+side*1.21,1.34,3.32,.16,2.65,.16,0x593525)
- hill(-11.15+side*1.09,2.92,3.64,.18,1.05,.2,oak).rotation.z=side*.83
+ dig(-11.15+side*1.21,1.34,3.32,.16,2.65,.16,0x593525)
+ dig(-11.15+side*1.09,2.92,3.64,.18,1.05,.2,oak).rotation.z=side*.83
 }
 for(let i=0;i<5;i++){
  let x=-12.1+i*.43
@@ -542,7 +547,11 @@ for(let j=0;j<3;j++){
  geoAt(powderCache,x,.58,16.55,.5,1.16,.5,0x5e4140,new T.CylinderGeometry(1,1,1,10))
  for(let y of [.21,.93])geoAt(powderCache,x,y,16.55,.52,.14,.52,0xe85b34,new T.CylinderGeometry(1,1,1,10))
 }
-for(let g of [ridge,loggingFort,oreFace,powderCache,masonry]){bake(g);g.children[0].fixed=true}
+for(let g of [ridge,loggingFort,quarry,oreFace,powderCache,masonry]){bake(g);g.children[0].fixed=true}
+for(let g of [quarry,oreFace]){
+ g.children[0].geometry.translate(11.15,0,-3.1)
+ g.position.set(mineAt.x,0,mineAt.z);g.rotation.y=mineAt.turn
+}
 masonry.visible=oreFace.visible=workshop.visible=powderCache.visible=false
 
 const birds=group()
@@ -550,9 +559,9 @@ for(let i=0;i<6;i++)for(let s of [-1,1])box(i*1.7+s*.26,9+Math.sin(i)*.64,-10-i%
 bake(birds)
 
 // The roof itself supports the hero. All three buildings share the same door and roof height.
-const millHouse=group(),magazine=group(),roofY=7.35,houseX=10.75,houseZ=2.65
+const millHouse=group(),magazine=group(),roofY=7.35,houseX=12.7,houseZ=6.9
 const buildings=[millHouse,workshop,magazine],flank=13.45
-const mill=group(houseX,4.22,5.03)
+const mill=group(houseX,4.22,houseZ+2.38)
 for(let i=0;i<4;i++){
  const blade=group(0,0,0,mill);blade.rotation.z=i*Math.PI/2
  box(0,1.55,0,.14,3.1,.15,brown,blade)
@@ -761,7 +770,7 @@ function available(i){
  let all=[fields,fields,trees,towers,[gate]][i]
  return all.filter(o=>!o.busy&&[o.t>=1,o.t===0,o.t===0,o.l<3,life<maxHP][i]).sort((a,b)=>i===3?a.l-b.l:dist(a)-dist(b))
 }
-const sites=[{x:-11.65,z:3.56},{x:-flank+1.35,z:restZ+2.39},{x:-11.15,z:3.56}]
+const sites=[minePoint(-.4,.45),{x:-flank+1.35,z:restZ+2.39},minePoint(.4,.45)]
 const stock=[0,0,0]
 
 let distanceScale=2
@@ -857,9 +866,9 @@ function dispatch(i){
  if(i===2)x-=Math.sign(x)*1.12
  if(i===3){x=0;z=2.5}
  if(i===4){x=0;z=1.9}
- if(i===5){x=-11.65;z=4.28}
+ if(i===5)({x,z}=minePoint(-.5,1.5))
  if(i===6){x=-flank+2.48;z=restZ+3.15}
- if(i===7){x=-10.18;z=4.15}
+ if(i===7)({x,z}=minePoint(.7,1.5))
  pay(i);o.busy=true;started=true
  let task={x,z,o,tier:wave,type:['收割','播種','伐木','塔','修門','採石','鑄鐵','採火藥'][i]}
  let worker=crew.find(c=>!c.task&&c.i===[0,0,1,1,3,2,3,4][i])||crew.find(c=>!c.task)
@@ -986,7 +995,7 @@ function shade(p){let m=box(0,.08,0,.59,.016,.43,0x976f43,p,new T.CylinderGeomet
 const roster=[
  ['農夫',0x398552,0xffb63d,-3.6,8.2],
  ['樵夫',0xb94828,0x408298,3.6,8.2],
- ['礦工',0x345974,0xff8029,-9.1,6.7],
+ ['礦工',0x345974,0xff8029,-9.1,roadZ],
  ['鐵匠',0x773d31,0xcf4535,-10.35,restZ-2.75],
  ['火藥工',0x683782,0x77dac5,10.35,restZ-2.75]
 ]
@@ -1258,7 +1267,7 @@ function route(t,back){
  const inside=ease((t-2.73)/1.28),deck=clamp((t-4.01)/.47,0,1)
  const p=hero.position,step=Math.sin(t*14)
  hero.visible=t<=2.73||t>=4.01
- p.set(1.28+1.74*run+4.41*clamp((run-.55)/.45,0,1)+1.23*turn+2.55*inside-.56*deck,roofY*inside+.07*Math.abs(step)*Math.sin(Math.PI*t/4.48),mix(restZ-.6,houseZ,run)+.38*inside-.52*deck)
+ p.set(1.28+1.74*run+(houseX-6.34)*clamp((run-.6)/.4,0,1)+1.23*turn+2.55*inside-.56*deck,roofY*inside+.07*Math.abs(step)*Math.sin(Math.PI*t/4.48),mix(restZ-.6,houseZ,run)+.38*inside-.52*deck)
  hero.rotation.y=(back?Math.PI:0)+mix(-.18-.43*ease((run-.49)/.12),-1.57,ease((t-2)/.3))+inside*1.57
  pose(0,step*.72)
  const q=ease(t/2.7),r=cam.aspect<.85?1.22:1
@@ -1269,7 +1278,7 @@ function outside(k=1,from=false){
  const narrow=cam.aspect<.95
  const zoom=clamp((frontZ+22)/19,0,1)
  const endYaw=(narrow?-3.42:-2.4)+pan
- const aim=V(mix(10.65,narrow?3.4:4,k),mix(8.73,3.25,k),mix(2.01,-10.6+zoom*6.6,k))
+ const aim=V(mix(houseX-.1,narrow?3.4:4,k),mix(8.73,3.25,k),mix(houseZ-.64,-10.6+zoom*6.6,k))
  const radius=mix((narrow?1.22:1)*9.16,(narrow?Math.max(36,15/cam.aspect):29)-zoom*5,k)
  const angle=mix(-.59,endYaw,k),a=mix(.365,elevation,k)
  const h=radius*Math.sin(a)+6*Math.sin(k*Math.PI),b=radius*Math.cos(a)
@@ -1428,7 +1437,7 @@ for(let a of towers){
 const roofPeak=object=>new T.Box3().setFromObject(object,true).max.y
 const gatePeaks=[roofPeak(loggingFort),roofPeak(masonry)]
 for(const tower of towers)tower.peaks=[roofPeak(tower.g.children[0]),roofPeak(tower.trim[0])]
-const cannons=[-6.9,6.9].map(x=>{
+const cannons=[-11.6,11.6].map(x=>{
  const g=group(x,3.38,0),barrel=group(0,.72,0,g)
  box(0,.14,0,1.64,.32,1.3,brown,g)
  for(let side of [-1,1]){
@@ -1444,11 +1453,11 @@ function styleCastle(){
  loggingFort.visible=fortTier<2;masonry.visible=fortTier>=2;oreFace.visible=wave>1;mill.visible=millHouse.visible=true;workshop.visible=wave>=3;magazine.visible=wave===4;powderCache.visible=wave>3
  layers.forEach((g,i)=>g.visible=fortTier>i+1);cannons.forEach(c=>c.g.visible=fortTier>=4)
  const model=fortTier<2?0:1
- const height=gatePeaks[model]*(1.5+.15*(wave-1))
+ const height=gatePeaks[model]*(1.04+.06*Math.max(0,fortTier-1))
  for(const a of towers){
   a.g.visible=fortTier>=1;a.l=fortTier;a.g.children[0].visible=fortTier<2
   a.trim.forEach((g,i)=>g.visible=fortTier>i+1)
-  const width=1+.045*(a.l-1)
+  const width=1.24+.04*(a.l-1)
   a.g.scale.set(width,height/a.peaks[model],width)
  }
 }
@@ -1493,7 +1502,7 @@ function courtyard(){
 if(!battleView)scene.fog.density=focus?.017:.012
 
 let f=focus?crew[focus-1].g.position:null,tx=f?f.x:0,tz=f?f.z:clamp(restZ+1-4.35*distanceScale,11,18)
-let l=f?9:distanceScale*Math.max(17,wave>=3?(cam.aspect<.85?13.1:16.1)/cam.aspect+5.8:10/cam.aspect),a=clamp(tilt,.27,1.14),b=Math.cos(a)*l
+let l=f?9:distanceScale*Math.max(17,wave>=3?(cam.aspect<.85?13.1:16.1)/cam.aspect+5.8:11.4/cam.aspect),a=clamp(tilt,.27,1.14),b=Math.cos(a)*l
 cam.position.set(tx+Math.sin(yaw)*b,1+Math.sin(a)*l,tz+Math.cos(yaw)*b);cam.lookAt(tx,1,tz)
 }
 
@@ -1528,8 +1537,8 @@ for(let s of [-1,1]){
 let winter=features[3]
 for(let i=0;i<14;i++)box(s*(3+i*1.5),3.67,0,.92,.13,1.31,0xf8feff,winter)
 box(s*3.46,6.45,0,1.38,1.43,1.38,0xf5fbff,winter,new T.ConeGeometry(1,1,4,1,false,Math.PI/4))
-if(s>0)for(let i=0;i<10;i++){
-let x=s*(5.8+i*.81)
+for(let i=0;i<5;i++){
+let x=s*(5.1+i*.81)
 box(x,1,5.75,.6,.16,.56,0xf9fcff,winter,rock)
 let h=.89+rand()*.53
 box(x,h/2,5.64,.064,h,.06,leaf,features[1]);box(x,h,5.64,.31,.31,.12,0xffc529,features[1],rock)
@@ -1541,7 +1550,6 @@ box(x,.3,z,.38,.32,.35,0xee7620,features[2],rock);box(x,.64,z,.07,.16,.08,leaf,f
 for(let k=0;k<2;k++)box(x+k*.26,.4,z,.19,.22,.19,k?0xff8ab1:0xffebf3,features[0],rock)
 }
 let x=s*6
-if(s<0)continue
 for(let i=0;i<2;i++)box(x,.62+.9*i,3.7,.7-.21*i,.69-.2*i,.7-.2*i,0xfffbf6,winter,rock)
 box(x,1.16,3.7,.94,.17,.92,red,winter);box(x,2.02,3.7,.81,.19,.76,slate,winter)
 for(let a of [-1,1])box(x+a*.14,1.63,4.13,.08,.08,.07,slate,winter)
@@ -1628,7 +1636,7 @@ for(let e of enemies){
 }
 for(let a of towers)if(a.l&&(a.cd-=dt)<=0){
  let charged=wave===4&&stock[2]>0
- if(shoot(new T.Vector3(a.x,4.02*a.g.scale.y,a.z),7.5,[0,7,12,18,22][a.l]+(charged?4:0),atGate)){
+ if(shoot(new T.Vector3(a.x,4.02*a.g.scale.y,a.z),13,[0,7,12,18,22][a.l]+(charged?4:0),atGate)){
  a.cd=.92-a.l*.08;bolts[bolts.length-1].b.scale.set(.2,.2,2.35)
  if(charged){stock[2]--;let shot=bolts[bolts.length-1].b;shot.scale.set(.36,.36,1.3);shot.material=materials[0xf34a1e]}
  }}
