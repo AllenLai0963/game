@@ -1498,10 +1498,99 @@ function finaleLandscape(){
 }
 
 
-function lavaSea(){finaleLandscape();const m=new THREE.ShaderMaterial({uniforms:{T,fc:{value:S.fog.color},is:{value:w.isles.map(q=>new THREE.Vector3(q[0],q[1],q[2]))}},vertexShader:'varying vec3 v;void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:noiseGL+`uniform float T;uniform vec3 fc,is[${w.isles.length}];varying vec3 v;void main(){
-  vec2 p=v.xz*.045,w=vec2(fb(p+T*.018),fb(p+vec2(5.2,1.3)-T*.014));float n=fb(p*1.5+w*2.4+vec2(T*.022,-T*.015)),m=fb(p*6.+w*3.),cr=abs(n-.5)*2.;
+/* Mesh density follows the playable channel. Each vertex stores just its closest vent. */
+function moltenBasin(){
+ const rand=rng(3081),solar=!!w.quake;
+ const vents=[[10,-26],[-16,-22],[4,-42],[-30,-42],[15,-47],[-9,-69],[30,-76],[-18,-82],[30,-101],[-26,-110],[-23,3],[27,2],[-28,25],[31,31],[-37,-72],[39,-30],[34,-59],[-38,-8]].map(([x,z],i)=>({
+  x,z,cycle:(solar?6.8:8.8)+rand()*4,offset:i===0?.4:i===5?1.3:rand()*9,force:i===0?1.05:.64+rand()*.58
+ }));
+ const motion={value:1};
+ // Keep the remote horizon coarse, and carry the same surface across the seam.
+ const g=new THREE.PlaneGeometry(2,2,144,240).rotateX(-Math.PI/2),a=g.attributes.position;
+ const spread=(v,n)=>Math.abs(v)<=n?v*.8:Math.sign(v)*(n*.8+2*(Math.pow(1.513,Math.abs(v)-n)-1));
+ const ids=[],strength=[];
+ for(let i=0;i<a.count;i++){
+  const x=spread(Math.round(a.getX(i)*72),56),z=spread(Math.round(a.getZ(i)*120),104)-40;
+  a.setXYZ(i,x,0,z);
+  let near=vents[0],best=Infinity;
+  for(const v of vents){const d=(v.x-x)**2+(v.z-z)**2;if(d<best){best=d;near=v}}
+  ids.push(x-near.x,z-near.z,near.cycle,near.offset);strength.push(near.force);
+ }
+ g.setAttribute('vent',new THREE.Float32BufferAttribute(ids,4));
+ g.setAttribute('forceScale',new THREE.Float32BufferAttribute(strength,1));
+ const count=38,blob=new THREE.IcosahedronGeometry(1,1),spray=new THREE.InstancedMesh(blob,new THREE.MeshBasicMaterial({vertexColors:true}),count*vents.length);
+ const tint=[],stone=blob.attributes.position;
+ for(let i=0;i<stone.count;i++){
+  const x=stone.getX(i),y=stone.getY(i),z=stone.getZ(i);
+  const grain=Math.sin(5*x+z)*Math.cos(y*6-z*3);
+  const d=Math.min(1,Math.max(.01,.49+.32*y+grain*.39));
+  const size=1+.17*grain;
+  stone.setXYZ(i,x*size,y*size,z*size);
+  tint.push(.36+.81*d,.018+.81*d*d,.003+.14*d*d);
+ }
+ blob.setAttribute('color',new THREE.Float32BufferAttribute(tint,3));
+ spray.frustumCulled=false;spray.instanceMatrix.setUsage(THREE.DynamicDrawUsage);spray.count=0;
+ grp.add(spray);
+ const drops=vents.map(()=>Array.from({length:count},(_,i)=>{
+  const angle=rand()*Math.PI*2,speed=.38+rand()*2.1;
+  return {lag:rand()*.45,dx:Math.cos(angle)*speed,dz:Math.sin(angle)*speed,vy:4.7+rand()*5.9,size:i<4?.29+rand()*.18:.046+rand()**3*.21};
+ }));
+ const obj=new THREE.Object3D(),col=new THREE.Color(),axis=V(0,1,0),dir=V();
+ anim.push(t=>{
+  const strength=motion.value=calm()?.32:soften();
+  let n=0;
+  for(let i=0;i<vents.length;i++){
+   const q=vents[i],age=(t+q.offset)%q.cycle;
+   if(age<1.38||age>4.5)continue;
+   for(const drop of drops[i]){
+    const u=age-1.38-drop.lag;if(u<0)continue;
+    const speed=drop.vy*Math.sqrt(q.force*strength),lift=1.65*q.force*strength+speed*u-5.6*u*u;
+    if(lift<-.38)continue;
+    const vy=speed-11.2*u,stretch=1+.135*Math.abs(vy),r=drop.size*Math.sqrt(strength)*Math.min(1,u*12+.22);
+    obj.position.set(q.x+drop.dx*u,w.lava+lift,q.z+drop.dz*u);
+    obj.quaternion.setFromUnitVectors(axis,dir.set(drop.dx,vy,drop.dz).normalize());
+    obj.scale.set(r/Math.sqrt(stretch),r*stretch,r/Math.sqrt(stretch));obj.updateMatrix();
+    spray.setMatrixAt(n,obj.matrix);spray.setColorAt(n++,col.setRGB(1.6-.28*u,1.45-.45*u,1.-.27*u));
+   }
+  }
+  spray.count=n;
+  if(n){spray.instanceMatrix.needsUpdate=true;spray.instanceColor.needsUpdate=true}
+ });
+ return {g,motion};
+}
+function lavaSea(){finaleLandscape();
+ const basin=moltenBasin();
+ const m=new THREE.ShaderMaterial({uniforms:{T,motion:basin.motion,fc:{value:S.fog.color},is:{value:w.isles.map(q=>new THREE.Vector3(q[0],q[1],q[2]))}},
+ vertexShader:`uniform float T,motion;
+ attribute vec4 vent;attribute float forceScale;
+ varying vec3 v;varying vec2 boil;
+ void main(){
+  vec2 p=position.xz;
+  float t=T*.69;
+  float phase=dot(p,vec2(.39,.18))+t+.76*sin(p.y*.57-t*.64);
+  float swell=.39*sin(phase)+.23*cos(p.y*.68-t*1.29+sin(p.x*.36+t*.56))+.135*sin(phase*2.3-p.y*.68+t*.19);
+  swell*=1.-smoothstep(55.,98.,max(abs(p.x),abs(p.y+40.)*.67));
+  float age=mod(T+vent.w,vent.z),r=length(vent.xy);
+  float dome=smoothstep(0.,1.45,age)*(1.-smoothstep(1.45,2.07,age));
+  float burst=smoothstep(1.24,1.68,age)*(1.-smoothstep(1.68,2.6,age));
+  float impact=smoothstep(2.3,3.2,age)*(1.-smoothstep(3.2,4.25,age));
+  float cap=dome*exp(-r*r*.19);
+  vec2 tilted=vent.xy+vec2(sin(t*2.4),cos(t*3.1))*.33;
+  float jet=burst*exp(-dot(tilted,tilted)*.74);
+  float wave=r-(age-1.53)*2.46;
+  float ring=exp(-wave*wave*.94)*smoothstep(1.55,2.13,age)*(1.-smoothstep(3.,4.3,age))*(1.-smoothstep(4.6,6.7,r));
+  float churn=impact*exp(-.48*(r-2.3)*(r-2.3))*(.5+.5*sin(p.x*2.1+p.y*1.5+t*5.));
+  float lift=(cap*1.46+jet*3.15+ring*.57+churn*.78)*forceScale;
+  vec3 q=position;
+  q.y=(swell+lift)*motion;
+  boil=vec2(swell*motion,(cap*.7+jet+ring*.55+churn)*motion);
+  vec4 world=modelMatrix*vec4(q,1.);v=world.xyz;
+  gl_Position=projectionMatrix*viewMatrix*world;
+ }`,fragmentShader:noiseGL+`uniform float T;uniform vec3 fc,is[${w.isles.length}];varying vec2 boil;varying vec3 v;void main(){
+  vec2 flow=v.xz+vec2(.7*sin(v.z*.38+T*.47),.65*cos(v.x*.35-T*.43))+.45*boil.x;
+  vec2 p=flow*.045,w=vec2(fb(p+T*.018),fb(p+vec2(5.2,1.3)-T*.014));float n=fb(p*1.5+w*2.4+vec2(T*.022,-T*.015)),m=fb(p*6.+w*3.),cr=abs(n-.5)*2.;
   float hot=1.-smoothstep(.015,.3,cr+m*.12-.03);hot=max(hot,smoothstep(.62,.78,n)*.85);
-  vec2 tile=v.xz*.145+w*.68+m*.085,cell=floor(tile),local=fract(tile);
+  vec2 tile=flow*.145+w*.68+m*.085,cell=floor(tile),local=fract(tile);
   float first=9.,second=9.;
   for(int ix=-1;ix<=1;ix++)for(int iz=-1;iz<=1;iz++){
    vec2 d=vec2(float(ix),float(iz)),seed=cell+d;
@@ -1512,12 +1601,16 @@ function lavaSea(){finaleLandscape();const m=new THREE.ShaderMaterial({uniforms:
   float seam=1.-smoothstep(.001,.072,second-first);
   hot=max(hot*(.43+.55*m),seam*(.52+.56*n));
   float e=1e3;for(int i=0;i<${w.isles.length};i++)e=min(e,distance(v.xz,is[i].xy)-is[i].z*1.12);hot=max(hot,(1.-smoothstep(.1,2.6,e+m*1.8))*.95);
+  hot=clamp(hot+.21*boil.x+.12*abs(boil.x)+boil.y*(.75+.43*m),0.,1.);
   vec3 c=mix(vec3(.035,.012,.012)+vec3(.10,.025,.012)*m,vec3(.78,.075,.006),smoothstep(.02,.45,hot));c=mix(c,vec3(1.,.34,.02),smoothstep(.45,.85,hot));c=mix(c,vec3(1.,.74,.2),smoothstep(.85,1.,hot)*.8);c*=.86+.14*sin(T*1.3+n*14.);
   c=mix(vec3(.014,.009,.018)+vec3(.041,.035,.04)*m,c,smoothstep(.04,.41,hot));
   c+=vec3(.62,.25,.038)*pow(hot,4.);
+  vec3 slope=normalize(cross(dFdx(v),dFdy(v)));
+  c*=clamp(.89+.24*boil.x+dot(slope.xz,vec2(.22,-.34)),.52,1.4);
+  c+=vec3(1.,.32,.025)*boil.y*(.54+m*.7);
   float d=distance(v,cameraPosition);c=mix(c,fc+vec3(.10,.012,.0),smoothstep(140.,900.,d));gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
-  }`}),o=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000).rotateX(-Math.PI/2),m);o.position.y=w.lava;grp.add(o);
+  }`}),o=new THREE.Mesh(basin.g,m);o.position.y=w.lava;grp.add(o);
  const im=mat('#ffffff',{vertexColors:true,flatShading:true,roughness:.9,bumpMap:grain,bumpScale:.56});
  im.onBeforeCompile=shader=>{
   shader.uniforms.basalt={value:grain};
