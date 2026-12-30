@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>Allen官方發佈頁面</title>
-<meta name="description" content="選一個開始：3D 武俠《歸雲劍影錄》、3D 太空冒險《噬星》、3D 守城《麥穗堡守城記》、水墨動作《墨行者》，還有吉他譜編輯器。手機和電腦都能用。">
+<meta name="description" content="選一個開始：3D 武俠《歸雲劍影錄》、3D 太空冒險《噬星》、3D 守城《麥穗堡守城記》、水墨動作《墨行者》、連線對戰《雙人五子棋》，還有吉他譜編輯器。手機和電腦都能用。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1013"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Allen遊戲"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -46,6 +46,11 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 @media(max-height:480px){#moxing h2 img{width:190px}}
 @media(min-aspect-ratio:1/1){#moxing{justify-content:center}#moxing picture img{object-position:78% 40%}#moxing::before{background:linear-gradient(to right,#0d0d0ff2,#0d0d0fa0 26%,transparent 46%)}
 #moxing .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#moxing h2 img{width:clamp(170px,21vw,400px)}#moxing .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
+#gomoku{--sh:#4a0d06fa;--btn:#fff3e2;--on:#741509;--r:12px;background:#4a0d06}#gomoku picture img{object-position:50% 0}#gomoku h2{font-size:min(54px,13vw);letter-spacing:.03em;margin-right:-.03em;color:#fff3e2}
+#gomoku::before{background:linear-gradient(to top,var(--sh) 14%,#4a0d06c0 32%,transparent 52%)}
+@media(max-height:480px){#gomoku h2{font-size:34px}}
+@media(min-aspect-ratio:1/1){#gomoku{justify-content:center}#gomoku picture img{object-position:78% 40%}#gomoku::before{background:linear-gradient(to right,#4a0d06f2,#4a0d06b0 28%,transparent 50%)}
+#gomoku .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#gomoku h2{font-size:clamp(32px,4.4vw,80px)}#gomoku .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
 .game:focus-visible{outline:3px solid var(--btn);outline-offset:-6px}
 .game:active .play{filter:brightness(.85)}
 #dots{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
@@ -85,6 +90,7 @@ header h1{grid-column:2;padding:12px 0;white-space:nowrap}
 <a class="game" id="moxing" href="moxing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/moxing-tall.webp"><img src="img/moxing.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/moxing-title.webp" alt="墨行者" width="1014" height="277" draggable="false"></h2><p>水墨動作遊戲。紅巾劍客奔入畫中<br>闖過七章，決戰墨龍</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開卷</span></div></a>
 <a class="game" id="guitar" href="guitar/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/guitar-tall.webp"><img src="img/guitar.webp" alt="" draggable="false"></picture><div class="txt"><h2>吉他譜編輯器</h2><p>自己編六線譜、和弦、刷法和簡譜，可以播放試聽，也能輸出 PDF。</p><span class="st" role="status">可下載到裝置，沒有網路也能用</span><span class="play">開始編譜</span></div></a>
 <a class="game" id="wheatkeep" href="wheatkeep/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/wheatkeep-tall.webp"><img src="img/wheatkeep.webp" alt="" draggable="false"></picture><div class="txt"><h2>麥穗堡守城記</h2><p>種田、伐木、升級城牆<br>守住城門，撐過春夏秋冬</p><span class="st">可下載到裝置，沒有網路也能玩</span><span class="play">開始守城</span></div></a>
+<a class="game" id="gomoku" href="gomoku/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/gomoku-tall.webp"><img src="img/gomoku.webp" alt="" draggable="false"></picture><div class="txt"><h2>雙人五子棋</h2><p>同一台輪流下，或進配對室邀請朋友<br>先連成五子就贏</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始對戰</span></div></a>
 </main>
 <button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
 <script>

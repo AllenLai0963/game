@@ -1,0 +1,23 @@
+{
+ "name": "雙人五子棋",
+ "short_name": "五子棋",
+ "description": "雙人五子棋，同一台或連線對戰",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#9c2318",
+ "theme_color": "#9c2318",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
