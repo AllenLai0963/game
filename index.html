@@ -55,9 +55,30 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 #prev{left:8px}#next{right:8px}
 .arr:focus-visible,#dots button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 @media(max-height:480px){h1{font-size:16px;padding-top:6px;padding-bottom:6px}h2{font-size:38px}h2 img{width:230px}.txt{padding-bottom:42px;gap:2px}.txt p{font-size:14px;max-width:none}.st{font-size:12px}.play{min-height:44px;margin-top:4px}#dots{bottom:0}}
+/* 上方的縮小／放大：data-z=1 中（橫圖卡片）、2 小（直圖小卡，一次看到全部）；沒有就是一頁一款 */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header h1{grid-column:2;padding:12px 0;white-space:nowrap}
+#zoom{justify-self:end;display:flex;padding-right:6px}
+#zoom button{width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+#zoom button:disabled{opacity:.3;cursor:default}#zoom button:focus-visible{outline:3px solid #fff;outline-offset:-3px;border-radius:8px}
+#zoom svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+[data-z] main{display:grid;grid-auto-rows:max-content;grid-template-columns:1fr;gap:12px;align-content:start;overflow:hidden auto;scroll-snap-type:none;padding:4px max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+[data-z="2"] main{grid-template-columns:1fr 1fr}
+@media(min-aspect-ratio:1/1){[data-z="1"] main{grid-template-columns:repeat(auto-fill,minmax(max(240px,30%),1fr))}[data-z="2"] main{grid-template-columns:repeat(auto-fill,minmax(max(130px,17%),1fr))}}
+[data-z] #stage .game{aspect-ratio:16/9;border-radius:12px;justify-content:flex-end}[data-z="2"] #stage .game{aspect-ratio:3/4}
+[data-z] #stage .game picture{inset:0}[data-z] #stage .game picture img{object-position:50% 30%}
+[data-z] #stage #wuxia picture img{object-position:14% 30%}
+[data-z] #stage .game::before{background:linear-gradient(to top,var(--sh),transparent 62%)}
+[data-z] #stage .game .txt{align-items:center;text-align:center;padding:0 10px 12px;gap:0}
+[data-z] #stage .game .txt>:not(h2){display:none}
+[data-z] #stage .game h2{font-size:26px;letter-spacing:.03em;margin-right:-.03em}[data-z="2"] #stage .game h2{font-size:min(20px,5vw);white-space:nowrap}
+[data-z] #stage .game h2 img{width:auto;height:auto;margin:0 auto;max-width:min(180px,100%);max-height:52px}
+[data-z] #stage .game.busy{opacity:.55}
+[data-z] .arr,[data-z] #dots{display:none}
+@media(max-height:480px){header h1{padding:6px 0}}
 @media(prefers-reduced-motion:reduce){#dots i{transition:none}}
 </style></head><body>
-<h1>Allen官方發佈頁面</h1>
+<header><h1>Allen官方發佈頁面</h1><div id="zoom"><button id="zout" aria-label="縮小，一次看多款" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6"/></svg></button><button id="zin" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button></div></header>
 <div id="stage"><main aria-label="左右滑動切換">
 <a class="game" id="wuxia" href="wuxia/" draggable="false"><picture><img src="img/wuxia.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/wuxia-title.webp" alt="歸雲劍影錄" width="1134" height="214" draggable="false"></h2><p>3D 武俠。打怪升級，闖過十關，成為天下第一人。</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始玩</span></div></a>
 <a class="game" id="shixing" href="shixing/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/shixing-tall.webp"><img src="img/shixing.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/shixing-title.webp" alt="噬星" width="966" height="406" draggable="false"></h2><p>遙遠的噬星正撲向地球<br>人類駕駛太空船前往阻止一切</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始遊戲</span></div></a>
@@ -68,16 +89,20 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 <button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
 <script>
 // 左右滑動、箭頭、圓點、鍵盤都能換遊戲；記住上次停在哪一款
-{const m=document.querySelector('main'),L=[...m.children],D=document.getElementById('dots'),$=i=>document.getElementById(i),slow=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=0;
- const to=(i,now)=>m.scrollTo({left:i*m.clientWidth,behavior:now||slow?'instant':'smooth'}),ui=()=>{[...D.children].forEach((b,i)=>b.setAttribute('aria-current',i===at));$('prev').hidden=!at;$('next').hidden=at===L.length-1;L.forEach((a,i)=>a.tabIndex=i===at?0:-1)};
+{const m=document.querySelector('main'),L=[...m.children],D=document.getElementById('dots'),$=i=>document.getElementById(i),slow=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=0,z=0;
+ const to=(i,now)=>m.scrollTo({left:i*m.clientWidth,behavior:now||slow?'instant':'smooth'}),ui=()=>{[...D.children].forEach((b,i)=>b.setAttribute('aria-current',i===at));$('prev').hidden=!at;$('next').hidden=at===L.length-1;L.forEach((a,i)=>a.tabIndex=z||i===at?0:-1)};
  L.forEach((a,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',a.querySelector('h2 img')?.alt||a.querySelector('h2').textContent);b.append(document.createElement('i'));b.onclick=()=>to(i);D.append(b)});
  $('prev').onclick=()=>to(at-1);$('next').onclick=()=>to(at+1);
- m.addEventListener('scroll',()=>{const i=Math.round(m.scrollLeft/m.clientWidth);if(i!==at&&L[i]){at=i;ui();try{localStorage.setItem('home-at',L[i].id)}catch{}}},{passive:true});
- addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&at<L.length-1)to(at+1);if(e.key==='ArrowLeft'&&at)to(at-1)});
- addEventListener('resize',()=>to(at,1));
+ m.addEventListener('scroll',()=>{if(z)return;const i=Math.round(m.scrollLeft/m.clientWidth);if(i!==at&&L[i]){at=i;ui();try{localStorage.setItem('home-at',L[i].id)}catch{}}},{passive:true});
+ addEventListener('keydown',e=>{if(z)return;if(e.key==='ArrowRight'&&at<L.length-1)to(at+1);if(e.key==='ArrowLeft'&&at)to(at-1)});
+ addEventListener('resize',()=>{if(!z)to(at,1)});
  // 電腦用滑鼠拖曳也能滑
- let x0=null,moved=0;m.addEventListener('pointerdown',e=>{moved=0;x0=e.pointerType==='mouse'?e.clientX:null});addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){moved=1;to(Math.max(0,Math.min(L.length-1,at-Math.sign(d))))}});m.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=0}},true);
- try{const i=L.findIndex(a=>a.id===localStorage.getItem('home-at'));if(i>0){at=i;to(i,1)}}catch{}ui()}
+ let x0=null,moved=0;m.addEventListener('pointerdown',e=>{moved=0;x0=!z&&e.pointerType==='mouse'?e.clientX:null});addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){moved=1;to(Math.max(0,Math.min(L.length-1,at-Math.sign(d))))}});m.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=0}},true);
+ try{const i=L.findIndex(a=>a.id===localStorage.getItem('home-at'));if(i>0){at=i;to(i,1)}}catch{}
+ // 縮小／放大：0 一頁一款、1 中、2 小；放大回來時停在原本那一款
+ const S=[...m.querySelectorAll('source')],M=S.map(s=>s.media),zoom=n=>{z=Math.max(0,Math.min(2,n));if(z)document.body.dataset.z=z;else delete document.body.dataset.z;S.forEach((s,i)=>s.media=[M[i],'not all','all'][z]);$('zout').disabled=z===2;$('zin').disabled=!z;ui();if(z)L[at].scrollIntoView({block:'nearest'});else to(at,1)};
+ $('zout').onclick=()=>{zoom(z+1);save()};$('zin').onclick=()=>{zoom(z-1);save()};const save=()=>{try{localStorage.setItem('home-zoom',z)}catch{}};
+ let z0=0;try{z0=+localStorage.getItem('home-zoom')||0}catch{}zoom(z0)}
 // 離線：打開首頁一次，就把首頁和每個遊戲都存進裝置（在別的網站的加上 data-online，不會存）
 const games=[...document.querySelectorAll('.game:not([data-online])')],sw=navigator.serviceWorker,wait=(p,t)=>Promise.race([p,new Promise(r=>setTimeout(r,t))]);
 // 等到某個 service worker 真的啟用
@@ -89,7 +114,7 @@ if(sw&&location.protocol.startsWith('http')){
  mine=live('sw.js').then(r=>r.update().then(()=>live('sw.js')).catch(()=>r));
  mine.then(async()=>{for(const g of games){const s=g.querySelector('.st');s.textContent=navigator.onLine?'正在下載到裝置…':'';try{await live(g.id+'/sw.js',g.id+'/');s.textContent=g.id==='guitar'?'✓ 已下載到裝置，沒有網路也能用':'✓ 已下載到裝置，沒有網路也能玩'}catch{s.textContent=''}}}).catch(()=>{});
  for(const g of games)g.dataset.play=g.querySelector('.play').textContent;
- for(const g of games)g.addEventListener('click',async e=>{if(!sw.controller||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();g.querySelector('.play').textContent='開啟中…';await wait(mine.catch(()=>{}),6000);location.href=g.href});
- addEventListener('pageshow',()=>games.forEach(g=>g.querySelector('.play').textContent=g.dataset.play));
+ for(const g of games)g.addEventListener('click',async e=>{if(!sw.controller||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();g.querySelector('.play').textContent='開啟中…';g.classList.add('busy');await wait(mine.catch(()=>{}),6000);location.href=g.href});
+ addEventListener('pageshow',()=>games.forEach(g=>{g.querySelector('.play').textContent=g.dataset.play;g.classList.remove('busy')}));
 }
 </script></body></html>
