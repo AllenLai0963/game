@@ -288,7 +288,8 @@ const region=i=>{const y=rest[i*3+1],z=rest[i*3+2];if(y>.57&&y<1.29&&abs(z)>(y<1
 const bonds=[],sites=[],dust=[];
 {const P=[];for(let i=0;i<nv;i++)P.push(new V().fromArray(rest,i*3));for(let i=0;i<nv;i++){const d=sites.filter(j=>P[i].distanceToSquared(P[j])<.025);if(!d.some(j=>P[i].distanceToSquared(P[j])<.0082)){sites.push(i);for(const j of d)if(region(i)===region(j))bonds.push(i,j)}if(i%3===0)dust.push(i)}}
 const POSE={aL:0,aR:0,eL:.2,eR:.2,oL:0,oR:0,hL:0,hR:0,kL:-.05,kR:-.05,lean:0,roll:0,head:0,look:0};
-const reachA=new T.BufferAttribute(Float32Array.from({length:nv},(_,i)=>{const y=rest[i*3+1],z=abs(rest[i*3+2]);return y>.55&&y<1.42&&z>(y<1?.202:.16)?clamp((y-.62)/.8,.01,1):y>.9?1.1+abs(y-1.25):1.3+(.9-y)*.6}),1);
+// 變紫的順序：離心臟越近越早（0 = 心臟，1 = 腳底）
+const HEART=[.1,1.32,0],reachA=new T.BufferAttribute(Float32Array.from({length:nv},(_,i)=>max(.01,hypot(rest[i*3],(rest[i*3+1]-1.32),rest[i*3+2])/1.33)),1);
 function worker(){
  const root=new T.Group(),pivot=new T.Group();scene.add(root);root.add(pivot);
  const P=rest.slice(),attr=new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage),surf=ix=>{const g=new T.BufferGeometry();g.setAttribute('position',attr);g.setAttribute('reach',reachA);g.setIndex(new T.BufferAttribute(new Uint16Array(ix),1));g.boundingSphere=new T.Sphere(new V(0,1,0),3);return g};
@@ -296,12 +297,13 @@ function worker(){
   fragmentShader:'uniform float hit,dim,wake;varying float e,rc;void main(){float f=pow(max(e,0.),1.7);vec3 c=mix(vec3(.80,.79,.77),vec3(1.7),f);c=mix(c,mix(vec3(.30,.06,.62),vec3(1.,.4,1.9),f),smoothstep(-.07,.07,wake-rc)*step(.001,wake));c=mix(c,vec3(.75,.3,1.4),hit);gl_FragColor=vec4(c*dim,.6+.4*f);\n#include <colorspace_fragment>\n}'});
  const pre=new T.Mesh(body,new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:4}));pre.renderOrder=1;const vis=new T.Mesh(body,skin);vis.renderOrder=2;
  pivot.add(pre,vis,new T.LineSegments(surf(bonds),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false})),new T.Points(surf(sites),new T.PointsMaterial({size:.055,map:glowTex,color:0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending})));
- const heart=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));heart.scale.setScalar(.42);heart.material.depthTest=false;heart.renderOrder=3;heart.position.set(.1,1.32,0);pivot.add(heart);
+ const heart=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));heart.scale.setScalar(.42);heart.material.depthTest=false;heart.renderOrder=3;heart.position.set(...HEART);pivot.add(heart);const hc0=new T.Color(0xffffff),hc1=new T.Color(0xa64dff);
  const headG=new T.Group();headG.position.y=1.5;pivot.add(headG);const eyes=[-1,1].map(s=>{const e=mesh(orb,M.white,headG,.123,.118,s*.046,.011,.011,.027);e.rotation.set(-s*.3,-s*.43,-.25);return e});
  const shade=mesh(new T.CircleGeometry(.42,20),new T.MeshBasicMaterial({color:0x2a1400,transparent:true,opacity:.5,depthWrite:false}),0,0,-99,0);shade.rotation.x=-PI/2;
  const c={...POSE};let X,Y;const bend=(px,py,th,w)=>{const a=th*w,ca=cos(a),sa=sin(a),q=X-px,h=Y-py;X=px+ca*q-sa*h;Y=py+sa*q+ca*h};
  return{root,pivot,skin,eyes,shade,cur:c,pose(tg,dt,rate=20){
   for(const k in c)c[k]+=((tg[k]??POSE[k])-c[k])*min(1,dt*rate);
+  {const w=skin.uniforms.wake.value;heart.material.color.copy(hc0).lerp(hc1,clamp(w*6,0,1));heart.scale.setScalar(.42+(w>0?.1+.07*max(0,sin(time*7))**6:0))}
   pivot.rotation.set(c.roll,0,c.lean,'XYZ');headG.rotation.set(0,c.look,c.head,'ZYX');
   for(let i=0;i<P.length;i+=3){X=rest[i];Y=rest[i+1];let Z=rest[i+2];const y=Y,z=abs(Z),R_=Z>0;
    if(y>1.46){const w=ramp(1.46,1.56,y),a=c.look*w,q=X;X=cos(a)*X+sin(a)*Z;Z=cos(a)*Z-sin(a)*q;bend(0,1.5,c.head,w)}
@@ -737,9 +739,9 @@ const L2=lv2&&(()=>{
  const atom=mesh(orb,M.white,0,0,-99,0,.13),atomG=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));atomG.scale.setScalar(9);atom.add(atomG);
  const tipGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xb050ff,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending}));tipGlow.scale.setScalar(0.001);scene.add(tipGlow);
  const EX=DUOC.x-6,HX=EX,PX=EX+1.62;let endP={};
- function handOf(m,right){const q=rigBend([.02,.7,right?.235:-.235],m.cur);return m.pivot.localToWorld(new V(...q))}
+ const heartOf=m=>m.pivot.localToWorld(new V(...HEART));
  function partnerEnd(dt){const t=segT;if(t<6.2)P2.set(EX,RAILY,-2.4);else P2.set(PX+1.5*(1-ramp(6.6,8.2,t)),RAILY,0);L.face=PI;let P={head:-.08};if(t<6.4)L.face=0;if(t>6.9&&t<12.2)P={aR:1.45,eR:.15,lean:-.1*ramp(7,8.2,t),head:.12};put(P,dt,9)}
- function heroEnd(){const t=segT;H.face=0;let P={head:-.08};if(t<6.4)P={head:-.1,look:0};if(t>6.9&&t<12.2)P={aL:1.45,eL:.15,lean:-.1*ramp(7,8.2,t),head:.12};if(t>20.8)P=t<24.4?{aR:.85,eR:1.25,head:-.38}:{aR:-.55,eR:1.0,oR:-.15,head:.02};return P}
+ function heroEnd(){const t=segT;H.face=0;let P={head:-.08};if(t<6.4)P={head:-.1,look:0};if(t>6.9&&t<12.2)P={aL:1.45,eL:.15,lean:-.1*ramp(7,8.2,t),head:.12};if(t>20.8)P=t<23.6?{head:-.42}:{aR:.3,eR:1.8,oR:-.34,head:-.12};return P}
  function endDuo(dt){const t=segT;if(!duo)return;const x=EX+7.5,gone=ramp(4.4,6,t);
   duo.m.forEach((q,i)=>{const s=1.05;q.man.g.scale.setScalar(s*(1-gone*.98));q.p.set(x,RAILY+gone*1.2,(i?-1:1)*(1.55-.42*ramp(1.6,4.4,t)));q.o.rotation.y=(i?-1:1)*PI/2;q.man.u.hot.value=.2+gone;q.man.u.hit.value=gone*.7;const r=ramp(1.4,3.6,t);q.man.pose({hR:1.45,hL:.35,kR:-1.75,kL:-2,lean:-.35-.2*r,aR:.4+1.0*r,eR:.25*(1-r),head:.3*r,aL:.2},dt,7);if(t>4&&t<6&&random()<dt*70)FX.add(q.p.x+rnd(-.4,.4),q.p.y+rnd(.2,1.5),q.p.z+rnd(-.4,.4),rnd(-.4,.4),rnd(.6,2.4),rnd(-.4,.4),i?COL.violet:0xffffff,.35,1.2)});if(t>6.1)dropDuo()}
  // 閃過的記憶：陽光、街道、微笑的人
@@ -760,7 +762,7 @@ const L2=lv2&&(()=>{
   if(t>9){const k=clamp(floor((t-9)/1.05),0,2);if(t<12.15){once('mem'+k,()=>{mem.style.transition='opacity .1s';mem.style.opacity=1;$('white').style.transition='opacity .35s';$('white').style.opacity=.15;A.tone([523,659,784][k],1.5,{v:.07,type:'triangle'});A.tone([262,330,392][k],1.6,{v:.05})});memory(k,((t-9)%1.05)/1.05)}else once('e3',()=>{$('white').style.transition='none';$('white').style.opacity=1;mem.style.transition='none';mem.style.opacity=0;requestAnimationFrame(()=>{$('white').style.transition='opacity 1.6s';$('white').style.opacity=0})})}
   if(t>13.6)once('d1',()=>say('A-017','我們……是不是在哪裡見過？',2.8));if(t>16.6)once('d2',()=>say('B-032','我們的工作區域不同。',2.4));if(t>19.1)once('d3',()=>say('A-017','也是。',1.6));
   if(t>22)once('d4',()=>A.tone(740,1.2,{v:.06,to:370}));if(t>24.8)once('d5',()=>say('CORE','區域清除完成。符合標準。',2.8));if(t>29)once('d6',result);
-  const g=t>21.4&&t<24.9?.2*ramp(21.4,22.4,t)*(1-ramp(24.2,24.8,t)):0;tipGlow.scale.setScalar(max(.001,g*(1+.15*sin(time*9))));if(g)tipGlow.position.copy(handOf(heroM,true))}
+  const g=t>21.4&&t<24.9?.2*ramp(21.4,22.4,t)*(1-ramp(24.2,24.8,t)):0;tipGlow.scale.setScalar(max(.001,g*(1+.15*sin(time*9))));if(g)tipGlow.position.copy(heartOf(heroM));heroM.skin.uniforms.wake.value=g*.55}
  /* ----- 段落 ----- */
  function setSeg2(n,fresh){seg=n;segT=0;gatesOn=false;wave=0;if(n>=12&&n<=16)store(SAVE,n);
   if(fresh){clearFoes();dropDuo();const q=START2[n];H.p.set(q[0],q[1],q[2]);H.v.set(0,0,0);H.face=yaw=0;pitch=.2;H.ground=true;H.state='free';H.wall=null;H.hop=H.hv=0;H.side=1;H.swapT=0;P2.set(q[0]+2,q[1],n===15?-5.5:q[2]-4);trail.reset();camSnap=true;H.hp=H.max=segDeaths>=2?8:5;H.inv=1.5;H.dead=0;H.fcd=0;voiceQ=[];voiceT=0;tipT=0;said={};link.t=0;link.cd=0;lift.position.y=0;liftPlat.y=n===11?0:-999;mem.style.opacity=0;atom.position.y=-99}else segDeaths=0;
@@ -812,7 +814,7 @@ const L2=lv2&&(()=>{
   if(seg===14&&wave===0)h.x=max(h.x,498.6);if(h.x<512&&seg===14)h.z=clamp(h.z,-4.6,4.6);
   if(seg===15){h.x=max(h.x,552.6);if(h.x>560&&h.x<639)h.z=clamp(h.z,2.5,8.6);else h.z=clamp(h.z,-8.6,8.6);for(const q of LANES)if(q.who==='p'&&q.st<3)h.x=min(h.x,q.gate-.6)}}
  function camera(dt,port){if(seg===11){const t=segT,u=ramp(2.6,4.2,t),v=ramp(5.6,6.6,t);cp.set(lerp(3.6,10.2,u),lerp(2.4,2.6,u),lerp(-7,-6.6,u));cl.set(lerp(-1,13.8,u),lerp(1.1,.7,u),0);cp.lerp(tmp.set(10.6,2.9,1.8),v);cl.lerp(tmp.set(24,1.6,.8),v);cam.position.copy(cp);const f=port?72:52;if(cam.fov!==f){cam.fov=fov=f;cam.updateProjectionMatrix()}cam.lookAt(cl);return true}
-  if(seg===17&&ended){const t=segT,z=t>6.2?1:0,k=ramp(12.2,14,t),q=ramp(20.4,21.6,t),o=ramp(24.6,26.5,t);const S=[[EX+7.5-(port?6:4.4),RAILY+1.25,0,EX+7.6,RAILY+.75,0],[EX+.8,RAILY+1.5,port?-4.6:-3.1,EX+.8,RAILY+1.25,0],[EX+.8+.3,RAILY+1.7,port?-5.6:-4,EX+.8,RAILY+1.2,0],[EX+1.3,RAILY+1.62,1.35,EX+.25,RAILY+1.18,.25],[EX+(port?5.2:4.2),RAILY+1.9,2.7,EX+.5,RAILY+1.1,0]];let c=S[0].slice();const mix=(b,u)=>c=c.map((x,i)=>lerp(x,b[i],u));mix(S[1],z);mix(S[2],k);mix(S[3],q);mix(S[4],o);cam.position.set(c[0],c[1],c[2]);const f=port?62:46;if(cam.fov!==f){cam.fov=fov=f;cam.updateProjectionMatrix()}cam.lookAt(c[3],c[4],c[5]);return true}return false}
+  if(seg===17&&ended){const t=segT,z=t>6.2?1:0,k=ramp(12.2,14,t),q=ramp(20.4,21.6,t),o=ramp(24.6,26.5,t);const S=[[EX+7.5-(port?6:4.4),RAILY+1.25,0,EX+7.6,RAILY+.75,0],[EX+.8,RAILY+1.5,port?-4.6:-3.1,EX+.8,RAILY+1.25,0],[EX+.8+.3,RAILY+1.7,port?-5.6:-4,EX+.8,RAILY+1.2,0],[EX+1.5,RAILY+1.6,1.15,EX+.05,RAILY+1.34,0],[EX+(port?5.2:4.2),RAILY+1.9,2.7,EX+.5,RAILY+1.1,0]];let c=S[0].slice();const mix=(b,u)=>c=c.map((x,i)=>lerp(x,b[i],u));mix(S[1],z);mix(S[2],k);mix(S[3],q);mix(S[4],o);cam.position.set(c[0],c[1],c[2]);const f=port?62:46;if(cam.fov!==f){cam.fov=fov=f;cam.updateProjectionMatrix()}cam.lookAt(c[3],c[4],c[5]);return true}return false}
  function heroPose(P){if(seg===17)return heroEnd();if(seg===11){const t=segT;if(t<1.8)return{head:-.05};if(t<3)return runPose(time*14,.8);if(t<4.1)return{aR:2.4,aL:1.6,oR:.3,oL:.6,hR:.8,hL:-.5,kR:-.9,kL:-.8,lean:-.4};if(t<5.6)return{aR:2.9,eR:.05,aL:.4,oL:.6,hR:.4,hL:-.2,kR:-.8,kL:-.5,lean:.05};return{}}if(H.state==='rail'&&H.swapT)return{hR:.9,hL:.4,kR:-1.3,kL:-1.1,aR:1.4,aL:1.6,oR:.5,oL:.5};if(link.t>0){return{...P,aL:1.35,aR:1.2,eL:.1,eR:.2}}return null}
  function hud2(){const show=!ended&&(seg===14||seg===16||seg===12&&said.link),b=$('bLink');$('link').hidden=!show;$('link').firstChild.textContent=link.t>0?'合作中':link.cd>0?'合作 充能中':'合作 可使用';$('link').querySelector('b').style.transform=`scaleX(${link.t>0?link.t/5:clamp(1-link.cd/8,0,1)})`;b.hidden=!(show||seg===13);b.textContent=seg===13?'換線':'合作';b.classList.toggle('wait',seg!==13&&link.cd>0&&link.t<=0);
   $('bossBar').hidden=!(seg===16&&duo);if(duo){$('bossBar').firstChild.textContent='紫色雙人組';$('bossBar').querySelector('b').style.transform=`scaleX(${(duo.m[0].hp+duo.m[1].hp)/(HP*2)})`}}
@@ -883,17 +885,17 @@ const L3=lv3&&(()=>{
  const EX=CORE.x-4,DX=CORE.x+6;
  function endD(dt){const t=segT,p=D.p;const lift=ramp(8.4,12.4,t);p.set(DX,RAILY+lift*16,0);D.face=PI;D.white=ramp(5.8,8,t)*.5;D.m.eyes.forEach(e=>e.visible=t<7.6);if(t>12.6)p.y=-99;return t<1.6?{aR:.9,aL:.9,oR:.5,oL:.5,eR:1.3,eL:1.3,hR:.7,kR:-1,kL:-.7,lean:-.3}:t<6.6?{aR:t<4.8?1.3:.3,eR:.2,head:.12,hR:.1}:{aR:.02,aL:.02,oR:.05,oL:.05,head:-.3,hR:.05,hL:.05}}
  const glowS=()=>{const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xb050ff,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending}));s.scale.setScalar(.001);scene.add(s);return s},gA=glowS(),gB=glowS();
- const handOf=(m,right)=>m.pivot.localToWorld(new V(...rigBend([.02,.7,right?.235:-.235],m.cur)));
- function endB(dt){const t=segT;if(t<13){P2.set(EX-.6,RAILY,1.8);L.face=0;return{head:.1}}P2.set(EX+1.5,RAILY,0);L.face=PI;return t>19.6?{aR:1.05,eR:1.0,head:-.3}:{head:-.08}}
- function heroEnd(){const t=segT;H.face=0;if(t<13)return t>7.4&&t<10.5?{aR:1.45,eR:.1,lean:-.2,hR:.5,hL:-.4,kR:-.4}:{head:.08};return t>14.6?{aL:1.05,eL:1.0,head:t<19.4?-.38:-.15}:{head:-.05}}
+ const heartOf=m=>m.pivot.localToWorld(new V(...HEART));
+ function endB(dt){const t=segT;if(t<13){P2.set(EX-.6,RAILY,1.8);L.face=0;return{head:.1}}P2.set(EX+1.5,RAILY,0);L.face=PI;return t>19.6?{aR:.3,eR:1.8,oR:-.34,head:-.3+.25*ramp(21,22,t)}:{head:-.08}}
+ function heroEnd(){const t=segT;H.face=0;if(t<13)return t>7.4&&t<10.5?{aR:1.45,eR:.1,lean:-.2,hR:.5,hL:-.4,kR:-.4}:{head:.08};return t>14.6?{aL:t<16.4?0:.3,eL:t<16.4?.2:1.8,oL:t<16.4?0:-.34,head:t<19.4?-.42:-.1}:{head:-.05}}
  function step27(dt){const t=segT;once('z0',()=>{ended=true;clearInput();if(locked())document.exitPointerLock();for(const e of enemies)if(!e.dead)kill(e,true);for(const s of shots)s.l=0;H.state='scene';H.p.set(EX,RAILY,0);H.v.set(0,0,0);H.face=0;H.inv=0;yaw=0;intensity=0;$('hint').hidden=true;claw.visible=true;D.m.eyes.forEach(e=>e.visible=true);A.boom(.6);shake=.9});
   claw.position.set(DX,RAILY+(t<1.2?lerp(26,3.1,ramp(0,1.2,t)):3.1+16*ramp(8.4,12.4,t)),0);for(const f of fingers)f.rotation.z=lerp(.55,-.12,ramp(1.1,1.5,t));if(t>1.2)once('z1',()=>{A.boom(.7);shake=1;FX.burst(new V(DX,RAILY+.3,0),40,COL.gold,12,.8,.8)});
   if(t>1.9)once('z2',()=>say('D-204','你也開始聽到了吧……',2.4));if(t>4.2)once('z3',()=>say('D-204','那個心跳。',2));if(t>4.4)once('hb1',()=>thump(.5));if(t>5.4)once('hb2',()=>thump(.5));
   washM.opacity=.3*ramp(5.6,6.4,t)*(1-ramp(8.2,8.8,t));if(t>5.8)once('z4',()=>{A.tone(1800,2.4,{to:900,v:.1});A.noise(2.2,{f:5000,to:900,v:.12,type:'bandpass'})});
   if(t>8.6)once('z5',()=>{say('CORE','雜質 D-204 已回收。',2.4);A.tone(90,3,{to:160,v:.2,type:'sawtooth'})});if(t>12.8)claw.visible=false;
   if(t>13.6)once('hb3',()=>thump(.55));if(t>14.7)once('hb4',()=>thump(.55));if(t>15)once('z6',()=>A.tone(740,1.6,{v:.07,to:370}));
-  const a=ramp(14.8,16.6,t),b=ramp(19.8,21.2,t);heroM.skin.uniforms.wake.value=.2*a;leadM.skin.uniforms.wake.value=.2*b;gA.scale.setScalar(max(.001,.34*a*(1+.12*sin(time*8))));gB.scale.setScalar(max(.001,.34*b*(1+.12*sin(time*8+1))));if(a)gA.position.copy(handOf(heroM,false));if(b)gB.position.copy(handOf(leadM,true));
-  if(t>17)once('z7',()=>say('A-017','我的手……',1.8));if(t>21.6)once('z8',()=>say('B-032','你知道海是什麼嗎？',2.8));if(t>25.2)once('z9',()=>say('A-017','不知道……可是我好像看過。',3));if(t>26.4)once('sky',()=>{skyFor(2.6);thump(.4)});
+  const a=ramp(14.8,16.6,t),b=ramp(19.8,21.2,t);heroM.skin.uniforms.wake.value=.17*a;leadM.skin.uniforms.wake.value=.17*b;gA.scale.setScalar(max(.001,.34*a*(1+.12*sin(time*8))));gB.scale.setScalar(max(.001,.34*b*(1+.12*sin(time*8+1))));if(a)gA.position.copy(heartOf(heroM));if(b)gB.position.copy(heartOf(leadM));
+  if(t>17)once('z7',()=>say('A-017','我的心……',1.8));if(t>21.6)once('z8',()=>say('B-032','你知道海是什麼嗎？',2.8));if(t>25.2)once('z9',()=>say('A-017','不知道……可是我好像看過。',3));if(t>26.4)once('sky',()=>{skyFor(2.6);thump(.4)});
   if(t>30.4)once('z10',()=>{say('CORE','A-017、B-032。明日接受額外維護。',3.4);A.tone(880,1.2,{v:.06})});if(t>35)once('z11',result)}
  /* ----- 段落 ----- */
  function setSeg3(n,fresh){seg=n;segT=0;gatesOn=false;wave=0;if(n>=22&&n<=26)store(SAVE,n);
@@ -1003,15 +1005,15 @@ const L4=lv4&&(()=>{
   else{const freeze=seg===32&&scans.some(s=>s.g.visible&&abs(s.x-p.x)<5);let tx=h.x+1.2,tz=clamp(h.z+(h.z>4?-2.8:2.8),-7,7);if(seg===34)for(const b of bridges)if(!b.on&&tx>b.a-2&&p.x<=b.a)tx=b.a-3;if(seg===34&&bridges.some(b=>b.on&&p.x>b.a-3&&p.x<b.b+2))tz=0;if(seg===35&&segT>1&&h.x>307){tx=309;tz=2.6}const dx=tx-p.x,dz=tz-p.z,d=hypot(dx,dz),k=freeze?0:min(d,8.6*dt);if(d>30){p.x=tx;p.z=tz}else if(d>.25&&k){p.x+=dx/d*k;p.z+=dz/d*k;L.face+=angDiff(atan2(dz,dx),L.face)*min(1,dt*9)}p.y=0;P=d>.5&&k?runPose(L.phase+=k*1.5,.9):freeze?runPose(1.9,.45):{head:-.04}}
   leadM.root.position.copy(p);leadM.root.rotation.y=-L.face;leadM.root.visible=true;L.tag.visible=seg!==31&&seg!==37&&!ended;leadM.pose(P,dt,18);const g=groundAt(p.x,p.z,p.y+1.6);leadM.shade.visible=g!==null;leadM.shade.position.set(p.x,(g||0)+.03,p.z)}
  /* ----- 結尾 ----- */
- const EX=550;function endB(dt){const t=segT;if(t<4.4){P2.set(EX+1.6,0,1.2);L.face=PI*.9;return{lean:-.2,aR:.5,aL:.5,hR:.5,hL:-.3,kR:-.6,kL:-.4,head:.1}}P2.set(EX+1.5,0,0);L.face=PI;return t>11&&t<17?{aR:.95,eR:1.0,head:-.2}:{head:-.05}}
- function heroEnd(){const t=segT;H.face=t<4.4?PI:0;return t<4.4?{lean:-.15,aR:.6,aL:.5,hR:.5,hL:-.3,kR:-.7,kL:-.4,head:.05}:t>6&&t<17?{aL:.95,eL:1.0,head:-.3+.2*ramp(9,10,t)}:{head:-.02}}
+ const EX=550;function endB(dt){const t=segT;if(t<4.4){P2.set(EX+1.6,0,1.2);L.face=PI*.9;return{lean:-.2,aR:.5,aL:.5,hR:.5,hL:-.3,kR:-.6,kL:-.4,head:.1}}P2.set(EX+1.5,0,0);L.face=PI;return t>11&&t<17?{aR:.3,eR:1.8,oR:-.34,head:-.15}:{head:-.05}}
+ function heroEnd(){const t=segT;H.face=t<4.4?PI:0;return t<4.4?{lean:-.15,aR:.6,aL:.5,hR:.5,hL:-.3,kR:-.7,kL:-.4,head:.05}:t>6&&t<17?{aL:.3,eL:1.8,oL:-.34,head:-.3+.2*ramp(9,10,t)}:{head:-.02}}
  function step37(dt){const t=segT;once('z0',()=>{ended=true;clearInput();if(locked())document.exitPointerLock();H.state='scene';H.p.set(EX,0,0);H.v.set(0,0,0);H.inv=0;yaw=0;intensity=0;$('hint').hidden=true;A.boom(.7);shake=1;$('white').style.transition='opacity 1.4s';$('white').style.opacity=0});
   door.position.y=doorL.position.y=lerp(9.5,4,ramp(0,.35,t));if(t>1.4)once('z1',()=>A.noise(2.4,{f:4000,to:300,v:.16}));
-  const w=lerp(.36,.62,ramp(6,8.5,t));heroM.skin.uniforms.wake.value=w;leadM.skin.uniforms.wake.value=w*.95;
+  const w=lerp(.2,.34,ramp(6,8.5,t));heroM.skin.uniforms.wake.value=w;leadM.skin.uniforms.wake.value=w*.95;
   if(t>5)once('z2',()=>say('A-017','每一次……都是你。',2.4));if(t>8.2)once('z3',()=>say('B-032','所以，我們每次都會再遇到。',2.8));if(t>11.6)once('z4',()=>say('A-017','然後每次都忘記。',2.2));
   if(t>14.6)once('z5',()=>{say('CORE','維護完成。全體啟動。',2.6);A.tone(55,2.4,{to:220,v:.2});darkTo=0});if(t>18.4)once('z6',()=>say('B-032','我們逃了幾次？',2));if(t>21)once('z7',()=>say('A-017','十六次。',1.6));if(t>23.4)once('z8',()=>{say('A-017','下一次，是第十七次。',2.8);A.tone(440,2.4,{to:660,v:.07,type:'triangle'})});if(t>28)once('z9',result)}
  /* ----- 段落 ----- */
- const BASEW=.36;
+ const BASEW=.2;
  function setSeg4(n,fresh){seg=n;segT=0;gatesOn=false;wave=0;if(n>=32&&n<=36)store(SAVE,n);
   if(fresh){clearFoes();const q=ST[n];H.p.set(...q);H.v.set(0,0,0);H.face=yaw=0;pitch=.2;H.ground=true;H.state='free';H.wall=null;H.hop=H.hv=0;P2.set(q[0]-2,q[1],1.8);trail.reset();camSnap=true;H.hp=H.max=segDeaths>=2?8:5;H.inv=1;H.dead=0;H.fcd=0;voiceQ=[];voiceT=0;tipT=0;said={};timers.length=0;$('record').hidden=true;heroM.skin.uniforms.wake.value=BASEW;leadM.skin.uniforms.wake.value=BASEW*.9;darkTo=n===31?0:1;dark=darkTo;door.position.y=doorL.position.y=9.5;
    carry=null;for(const o of orbs){o.st=n>34?2:0;o.p.set(o.x,1,o.z)}bridges.forEach((b,i)=>{setBridge(b,n>34);if(n>34)orbs[i].b=b})}else segDeaths=0;
