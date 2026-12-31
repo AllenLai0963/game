@@ -337,7 +337,9 @@ canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||paused)return;A.init
  const joy=e.clientX<innerWidth*.45&&![...ptr.values()].some(p=>p.joy);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,joy});if(joy){$('joy').hidden=false;$('joy').style.left=e.clientX+'px';$('joy').style.top=e.clientY+'px';$('joy').firstChild.style.transform=''}});
 addEventListener('pointermove',e=>{if(mode!=='play'||paused)return;if(e.pointerType==='mouse'){if(locked())lookBy(e.movementX,e.movementY,.0026);else if(ptr.has('m')){const p=ptr.get('m');lookBy(e.clientX-p.x,e.clientY-p.y,.005);p.x=e.clientX;p.y=e.clientY}return}
  const p=ptr.get(e.pointerId);if(!p)return;if(p.joy){let dx=e.clientX-p.ox,dy=e.clientY-p.oy;const l=hypot(dx,dy),q=54;if(l>q){p.ox+=dx*(1-q/l);p.oy+=dy*(1-q/l);dx*=q/l;dy*=q/l;$('joy').style.left=p.ox+'px';$('joy').style.top=p.oy+'px'}inp.jx=dx/q;inp.jy=-dy/q;$('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}else{lookBy(e.clientX-p.x,e.clientY-p.y,.0065);p.x=e.clientX;p.y=e.clientY}});
-const up=e=>{if(e.pointerType==='mouse'){inp.mouseAtk=false;if(e.button===2)inp.fieldHeld=false;ptr.delete('m');return}const p=ptr.get(e.pointerId);if(p?.joy){inp.jx=inp.jy=0;$('joy').hidden=true}ptr.delete(e.pointerId)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const up=e=>{if(e.pointerType==='mouse'){inp.mouseAtk=false;if(e.button===2)inp.fieldHeld=false;ptr.delete('m');return}const p=ptr.get(e.pointerId);if(p?.joy){inp.jx=inp.jy=0;$('joy').hidden=true}ptr.delete(e.pointerId)};const allOff=()=>{if(!touch)return;ptr.clear();Object.assign(inp,{jx:0,jy:0,atk:false,fieldHeld:false});$('joy').hidden=true;for(const b of document.querySelectorAll('#touch button'))b.classList.remove('on')};for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length)allOff()},{passive:true});addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+let mouseX=null;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(mode==='play'&&!paused&&!locked()&&mouseX!==null&&!ptr.has('m'))lookBy(e.movementX,e.movementY,.0026);mouseX=e.clientX}});document.addEventListener('pointerleave',()=>mouseX=null);const edgeTurn=dt=>{if(touch||locked()||mouseX===null||seg<2)return;const m=innerWidth*.06;if(mouseX<m)lookBy(-dt*600,0,.0026);else if(mouseX>innerWidth-m)lookBy(dt*600,0,.0026)};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
 for(const[id,dn,off]of[['bAtk',()=>inp.atk=true,()=>inp.atk=false],['bJump',pressJump,()=>{}],['bField',()=>{pressField();inp.fieldHeld=true},()=>inp.fieldHeld=false]]){const b=$(id);let px,py;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch{}px=e.clientX;py=e.clientY;b.classList.add('on');dn()});b.addEventListener('pointermove',e=>{if(!b.classList.contains('on'))return;e.stopPropagation();if(id==='bAtk')lookBy(e.clientX-px,e.clientY-py,.0065);px=e.clientX;py=e.clientY});for(const n of['pointerup','pointercancel'])b.addEventListener(n,e=>{e.stopPropagation();b.classList.remove('on');off()})}
 
 /* ---------- 狀態 ---------- */
@@ -349,7 +351,7 @@ let collapse=0,coreHp=100,wave=0,gatesOn=false,boss=null,over=0,said={};
 /* 台詞與提示 */
 let voiceQ=[],voiceT=0;function say(who,txt,d=2.8){voiceQ.push([who,txt,d])}
 function voiceStep(dt){voiceT-=dt;if(voiceT<=0){const q=voiceQ.shift();$('voice').hidden=!q;if(q){$('voice').innerHTML=`<small>${q[0]}</small>${q[1]}`;voiceT=q[2]}}}
-const K=s=>`<kbd>${s}</kbd>`,TIP={move:()=>touch?`左半邊滑動來移動`:`${K('W A S D')}移動　滑鼠轉視角`,jump:()=>(touch?K('跳躍'):K('空白鍵'))+'跳過去，空中可以再跳一次',atk:()=>(touch?`按住${K('攻擊')}`:`按住${K('滑鼠左鍵')}`)+'發射光束，會自動瞄準',rail:()=>(touch?'左右滑動':K('A')+K('D'))+'閃避　'+(touch?K('跳躍'):K('空白鍵'))+'跳過缺口',wall:()=>'朝右邊的牆'+(touch?K('跳躍'):K('空白鍵'))+'，會自動貼牆奔跑',wall2:()=>(touch?K('跳躍'):K('空白鍵'))+'彈到對面的牆',field:()=>(touch?K('電場'):K('E')+'或'+K('滑鼠右鍵'))+'把怪吸過來，再按一次震飛',ring:()=>(touch?K('跳躍'):K('空白鍵'))+'躲開地面的震波',weak:()=>'弱點亮了！按住攻擊，會自動瞄準',shield:()=>`按住${touch?K('電場'):K('E')}或${touch?K('攻擊'):K('滑鼠左鍵')}撐起護盾！`};
+const K=s=>`<kbd>${s}</kbd>`,TIP={move:()=>touch?`左半邊滑動來移動`:`${K('W A S D')}移動　滑鼠轉視角`,jump:()=>(touch?K('跳躍'):K('空白鍵'))+'跳過去，空中可以再跳一次',atk:()=>(touch?`按住${K('攻擊')}`:`按住${K('滑鼠左鍵')}`)+'發射光束，會自動瞄準',rail:()=>(touch?'左右滑動':K('A')+K('D'))+'閃避　'+(touch?K('跳躍'):K('空白鍵'))+'跳過缺口',wall:()=>'朝右邊的牆'+(touch?K('跳躍'):K('空白鍵'))+'，會自動貼牆奔跑',wall2:()=>(touch?K('跳躍'):K('空白鍵'))+'彈到對面的牆',field:()=>(touch?K('電場'):K('E')+'或'+K('滑鼠右鍵'))+'把怪吸過來，再按一次震飛',pad:()=>'踩上發光的圓盤，彈射到核心',ring:()=>(touch?K('跳躍'):K('空白鍵'))+'躲開地面的震波',weak:()=>'弱點亮了！按住攻擊，會自動瞄準',shield:()=>`按住${touch?K('電場'):K('E')}或${touch?K('攻擊'):K('滑鼠左鍵')}撐起護盾！`};
 let tipT=0,tipNow='';function tip(k,d=5){tipNow=k;tipT=d;$('hint').innerHTML=TIP[k]();$('hint').hidden=false}
 function once(k,f){if(!said[k]){said[k]=1;f()}}
 
@@ -421,12 +423,13 @@ function stepEnemies(dt){
    if(e.st==='spawn'){e.p.y=lerp(e.gy-2.5,e.gy+(e.type==='spit'?3:.95),min(1,e.t/.7));if(e.t>.7){e.st='idle';e.t=0}}
    const face=()=>e.o.rotation.y+=angDiff(-atan2(dz,dx),e.o.rotation.y)*min(1,dt*7);
    e.p.x+=e.v.x*dt;e.p.z+=e.v.z*dt;e.v.multiplyScalar(exp(-dt*(e.st==='lunge'?1:5)));
-   if(e.type==='spit'&&e.st!=='spawn'){face();const want=d>17?1:d<10?-1:0;e.v.x+=(dx/d*want*3-dz/d*cos(e.ph)*2)*dt*5;e.v.z+=(dz/d*want*3+dx/d*cos(e.ph)*2)*dt*5;e.p.y+=(e.gy+3+sin(time*2+e.ph)*.4-e.p.y)*dt*4;if(e.cd<0){e.cd=rnd(2.6,4);enemyShot(e.p,hc);A.tone(260,.2,{type:'sawtooth',to:120,v:.05})}}
+   if(e.type==='spit'&&e.st!=='spawn'){face();const rim=seg===3?abs(e.p.z)>9||e.p.x>141||e.p.x<119:hypot(e.p.x-CORE.x,e.p.z)>AR-7,want=d>17?1:d<10&&!rim?-1:0;e.v.x+=(dx/d*want*3-dz/d*cos(e.ph)*2)*dt*5;e.v.z+=(dz/d*want*3+dx/d*cos(e.ph)*2)*dt*5;e.p.y+=(e.gy+3+sin(time*2+e.ph)*.4-e.p.y)*dt*4;if(e.cd<0){e.cd=rnd(2.6,4);enemyShot(e.p,hc);A.tone(260,.2,{type:'sawtooth',to:120,v:.05})}}
    if(e.type==='grunt'){const g=e.gy+.95;
     if(e.st==='idle'){face();const sp=4.6;e.v.x+=dx/d*sp*dt*5;e.v.z+=dz/d*sp*dt*5;e.p.y=g+abs(sin(e.wp))*.07;if(d<(toCore?4:3.4)&&e.cd<.9){e.st='tele';e.t=0}}
     else if(e.st==='tele'){face();e.p.y=g-.12;if(e.t>.6){e.st='lunge';e.t=0;e.v.set(dx/d*13,0,dz/d*13);e.hitDone=false}}
     else if(e.st==='lunge'){e.p.y=g+.35*sin(min(1,e.t/.42)*PI);if(!e.hitDone){if(toCore){if(d<3.4){e.hitDone=true;coreHp=max(0,coreHp-3);A.tone(150,.2,{to:80,v:.12});FX.burst(CORE.clone().setY(RAILY+3),8,COL.gold,7)}}else if(e.p.distanceTo(hc)<1.5){e.hitDone=true;hurtHero(1,e.p)}}if(e.t>.42){e.st='idle';e.t=0;e.cd=rnd(1.8,2.8)}}
    }
+   if(seg===3||seg>=6){const cx=seg===3?clamp(e.p.x,119,141):CORE.x,cz=seg===3?clamp(e.p.z,-9,9):0,x=cx-e.p.x,z=cz-e.p.z,q=hypot(x,z),far=seg===3?q>.1:q>AR-6;if(far&&e.st!=='lunge'){const k=seg===3?1:q-(AR-6);e.v.x+=x/q*min(k,4)*11*dt;e.v.z+=z/q*min(k,4)*11*dt}}
    for(const o of enemies)if(o!==e&&!o.dead&&o.type!=='rail'&&o.st!=='held'){const x=e.p.x-o.p.x,z=e.p.z-o.p.z,q=hypot(x,z);if(q<1.6&&q>.01){e.p.x+=x/q*(1.6-q)*.5*min(1,dt*8);e.p.z+=z/q*(1.6-q)*.5*min(1,dt*8)}}
    if(seg===3){e.p.x=clamp(e.p.x,114.5,145.5);e.p.z=clamp(e.p.z,-13,13)}else if(seg>=6){const x=e.p.x-CORE.x,z=e.p.z,q=hypot(x,z);if(q>AR-1){e.p.x=CORE.x+x/q*(AR-1);e.p.z=z/q*(AR-1)}if(seg===6&&q<2.9&&e.type==='grunt'){e.p.x=CORE.x+x/q*2.9;e.p.z=z/q*2.9}}
   }
@@ -500,7 +503,8 @@ function stepSeg(dt){segT+=dt;const h=H.p;
    for(const q of blocks)if(!q.dead){q.fl-=dt;q.o.material=q.fl>0?M.flash:M.purple;q.o.rotation.y+=dt;if(abs(q.s-H.s)<1.3&&abs(q.lat-H.lat)<1.5&&H.hop<1.7){breakBlock(q);hurtHero(1)}}
    for(const q of pickups)if(!q.dead&&abs(q.s-H.s)<1.6&&abs(q.lat-H.lat)<1.7){q.dead=1;scene.remove(q.o);got++;A.tone(700+got%8*90,.12,{type:'triangle',v:.09});FX.burst(q.p,5,0xffffff,5,.4,.3);if(got%12===0)H.hp=min(H.max,H.hp+1)}
    if(H.s>=RLEN-1.5){H.state='free';for(const e of enemies)kill(e,true);H.v.copy(railDir(RLEN)).multiplyScalar(9);H.p.set(602.5,RAILY,H.lat);H.hop=0;yaw=0;pitch=.2;setSeg(5)}}}
- if(seg===5){if(h.x>700&&H.ground&&hypot(h.x-709,h.z)<2.4&&H.state==='free'){H.state='launch';H.v.set(26,25,0);H.ground=false;L.launch=.35;A.tone(160,.8,{to:1500,v:.2,type:'sawtooth'});ringFx(h.clone(),6);shake=.5}
+ if(seg===5){if(h.x>700&&H.ground&&hypot(h.x-709,h.z)<3.2&&H.state==='free'){H.state='launch';H.v.set(26,25,0);H.ground=false;L.launch=.35;A.tone(160,.8,{to:1500,v:.2,type:'sawtooth'});ringFx(h.clone(),6);shake=.5}
+  if(h.x>697&&H.ground&&H.state==='free'){once('pad',()=>tip('pad',6));const x=709-h.x,z=-h.z,q=hypot(x,z)||1;H.v.x+=x/q*30*dt;H.v.z+=z/q*30*dt}
   if(H.state==='wall')once('w2',()=>tip('wall2',4));if(H.state==='launch'&&h.y<=RAILY+.02&&h.x>755){H.state='free';H.v.multiplyScalar(.25);ringFx(h.clone(),7);A.boom(.3);setSeg(6)}}
  if(seg===6){const next=[[7,0],[9,2],[10,3],[12,4]];if(wave===0&&segT>1.2){wave=1;say('CORE','守住核心，直到系統恢復。',3);tip('field',9);spawnWave(...next[0])}
   else if(wave>=1&&wave<4&&enemies.length<=1&&segT>4){spawnWave(...next[wave]);wave++;say('CORE',wave===4?'最後一波。':`第 ${wave} 波接近。`,1.8);H.hp=min(H.max,H.hp+1);if(wave===2&&!said.threw)tip('field',7)}
@@ -538,10 +542,10 @@ function stepHero(dt){const h=H.p,v=H.v;H.inv-=dt;H.fcd-=dt;H.shootT-=dt;H.castT
  const f=cos(yaw),g=sin(yaw),dx=f*my-g*mx,dz=g*my+f*mx,sp=8.8,ac=H.ground?60:26,k=H.carry>0?.12:1;H.carry=(H.carry||0)-dt;const tx=dx*sp,tz=dz*sp,a=min(1,ac*k*dt/sp*(ml>.05?1.4:1.1));v.x+=(tx-v.x)*a;v.z+=(tz-v.z)*a;
  H.coyote=H.ground?.13:H.coyote-dt;if(inp.jump>0){if(H.coyote>0){v.y=9.6;H.coyote=0;H.ground=false;H.dbl=true;inp.jump=0;A.jump();FX.burst(h,8,0xffffff,4,.3,.3)}else if(H.dbl){v.y=9;H.dbl=false;inp.jump=0;A.jump();ringFx(h.clone(),1.8,0xffffff,.3)}}
  v.y-=(v.y>0?23:29)*dt;const py=h.y;h.x+=v.x*dt;h.z+=v.z*dt;h.y+=v.y*dt;
- if(seg===2||seg===3)for(const q of hurdles)if(h.y<q.y+.85&&abs(h.x-q.x)<.75&&h.z>q.z0-.3&&h.z<q.z1+.3){if(h.y>q.y+.45&&v.y<=0)h.y=q.y+.95;else{h.x=q.x+sign(h.x-q.x)*.75;v.x=0}}
+ if(seg===2||seg===3)for(const q of hurdles)if(h.y<q.y+.85&&abs(h.x-q.x)<.75&&h.z>q.z0-.3&&h.z<q.z1+.3){if(h.y>q.y+.45&&v.y<=0){h.y=q.y+.95;v.y=0;H.coyote=.13;H.dbl=true}else{h.x=q.x+sign(h.x-q.x)*.75;v.x=0}}
  if(seg<=4)for(const[x,z,r]of pillars){const q=hypot(h.x-x,h.z-z);if(q<r+.4&&h.y<2.8&&q>0){h.x=x+(h.x-x)/q*(r+.4);h.z=z+(h.z-z)/q*(r+.4)}}
- if(gatesOn)h.x=clamp(h.x,113.8,146.2);if(seg===2||seg===3||seg===4&&h.x>112)if(h.x>112&&h.x<151)h.z=clamp(h.z,-13.6,13.6);if(seg===2)h.x=max(h.x,-9);if(h.x<22)h.z=clamp(h.z,-6.6,6.6);
- if(seg>=6){const x=h.x-CORE.x,q=hypot(x,h.z);if(q>AR-.7){h.x=CORE.x+x/q*(AR-.7);h.z*=(AR-.7)/q}if(seg===6&&q<2.9&&q>0){h.x=CORE.x+x/q*2.9;h.z*=2.9/q}}
+ if(gatesOn)h.x=clamp(h.x,113.8,146.2);if(seg===4)h.x=max(h.x,113);if(seg===2||seg===3||seg===4&&h.x>112)if(h.x>112&&h.x<151)h.z=clamp(h.z,-13.6,13.6);if(seg===2)h.x=max(h.x,-9);if(h.x<22)h.z=clamp(h.z,-6.6,6.6);
+ if(seg>=6){const x=h.x-CORE.x,q=hypot(x,h.z);if(q>AR-1){const nx=x/q,nz=h.z/q,o=v.x*nx+v.z*nz;h.x=CORE.x+nx*(AR-1);h.z=nz*(AR-1);if(o>0){v.x-=nx*o;v.z-=nz*o}}if(seg===6&&q<2.9&&q>0){h.x=CORE.x+x/q*2.9;h.z*=2.9/q}}
  const gy=groundAt(h.x,h.z,max(py,h.y));H.ground=false;if(gy!==null&&v.y<=0&&h.y<=gy+.02&&py>=gy-.6){if(v.y<-9)FX.burst(new V(h.x,gy,h.z),8,COL.warm,4,.3,.3);h.y=gy;v.y=0;H.ground=true;H.dbl=true;H.carry=0}
  if(seg===5&&!H.ground&&H.wallCd<0)for(const w of wallsRun)if(h.x>w.x0-2.5&&h.x<w.x1-3&&h.y>RAILY-4){const s=sign(w.z),d=w.z-h.z;if(h.x>618.5&&H.carry<=0&&abs(d)<11){v.z+=(s*12-v.z)*min(1,dt*12);v.x=max(v.x,7);v.y=max(v.y,-5)}if(abs(d)<1.1){H.state='wall';H.wall=w;h.x=max(h.x,w.x0);v.set(0,0,0);A.tone(400,.15,{to:900,v:.1});break}}
  if(h.y<(seg>=5?RAILY:0)-11){H.hp=0;die()}
@@ -567,10 +571,11 @@ let leadFire=0,leadSkip=false;function stepLead(dt){const p=L.p,h=H.p;let P,tx,t
  else if(seg===5){if(H.state==='launch'){L.launch-=dt;p.x=max(p.x,h.x+3);p.y=h.y-1;p.z=2;P={aR:2.8,lean:-.7}}else{const lx=min(708,h.x+10);p.x+=(lx-p.x)*min(1,dt*4);const w=wallsRun.find((w,i)=>p.x>w.x0&&p.x<(wallsRun[i+1]?.x0+3||w.x1)),tz=w?w.z-sign(w.z)*.35:1.6,ty=w?RAILY+2.8:RAILY;p.z+=(tz-p.z)*min(1,dt*7);p.y+=(ty-p.y)*min(1,dt*6);L.face=0;P=runPose(L.phase+=dt*16,.95,{roll:w?-sign(w.z)*.42:0})}}
  else{
   if(seg===2){const s=strips.find(s=>h.x+9<s[1])||strips.at(-1);tx=min(116,h.x+9);tz=clamp((s[2]+s[3])/2+1.2,s[2]+.7,s[3]-.7)}
-  else if(seg===3){tx=gatesOn?122:118;tz=gatesOn?-6:3}else if(seg===4){tx=146;tz=2.5}else if(seg===6||seg===7){tx=CORE.x-7;tz=9;ty=RAILY}else{tx=CORE.x+3.6;tz=3;ty=RAILY}
+  else if(seg===3){tx=gatesOn?122:118;tz=gatesOn?-6:3}else if(seg===4){tx=146;tz=2.5}else if(seg===6||seg===7){const a=time*.35+(seg===7?0:1),q=seg===7?13:9;tx=CORE.x-4+cos(a)*q*.7;tz=sin(a)*q;if(hypot(tx-h.x,tz-h.z)<3)tz+=5*(tz>h.z?1:-1);ty=RAILY;sp=7}else{tx=CORE.x+3.6;tz=3;ty=RAILY}
   const dx=tx-p.x,dz=tz-p.z,d=hypot(dx,dz),q=min(d,sp*dt);if(d>.15){p.x+=dx/d*q;p.z+=dz/d*q;L.face+=angDiff(atan2(dz,dx),L.face)*min(1,dt*10);P=runPose(L.phase+=q*1.5,.95)}else P={hR:.1,hL:-.1};
   let gy=null;for(const l of[plats,tiles])for(const t of l)if(p.x>=t.x0&&p.x<=t.x1&&p.z>=t.z0-.3&&p.z<=t.z1+.3&&(t.x0>90||t.x1<200)&&abs(t.y-p.y)<4)gy=max(gy??-99,t.y);
   if(seg===2){const i=strips.findIndex((s,i)=>i&&p.x>strips[i-1][1]-1&&p.x<s[0]+1),hd=hurdles.find(q=>abs(p.x-q.x)<2);if(i>0){const a=strips[i-1][1]-1,b=strips[i][0]+1,u=(p.x-a)/(b-a);p.y=lerp(strips[i-1][4],strips[i][4],u)+1.6*sin(u*PI);P={hR:1,hL:-.2,kR:-1.2,kL:-.6,oR:.8,oL:.8}}else if(hd){p.y=hd.y+1.5*cos((p.x-hd.x)*PI/4);P={hR:1,hL:.6,kR:-1.3,kL:-1.3,oR:.8,oL:.8}}else p.y=gy??ty}else p.y=ty;
+  if(seg===7){let hop=0;for(const w of waves){const d=hypot(p.x-w.x,p.z-w.z)-w.r;if(d>-3.5&&d<3.5)hop=1.5*cos(d/3.5*PI/2)}p.y+=hop;if(hop>.2)P={hR:1,hL:.5,kR:-1.3,kL:-1.1,oR:.8,oL:.8};const w=boss?.weak.find(w=>w.open&&w.hp>0);if(w){L.face+=angDiff(atan2(w.wp.z-p.z,w.wp.x-p.x),L.face)*min(1,dt*9);P.aR=1.42;P.eR=.1;if((leadFire-=dt)<0){leadFire=.7;fire(new V(p.x+cos(L.face)*.7,p.y+1.3,p.z+sin(L.face)*.7),{p:w.wp,w},.5,false)}}}
   leadFire-=dt;if((seg===3&&gatesOn||seg===6)&&enemies.length){const e=enemies.filter(e=>e.st==='idle').sort((a,b)=>a.p.distanceTo(p)-b.p.distanceTo(p))[0];if(e){L.face+=angDiff(atan2(e.p.z-p.z,e.p.x-p.x),L.face)*min(1,dt*9);P.aR=1.42;P.eR=.1;if(leadFire<0){leadFire=.75;fire(new V(p.x+cos(L.face)*.7,p.y+1.3,p.z+sin(L.face)*.7),{p:e.p,e},.7,false)}}}
   if(seg===8)P={hR:1.35,hL:-.1,kR:-1.5,kL:-1.5,lean:-.25,head:-.4,aR:.7}
  }
@@ -578,7 +583,7 @@ let leadFire=0,leadSkip=false;function stepLead(dt){const p=L.p,h=H.p;let P,tx,t
 
 /* ---------- 鏡頭 ---------- */
 let camSnap=true,camSide=.55;const cp=new V(),cl=new V(),tmp=new V();let fov=60,roll=0;
-function stepCam(dt){const h=H.p,port=cam.aspect<1;
+function stepCam(dt){if(mode==='play')edgeTurn(dt);const h=H.p,port=cam.aspect<1;
 lookIdle+=dt;let d=port?7.6:6.2,ht=1.55,wantF=port?72:60,wr=0;
  if(mode==='home'){const t=time*.12;cam.position.set(9.4+sin(t)*.5,1.55,-1.7);cam.fov=port?64:46;cam.updateProjectionMatrix();cam.lookAt(port?6:5.2,port?.55:1.25,port?.3:1.0);return}
  if(seg===1){const u=ramp(0,5,segT),q=ramp(5,6,segT);cp.set(lerp(9.2,8.3,u),lerp(3.6,1.62,u),lerp(-6,-.7,u));cl.set(6,lerp(.8,1.55,u),0);if(q>0){cp.lerp(tmp.set(-.5,2.7,1.6),q);cl.lerp(tmp.set(22,2,0),q)}cam.position.copy(cp);wantF=lerp(50,60,q);camSnap=true}
@@ -617,11 +622,11 @@ let last=performance.now(),fc=0,fs=0;function frame(now){requestAnimationFrame(f
 let manual=false;
 
 /* ---------- 選單 ---------- */
-function begin(n){A.init();mode='play';ended=false;paused=false;$('home').hidden=true;$('panel').hidden=true;$('hud').hidden=false;$('white').style.transition='none';$('white').style.opacity=0;segDeaths=0;if(n<=1){playT=kills=deaths=0}clearInput();setSeg(n,true);if(n===1){say('原子半導體製造公司','全體啟動。',2.2);say('CORE','A-017，今天是你的第一天。',2.6);A.tone(55,2.2,{to:220,v:.2});H.inv=0}else grab()}
+function begin(n){document.activeElement?.blur();A.init();mode='play';ended=false;paused=false;$('home').hidden=true;$('panel').hidden=true;$('hud').hidden=false;$('white').style.transition='none';$('white').style.opacity=0;segDeaths=0;if(n<=1){playT=kills=deaths=0}clearInput();setSeg(n,true);if(n===1){say('原子半導體製造公司','全體啟動。',2.2);say('CORE','A-017，今天是你的第一天。',2.6);A.tone(55,2.2,{to:220,v:.2});H.inv=0}else grab()}
 const ctl=()=>touch?'<tr><td>移動</td><td>左半邊滑動</td></tr><tr><td>視角</td><td>右半邊滑動</td></tr><tr><td>按鈕</td><td>攻擊（按住）、跳躍、電場</td></tr>':'<tr><td>移動</td><td>W A S D</td></tr><tr><td>視角</td><td>滑鼠</td></tr><tr><td>攻擊</td><td>滑鼠左鍵或 J（按住）</td></tr><tr><td>跳躍</td><td>空白鍵，空中可再跳一次</td></tr><tr><td>電場</td><td>滑鼠右鍵或 E</td></tr>';
 function pause(){if(paused)return;paused=true;clearInput();if(locked()){hadLock=false;document.exitPointerLock()}hadLock=false;const a=$('panel').firstElementChild;a.innerHTML=`<h2>暫停</h2><table>${ctl()}</table><button class="primary" id="pR">繼續</button><button id="pS">從這一段重來</button><button id="pN">從頭開始</button><br><button id="pA">音效：${sound?'開':'關'}</button><select id="pQ" aria-label="畫質">${['自動','一般','高'].map(q=>`<option ${q===quality?'selected':''} value="${q}">畫質：${q}</option>`).join('')}</select>`;$('panel').hidden=false;
  $('pR').onclick=resume;$('pS').onclick=()=>begin(max(1,min(seg,8)));$('pN').onclick=()=>begin(1);$('pA').onclick=()=>{sound=!sound;store('sound',+sound);if(master)master.gain.value=sound?.55:0;$('pA').textContent='音效：'+(sound?'開':'關')};$('pQ').onchange=e=>{quality=e.target.value;store('quality',quality);high=quality==='高'||quality==='自動'&&!touch;resize()}}
-function resume(){paused=false;$('panel').hidden=true;last=performance.now();grab()}
+function resume(){document.activeElement?.blur();paused=false;$('panel').hidden=true;last=performance.now();grab()}
 function result(){store('save',1);store('clear',1);const m=floor(playT/60),s=floor(playT%60),a=$('panel').firstElementChild;a.innerHTML=`<h2>今日工作完成</h2><table><tr><td>評定</td><td>符合標準</td></tr><tr><td>時間</td><td>${m} 分 ${s} 秒</td></tr><tr><td>清除雜質</td><td>${kills}</td></tr><tr><td>倒下</td><td>${deaths} 次</td></tr></table><p>明天的工作區：第 2 關　熟悉的陌生人（製作中）</p><button class="primary" id="pN">再玩一次</button>`;$('panel').hidden=false;$('pN').onclick=()=>begin(1)}
 $('gear').onclick=()=>{if(!ended)pause()};const sv=+(load('save')||1);if(sv>1){$('start').textContent='繼續';$('fresh').hidden=false}$('start').onclick=()=>begin(+(load('save')||1));$('fresh').onclick=()=>begin(1);
 window.G={H,L,enemies,shots,blocks,tiles,keys,inp,cam,GAPS,step,present,begin,setSeg,get seg(){return seg},get segT(){return segT},set segT(v){segT=v},get boss(){return boss},get coreHp(){return coreHp},get deaths(){return deaths},get playT(){return playT},get kills(){return kills},set manual(v){manual=v},get target(){return target},setYaw(v){yaw=v},get yaw(){return yaw},get waves(){return waves},get marks(){return marks},setHigh(v){high=v;resize()},R};
