@@ -1,0 +1,23 @@
+{
+ "name": "原子人",
+ "short_name": "原子人",
+ "description": "3D 高速動作遊戲",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2a1704",
+ "theme_color": "#2a1704",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
