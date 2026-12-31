@@ -377,7 +377,7 @@ const masonry=group();function brick(...args){args[7]=masonry;return box(...args
 for(let s of [-1,1]){
 for(let i=0;i<14;i++){let x=s*(3+i*1.5);brick(x,1.38,0,1.49,2.76,1.15,i%2?0x92989a:stone);brick(x,2.8,0,1.5,.28,1.35,0xc8c5b6);brick(x,3.25,0,.82,.75,1.2,stone)}
 let x=s*3.46;brick(x,2.38,0,2.5,4.76,2.45,0xb5b4a9);for(let y of [.38,3.95,4.7])brick(x,y,0,2.8,.32,2.74,0x787d83)
-brick(x,3,1.24,.36,1,.08,0x383944);brick(x,5.85,0,2.45,2.5,2.45,blue,land,new T.ConeGeometry(1,1,4,1,false,Math.PI/4));flag(x,6.85,0)
+brick(x,3,1.24,.36,1,.08,0x383944);flag(x,6.85,0)
 for(let i=0;i<5;i++){box(s*11.35,.55,10.3+i*1.5,.16,1.15,.16,brown);if(i<4)for(let y of [.42,.88])box(s*11.35,y,11.05+i*1.5,.12,.14,1.5,oak)}
 }
 brick(0,4.2,0,4.6,1.12,1.75,stone);brick(0,4.8,0,5,.27,2,0xd7cfba)
@@ -397,7 +397,7 @@ for(let j=0;j<5;j++){let x=s*(j<2?15.4+j*.5:19+(j%2)*.9),z=11.4+j*3,g=group();pi
 let x=s*8.4,z=0,g=group(x,0,z);box(x,.12,z,3,.24,3,brown);box(x,.26,z,2.7,.06,2.7,oak)
 for(let a of [-.68,.68])for(let b of [-.68,.68])box(a,1.65,b,.26,3.2,.26,brown,g)
 for(let y of [.62,2.8,3.35])box(0,y,0,1.95,.3,1.95,oak,g)
-box(0,4,0,1.08,1.2,1.08,blue,g);box(0,5,0,1.82,1.31,1.82,red,g,cone);bake(g);g.visible=false;towers.push({x,z,g,l:0,cd:0})}
+box(0,4,0,1.3,1.1,1.3,0xd9a562,g);for(let a of [-.62,.62])for(let b of [-.62,.62])box(a,4,b,.2,1.1,.2,brown,g);bake(g);g.visible=false;towers.push({x,z,g,l:0,cd:0})}
 // The outside of the keep faces the approaching army.
 for(let y of [.55,2.78]){
  box(0,y,-.33,4.45,.25,.15,0x423839)
@@ -424,7 +424,6 @@ function trim(x,y,z,w,h,d,c,geo){return box(x,y,z,w,h,d,c,decor,geo)}
 const slate=0x45546a,cream=0xfde7af,leaf=0x477b42
 for(let s of [-1,1]){
 let x=s*3.46
-for(let j=0;j<4;j++)brick(x,4.92+j*.46,0,1.92-j*.32,.15,1.92-j*.32,slate)
 for(let a of [-1,1]){
 brick(x+a*1.13,2,1.26,.24,3.3,.18,0xdccfae)
 brick(x+a*.49,2.9,1.25,.21,.84,.08,slate)
@@ -501,7 +500,6 @@ for(let s of [-1,1]){
  for(let u of [-1,1])for(let v of [-1,1])geoAt(loggingFort,x+u,2.26,v*1.12,.26,4.52,.31,brown)
  for(let y of [3.9,4.56])geoAt(loggingFort,x,y,0,2.88,.23,2.72,0x774934)
  for(let a of [-1,0,1])for(let side of [-1,1])geoAt(loggingFort,x+a*.56,2.9,side*1.18,.23,.82,.08,0x392826)
- geoAt(loggingFort,x,5.72,0,2.41,2.35,2.41,0x914729,new T.ConeGeometry(1,1,4,1,false,Math.PI/4))
  for(let side of [-1,1]){
  geoAt(loggingFort,x,4.23,side*1.22,.65,.73,.08,0xda5032)
  geoAt(loggingFort,x,4.27,side*1.3,.28,.28,.07,gold).rotation.z=.785
@@ -1557,7 +1555,7 @@ for(let s of [-1,1]){
  let x=s*(5.05+3.1*j)
  box(x,1.45,.8,.5,2.9,.59,slate,layers[0])
  for(let y of [.3,2.8])box(x,y,.81,.79,.5,.73,cream,layers[0])
- box(x,3.37,.8,.74,.83,.73,slate,layers[1]);box(x,4.04,.8,.76,.65,.77,blue,layers[1],cone)
+ box(x,3.37,.8,.74,.83,.73,slate,layers[1]);box(x,4.04,.8,.58,.65,.58,0x2d6896,layers[1],cone)
  box(x,1.74,1.15,.3,.3,.12,gold,layers[2]).rotation.z=.785
  box(x,4.46,.8,.19,.34,.19,gold,layers[2])
  }
@@ -1565,7 +1563,6 @@ for(let s of [-1,1]){
  box(s*2.08,1.87,.48,.18,3.66,.22,gold,layers[1])
  box(s*9.9,2.87,.82,9.66,.14,.41,gold,layers[2])
  box(s*3.46,4.44,0,2.84,.19,2.84,gold,layers[2])
- box(s*3.46,5.05,0,3.73,.47,3.73,0x14557e,layers[1],cone)
 }
 box(0,1.76,.55,1.15,1.15,.18,gold,layers[1]).rotation.z=.785
 box(0,1.76,.68,.83,.83,.16,blue,layers[1]).rotation.z=.785
@@ -1596,25 +1593,56 @@ for(let a of towers){
  }
  box(0,3.26,0,2.35,.38,2.35,slate,p)
  for(let x of [-1,0,1])for(let z of [-1,0,1])if(x||z)box(x*.91,3.67,z*.91,.52,.52,.52,0xc4ccc8,p)
- box(0,4,0,1.26,1.19,1.26,blue,p)
- box(0,4.65,0,1.64,.18,1.64,gold,p)
- box(0,5.26,0,1.76,1.25,1.76,0x285682,p,cone)
+ box(0,3.98,0,1.36,1.1,1.36,0xd8d3c2,p)
+ for(let s of [-1,1]){box(0,3.98,s*.7,.34,.6,.06,0x233447,p);box(s*.7,3.98,0,.06,.6,.34,0x233447,p)}
   }else if(j===1){
  for(let s of [-1,1])for(let t of [-1,1])box(s*.84,3.78,t*.84,.23,.88,.23,cream,p)
- box(0,5.01,0,1.92,1.46,1.92,0x19599a,p,cone)
  box(0,3.53,0,2.03,.12,2.03,gold,p)
  }else{
- box(0,5.92,0,.085,1.6,.085,gold,p);box(.5,6.3,0,1,.59,.13,red,p)
- box(.44,6.31,.08,.28,.28,.05,gold,p).rotation.z=.785
- box(0,4.38,0,1.84,.16,1.84,gold,p,new T.CylinderGeometry(1,1,1,8))
+ box(0,7.05,0,.085,1.5,.085,gold,p);box(.5,7.4,0,1,.56,.1,red,p)
+ box(.44,7.4,.07,.26,.26,.05,gold,p).rotation.z=.785
  }
  bake(p);p.visible=false;return p
  })
 }
-// Compare roof peaks in world units, excluding decorative pennants.
-const roofPeak=object=>new T.Box3().setFromObject(object,true).max.y
-const gatePeaks=[roofPeak(loggingFort),roofPeak(masonry)]
-for(const tower of towers)tower.peaks=[roofPeak(tower.g.children[0]),roofPeak(tower.trim[0])]
+// 屋頂：一片片往上收的瓦，屋簷微微外翹。sides 4 是方頂，8 是八角頂；half 是屋簷半寬
+function shingle(p,x,y,z,half,height,sides,tones,from=0,grow=1){
+ const rows=7,wide=sides===4?half*Math.SQRT2:half/Math.cos(Math.PI/sides)
+ const curve=t=>wide*grow*(.8*(1-t)+.2*(1-t)**4)
+ for(let i=0;i<rows;i++){
+  if(i/rows<from)continue
+  const top=curve((i+1)/rows),low=curve(i/rows)*1.05+.03,h=height/rows
+  box(x,y+(i+.5)*h,z,1,1,1,tones[i%tones.length],p,new T.CylinderGeometry(Math.max(.02,top),low,h*1.02,sides,1,false,Math.PI/sides))
+ }
+}
+function eave(p,x,y,z,half,sides,color,h=.14){
+ const wide=sides===4?half*Math.SQRT2:half/Math.cos(Math.PI/sides)
+ box(x,y,z,1,1,1,color,p,new T.CylinderGeometry(wide,wide*.94,h,sides,1,false,Math.PI/sides))
+}
+function finial(p,x,y,z){box(x,y+.02,z,.15,.15,.15,gold,p,rock);box(x,y+.3,z,.07,.5,.07,gold,p,cone)}
+const woodTile=[0x8a3b27,0xa3482f,0x963f2a],stoneTile=[0x24557c,0x2f6b9a,0x285f8b],gateX=3.46,gateRoofY=4.88
+// 依城牆等級換整組屋頂：0–1 木造、2 石造、3 加金簷、4 加金飾帶
+const gateRoofs=[0,1,2,3].map(k=>{
+ const p=group()
+ for(let s of mirror){
+  const x=s*gateX
+  shingle(p,x,gateRoofY,0,1.62,2.5,4,k?stoneTile:woodTile)
+  eave(p,x,gateRoofY-.06,0,1.66,4,k>1?gold:k?0x3b4a5c:brown)
+  if(k>1)for(let side of [-1]){ // 朝外一扇老虎窗；內側有掛旗，不放
+   box(x,gateRoofY+.62,side*1.12,.62,.6,.5,0xd8d3c2,p);box(x,gateRoofY+.6,side*1.39,.26,.36,.04,0x233447,p)
+   shingle(p,x,gateRoofY+.9,side*1.12,.42,.5,4,stoneTile)
+  }
+  if(k>2){eave(p,x,gateRoofY+1.45,0,.68,4,gold,.1);for(let a of [-1,1])for(let b of [-1,1])box(x+a*1.56,gateRoofY+.12,b*1.56,.13,.42,.13,gold,p,cone)}
+ }
+ bake(p);p.visible=false;return p
+})
+for(const tower of towers)tower.roofs=[0,1,2,3].map(k=>{
+ const p=group(0,0,0,tower.g),y=4.58,h=k?1.75:1.5
+ shingle(p,0,y,0,k?1.26:1.22,h,k?8:4,k?stoneTile:woodTile)
+ eave(p,0,y-.05,0,k?1.3:1.26,k?8:4,k>1?gold:k?0x3b4a5c:brown)
+ if(k>2)eave(p,0,y+1,0,.56,8,gold,.09);else finial(p,0,y+h,0)
+ bake(p);p.visible=false;return p
+})
 const cannons=[-11.6,11.6].map(x=>{
  const g=group(x,3.38,0),barrel=group(0,.72,0,g)
  box(0,.14,0,1.64,.32,1.3,brown,g)
@@ -1630,13 +1658,14 @@ const cannons=[-11.6,11.6].map(x=>{
 function styleCastle(){
  loggingFort.visible=fortTier<2;masonry.visible=fortTier>=2;oreFace.visible=wave>1;mill.visible=millHouse.visible=true;workshop.visible=wave>=3;magazine.visible=wave===4;powderCache.visible=wave>3
  layers.forEach((g,i)=>g.visible=fortTier>i+1);cannons.forEach(c=>c.g.visible=fortTier>=4)
- const model=fortTier<2?0:1
- const height=gatePeaks[model]*(1.04+.06*Math.max(0,fortTier-1))
+ const look=Math.max(0,fortTier-1)
+ gateRoofs.forEach((g,i)=>g.visible=i===look)
  for(const a of towers){
   a.g.visible=fortTier>=1;a.l=fortTier;a.g.children[0].visible=fortTier<2
   a.trim.forEach((g,i)=>g.visible=fortTier>i+1)
   const width=1.24+.04*(a.l-1)
-  a.g.scale.set(width,height/a.peaks[model],width)
+  a.roofs.forEach((g,i)=>g.visible=i===look)
+  a.g.scale.set(width,1.14+.03*look,width)
  }
 }
 function cleared(){
@@ -1714,7 +1743,7 @@ const features=dates.map(()=>group())
 for(let s of [-1,1]){
 let winter=features[3]
 for(let i=0;i<14;i++)box(s*(3+i*1.5),3.67,0,.92,.13,1.31,0xf8feff,winter)
-box(s*3.46,6.45,0,1.38,1.43,1.38,0xf5fbff,winter,new T.ConeGeometry(1,1,4,1,false,Math.PI/4))
+shingle(winter,s*gateX,gateRoofY+.04,0,1.62,2.5,4,[0xf5fbff,0xe6f1fa],.55,1.12)
 for(let i=0;i<5;i++){
 let x=s*(5.1+i*.81)
 box(x,1,5.75,.6,.16,.56,0xf9fcff,winter,rock)
