@@ -1634,7 +1634,7 @@ const gateRoofs=[0,1,2,3].map(k=>{
   }
   if(k>2){eave(p,x,gateRoofY+1.45,0,.68,4,gold,.1);for(let a of [-1,1])for(let b of [-1,1])box(x+a*1.56,gateRoofY+.12,b*1.56,.13,.42,.13,gold,p,cone)}
  }
- bake(p);p.visible=false;return p
+ bake(p);p.visible=k===0;return p
 })
 for(const tower of towers)tower.roofs=[0,1,2,3].map(k=>{
  const p=group(0,0,0,tower.g),y=4.58,h=k?1.75:1.5
