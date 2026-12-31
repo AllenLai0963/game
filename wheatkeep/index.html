@@ -53,7 +53,7 @@ header>*{pointer-events:auto}
 #resources{gap:4px;min-width:0;flex:0 1 auto;font-variant-numeric:tabular-nums}
 .resource{position:relative;display:flex;align-items:center;gap:6px;flex:0 1 80px;width:80px;min-width:0;min-height:42px;padding:3px 9px 3px 6px;background:linear-gradient(var(--paper),var(--paper-lo));color:var(--ink);text-shadow:none;border-radius:7px;font-size:17px;line-height:1.1}
 .resource svg{width:27px;height:27px}
-.resource small{display:block;font-size:12px;line-height:1.1;color:var(--ink-2)}
+.resource small{display:block;white-space:nowrap;font-size:12px;line-height:1.1;color:var(--ink-2)}
 .delta{position:absolute;left:50%;top:100%;pointer-events:none;font-size:16px;color:#fff;text-shadow:0 0 3px #1d4d18,0 1px 3px #1d4d18,0 0 2px #1d4d18;white-space:nowrap}
 .delta.minus{text-shadow:0 0 3px #7d1408,0 1px 3px #7d1408,0 0 2px #7d1408}
 .resource small.lack{color:var(--red);font-weight:800}.resource small.enough{color:#3f7a1c;font-weight:800}
@@ -245,7 +245,7 @@ dialog #leave{background:linear-gradient(var(--wood-hi),var(--wood-lo));color:#f
 <div id="dock"></div><div id="views" class="panel" role="group" aria-label="視角選單" hidden></div><dialog id="market" aria-labelledby="marketTitle"><h2 id="marketTitle">市集</h2><div id="goods"><div class="good" id="purse"></div></div><div class="acts"><button id="leave" autofocus>離開</button></div></dialog><dialog id="menu"><h2 id="title">麥穗堡守城記</h2><p id="intro"></p><div class="guide">
 <details><summary>派工與種田</summary><ul><li>亮起的按鈕可以派工，全員忙碌時會排隊。</li><li>第一關有兩位工人，之後每關增加一位。</li><li>有空地時按鈕是「種田」，作物成熟後變成「採收」，採收完會自動重新播種。生長需 16 秒。</li><li>城牆受損時先修好，修好後材料夠了，同一顆按鈕就會變成「升級城牆」。修理和升級都會扣材料。</li><li>夏季起可到市集，用金幣買進材料，或把多的材料賣掉換金幣。逛市集時遊戲會暫停。</li></ul></details>
 <details><summary>四季建設</summary><ul><li>每季可升級一次：春建雙箭塔、夏改石牆、秋加鐵飾、冬建大砲。需要的數量會顯示在上方材料格。</li><li>夏季：可到左邊山腳的礦洞採石。</li><li>秋季：左側增建打鐵舖，用 2 木、2 石鑄成 2 鐵。</li><li>冬季：右側增建火藥庫，可進山洞採集火藥。箭塔每發消耗 1 份，傷害增加 4。</li></ul></details>
-<details><summary>敵人與守城</summary><ul><li>每季守城 30 秒，勝利後推進三個月，整備 45 秒。</li><li>春季步兵，夏季增加弓兵，秋季增加騎兵，冬季增加砲兵。弓兵與砲兵會在遠處攻城。</li><li>箭塔只會攻擊已抵達城門的敵人，主角在城門上方，可從遠處先行攻擊。</li><li>敵人一季比一季強。城牆等級越高，城門受到的傷害越少，漏升一季會很危險。</li><li>敵軍來襲會切到城外，擊退後自動移回城內。</li><li>守完春夏秋冬，隔年春天援軍抵達。</li></ul></details>
+<details><summary>敵人與守城</summary><ul><li>每季守城 30 秒，勝利後推進三個月，整備 45 秒。</li><li>春季步兵，夏季增加弓兵，秋季增加騎兵，冬季增加砲兵。頭上的牌子寫著兵種：步、弓、騎、砲。弓兵在兩旁放箭，砲兵在更遠處用大砲轟城。</li><li>箭塔只會攻擊已抵達城門的敵人，主角在城門上方，可從遠處先行攻擊。</li><li>敵人一季比一季強。城牆等級越高，城門受到的傷害越少，漏升一季會很危險。</li><li>敵軍來襲會切到城外，擊退後自動移回城內。</li><li>守完春夏秋冬，隔年春天援軍抵達。</li></ul></details>
 <details><summary>主角招式</summary><ul><li>春季：點按或按住星光彈（1）連發。</li><li>夏季：改用射箭（1），解鎖流星火雨（2）。</li><li>秋季：新增冰霜箭（3）。</li><li>冬季：再加連鎖閃電（4）。</li><li>三種絕招各自冷卻 5 秒，自動模式也會出手。</li></ul></details>
 </div><div class="acts"><button id="resume" autofocus>繼續</button><button id="skip">提前迎戰</button><button onclick="location.reload()">重玩</button></div></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -370,7 +370,7 @@ for(let i=0;i<680;i++){let x=rand()*42-21,z=rand()*45-23;if(Math.abs(x)<2.4){box
 if(onRoad(x,z)){rand();rand();continue}
 box(x,.04,z,.13,.08+rand()*.18,.1,rand()<.5?0x67983f:0xabce56);if(i%5==0)box(x,.24,z,.14,.14,.14,i%3?0xfff5c4:0xff994c)}
 function pine(x,z,s,p=land){box(0,.85,0,.46,1.7,.46,brown,p);for(let i=0;i<3;i++)box(0,1.7+i*.77,0,1.45-i*.28,2.4-i*.24,1.45-i*.28,[0x25644a,0x348751,0x64a846][i],p,cone);p.position.set(x,0,z);p.scale.setScalar(s)}
-for(let i=0;i<65;i++){let a=i*2.4,l=24+rand()*18;if(Math.sin(a)>.52)l+=42;pine(Math.cos(a)*l,Math.sin(a)*l,1+rand()*1.9,group(0,0,0,land));if(i%2)box(Math.cos(a)*55,-2,Math.sin(a)*55,10+rand()*15,10+rand()*14,15,i%3?0x578d84:0x6aa498,land,rock)}
+for(let i=0;i<65;i++){let a=i*2.4,l=24+rand()*18;if(Math.sin(a)>.52)l+=42;const px=Math.cos(a)*l,pz=Math.sin(a)*l,size=1+rand()*1.9;if(!(pz<-17&&pz>-46&&px>-3&&px<18))pine(px,pz,size,group(0,0,0,land)); /* 戰鬥鏡頭前面不種樹 */if(i%2)box(Math.cos(a)*55,-2,Math.sin(a)*55,10+rand()*15,10+rand()*14,15,i%3?0x578d84:0x6aa498,land,rock)}
 for(let i=0;i<18;i++){let a=i*2.4;if(Math.sin(a)>.5)continue;for(let j=0;j<4;j++)box(42*Math.cos(a)+j*2,11+rand()*3,42*Math.sin(a),5,1.8,3,0xfff9ec,land,rock)}
 function flag(x,y,z){box(x,y+1,z,.1,2.5,.1,brown);box(x,y+2.3,z,.25,.25,.25,gold);box(x+.82,y+1.6,z,1.6,.87,.09,red);box(x+1.8,y+1.8,z,.5,.46,.09,red);box(x+.74,y+1.6,z,.4,.4,.12,gold).rotation.z=.78}
 const masonry=group();function brick(...args){args[7]=masonry;return box(...args)}
@@ -712,42 +712,88 @@ function wand(parent,x,y,z){
  box(0,2.21,0,.22,.34,.22,0x50ffef,w,new T.OctahedronGeometry(1))
  bake(w);return w
 }
-const hero=wizard(),foe=person(true);scene.remove(foe);foe.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.depthTest=false;m.renderOrder=3}});const restZ=fields[2].z;hero.position.set(0,0,restZ)
+const hero=wizard();const restZ=fields[2].z;hero.position.set(0,0,restZ)
 const troopNames=['步兵','弓兵','騎兵','砲兵']
-function createTroop(kind){
- const g=foe.clone(),detail=group(0,0,0,g)
- // Distinct silhouettes and heraldry for the four enemy units.
- if(kind===0){
-  box(-.57,1.02,-.27,.58,.85,.16,0xb23a32,detail)
-  box(-.57,1.02,-.38,.13,.64,.08,0xe2ba69,detail)
- }else if(kind===1){
-  // Hood, quiver, and curved bow.
-  box(0,1.88,0,.86,.49,.78,0x4a7b49,detail)
-  box(.38,1.18,.36,.31,1.1,.3,0x583a29,detail)
-  for(let j=-2;j<=2;j++){let a=j*.4;box(-.65,1.07+.62*Math.sin(a),-.38-.48*Math.cos(a),.11,.3,.13,0xeab868,detail).rotation.x=a}
-  box(-.65,1.07,-.58,.04,1.28,.04,cream,detail)
- }else if(kind===2){
-  const horse=group(0,0,0,detail)
-  box(0,.98,0,.82,.78,1.92,0x80523c,horse)
-  box(0,1.51,-.78,.5,.98,.62,0x80523c,horse).rotation.x=-.27
-  box(0,1.91,-1.13,.52,.5,.81,0x593c2e,horse)
-  for(let x of [-.29,.29])for(let z of [-.64,.64])box(x,.37,z,.21,.77,.25,0x543c31,horse)
-  box(0,1.34,.02,.89,.22,.98,0xa82f36,horse)
-  for(let k=0;k<3;k++)g.children[k].position.y+=1.17
- }else{
-  // A wheeled siege cannon follows its operator.
-  const cart=group(0,0,-1.26,detail)
-  box(0,.37,0,1.28,.38,1.66,oak,cart)
-  for(let sign of [-1,1]){
-   const w=box(sign*.69,.48,.28,.53,.19,.53,brown,cart,new T.CylinderGeometry(1,1,1,12));w.rotation.z=Math.PI/2
-  }
-  box(0,.82,-.25,.32,1.73,.32,slate,cart,new T.CylinderGeometry(.8,1,1,12)).rotation.x=Math.PI/2
-  box(0,.82,-1.09,.38,.18,.38,0xbaa163,cart,new T.CylinderGeometry(1,1,1,12)).rotation.x=Math.PI/2
+// 敵軍四個兵種，各自一套身體。面向 -z；children 固定為 0 身體、1 和 2 兩腿、3 配件
+const troopSkin=[
+ {cloth:0xa8323c,helm:0x566074,sign:'步',tone:'#d8392b'},
+ {cloth:0x3f7a3f,helm:0x2f5c35,sign:'弓',tone:'#2f9a3a'},
+ {cloth:0xc9852b,helm:0x7a3d1c,sign:'騎',tone:'#d98a14'},
+ {cloth:0x6a4a9c,helm:0x2b2e3a,sign:'砲',tone:'#7a45c9'}
+]
+function soldier(kind){
+ const g=group(),body=group(0,0,0,g),{cloth,helm}=troopSkin[kind],legs=[],at=(x,y,z,w,h,d,c,geo)=>box(x,y,z,w,h,d,c,body,geo)
+ at(0,.91,0,.7,.84,.44,cloth);at(0,.68,0,.75,.15,.47,brown);at(0,1.56,0,.69,.62,.62,kind===1?0xe0a77c:0x6b7488)
+ for(let s of [-1,1]){
+  at(.14*s,1.55,-.32,.095,.12,.06,kind===1?0x30251e:0xff4411)
+  if(kind!==1&&kind!==3)at(.44*s,.96,0,.2,.58,.3,stone)
+  const l=group(s*.2,.57,0,g);box(0,-.28,0,.29,.57,.32,0x493531,l);legs.push(l)
  }
- bake(detail)
- const marker=box(0,kind===2?3.98:2.85,0,.28,.42,.28,[0xff4024,0x9bdd59,0xe8b53f,0xc28eff][kind],g,cone)
- marker.rotation.x=Math.PI
- marker.renderOrder=3;marker.material.depthTest=false
+ if(kind===0){ // 頭盔、紅纓、長劍、盾
+  at(0,1.85,0,.8,.26,.78,helm);at(0,2.1,0,.18,.34,.6,red)
+  at(.58,1.5,-.3,.13,1.5,.13,0xdfe5ea);at(.58,.8,-.3,.42,.11,.16,gold)
+  at(-.5,1,-.36,.74,.98,.14,0xb23a32);at(-.5,1,-.45,.16,.72,.06,gold);at(-.5,1,-.45,.56,.15,.06,gold)
+ }else if(kind===1){ // 尖帽兜、斗篷、箭筒，左手往前舉弓
+  at(0,1.86,.05,.9,.4,.88,helm);at(0,2.3,.12,.5,.72,.5,helm,cone)
+  at(0,1.02,.32,.86,1.15,.16,helm)
+  at(.3,1.42,.5,.3,.95,.26,0x6b4226).rotation.z=-.3
+  for(let j=0;j<3;j++)at(.42+.09*j,1.98+.05*j,.5,.08,.3,.16,j%2?0xffffff:0xe9523f).rotation.z=-.3
+  at(-.34,1.2,-.42,.19,.19,.74,0xe0a77c);at(.36,1.22,-.2,.19,.19,.5,0xe0a77c).rotation.y=.5
+ }else if(kind===2){ // 高盔、長槍
+  at(0,1.85,0,.8,.28,.78,helm);at(0,2.2,.1,.2,.6,.75,0xffd45e)
+  at(.56,1,-.75,.11,.11,3.1,0x8a5a33);at(.56,1,-2.45,.24,.5,.24,0xe6ecf0,cone).rotation.x=-Math.PI/2
+  at(.56,1.34,-1.75,.05,.42,.62,red)
+  at(-.5,1,-.3,.16,.8,.62,0xb06c1c)
+ }else{ // 寬邊帽、火把
+  at(0,1.86,0,1.15,.1,1.05,helm);at(0,2.04,0,.66,.34,.62,helm);at(0,1.93,0,.7,.1,.66,0xb98cff)
+  at(-.44,1.1,-.26,.2,.2,.66,cloth);at(.44,.96,0,.2,.58,.3,cloth)
+  at(-.44,1.25,-.62,.09,.75,.09,brown);at(-.44,1.72,-.62,.26,.36,.26,0xffa52e,rock);at(-.44,1.74,-.62,.14,.24,.14,0xfff0a0,rock)
+ }
+ bake(body)
+ const kit=group(0,0,0,g)
+ if(kind===1){ // 大弓：弓身、弓弦；箭另外放，拉弓時才出現
+  const bow=group(-.34,1.2,-.86,kit)
+  for(let j=-4;j<=4;j++){const a=j*.3;box(0,.98*Math.sin(a),.34-.42*Math.cos(a),.13,.34,.14,Math.abs(j)>3?gold:0xc98238,bow).rotation.x=a}
+  box(0,0,.33,.035,1.8,.035,0xfff6da,bow)
+ }else if(kind===2){
+  const h=0x4a3024
+  box(0,.98,0,.86,.82,2.05,h,kit);box(0,1.55,-.86,.5,1.1,.62,h,kit).rotation.x=-.3
+  box(0,2,-1.25,.5,.5,.92,h,kit);box(0,1.95,-.72,.2,1,.3,0x1f1512,kit).rotation.x=-.3
+  for(let x of [-.16,.16])box(x,2.36,-1,.13,.26,.12,h,kit)
+  for(let x of [-.31,.31])for(let z of [-.7,.7])box(x,.37,z,.22,.77,.27,0x33211a,kit)
+  box(0,1.05,1.12,.2,.9,.24,0x1f1512,kit).rotation.x=.35
+  box(0,1.36,.02,.94,.24,1.1,0xd98a14,kit);box(0,.95,.02,.92,.7,.8,0xb35f12,kit);box(0,1.95,-1.42,.56,.3,.5,0xd98a14,kit)
+  for(let k=0;k<3;k++)g.children[k].position.y+=1.17
+ }else if(kind===3){ // 大砲車在中間，砲手站旁邊
+  box(0,.62,.35,.95,.3,2.3,oak,kit)
+  for(let s of [-1,1]){
+   box(s*.78,.78,-.2,1.56,.24,1.56,0x8a5a33,kit,new T.CylinderGeometry(.5,.5,1,14)).rotation.z=Math.PI/2
+   box(s*.92,.78,-.2,.42,.1,.42,gold,kit,new T.CylinderGeometry(.5,.5,1,10)).rotation.z=Math.PI/2
+  }
+  for(let k=0;k<3;k++)box(-1.05+k*.36,.2,1.45,.36,.36,.36,0x23262e,kit,rock)
+  for(let k=0;k<3;k++){g.children[k].position.x+=1.55;g.children[k].position.z+=.5}
+ }
+ bake(kit)
+ if(kind===1){const a=dart(0xc98a4b,0xe8eef2,0xb7f36a,1.1);a.name='nock';a.position.set(-.34,1.22,-.75);a.rotation.y=Math.PI;g.add(a)}
+ if(kind===3){
+  const b=group(0,1.12,-.2,g),tube=(r,l,z,c)=>{box(0,0,z,r,l,r,c,b,new T.CylinderGeometry(1,1.12,1,14)).rotation.x=-Math.PI/2}
+  tube(.42,2.5,-.55,0x2f343c);tube(.5,.22,-1.72,gold);tube(.49,.2,-.5,gold);tube(.52,.3,.62,0x23262e);box(0,0,.86,.26,.26,.26,gold,b,rock)
+  box(0,0,-1.86,.52,.52,.06,0x0c0d10,b,new T.CylinderGeometry(.5,.5,1,12)).rotation.x=Math.PI/2
+  b.rotation.x=.16;bake(b);b.name='barrel'
+ }
+ scene.remove(g);return g
+}
+const troopKit=[]
+// 頭上的兵種牌
+const signs=troopSkin.map(({sign,tone})=>{
+ const c=document.createElement('canvas');c.width=c.height=96
+ const x=c.getContext('2d');x.beginPath();x.arc(48,48,43,0,7);x.fillStyle=tone;x.fill();x.lineWidth=7;x.strokeStyle='#fff6d6';x.stroke()
+ x.fillStyle='#fff';x.font='800 54px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(sign,48,52)
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.SpriteMaterial({map:t,depthTest:false,fog:false})
+})
+function createTroop(kind){
+ const g=(troopKit[kind]??=soldier(kind)).clone(),marker=new T.Sprite(signs[kind])
+ marker.position.set(0,kind===2?4.1:2.95,0);marker.scale.setScalar(1.25);marker.renderOrder=8;g.add(marker)
  return {g,marker}
 }
 let yaw=0,tilt=.59,started=false,paused=false,over=false,wave=1,rest=60,spawn=0,delay=0,life=100,grain=0,wood=12,msg=0,time=0
@@ -755,7 +801,7 @@ const dist=o=>Math.hypot(hero.position.x-o.x,hero.position.z-o.z),near=list=>lis
 function say(t){$('toast').textContent=t;msg=2.4}
 const repairCost=[6,6,0,0,0]
 // 每季敵人的血量；城牆等級越高，城門受到的傷害越少
-const foeHP=[9,70,220,470],wallGuard=[.8,.95,.83,.7,.6]
+const foeHP=[9,70,220,470],wallGuard=[.8,.92,.83,.7,.6]
 const skillPower={arrow:[1,1.3,1.8,2.5],meteor:[0,3,5,7],ice:[0,0,3,4],bolt:14}
 function hurtGate(n){life=Math.max(0,life-n*wallGuard[fortTier])}
 const queue=[],tasks=['採收','種田','伐木','升級','修門','採石','鑄鐵','採火藥'],fees=[[0,0],[0,0],[0,0],[8,4],[repairCost[0],repairCost[1]],[0,0],[2,0],[0,0]]
@@ -1074,7 +1120,7 @@ for(let s of [-1,1]){
  box(.14*s,0,-.43,.25,.25,.09,gold,glass)
  box(.14*s,-.18,-.06,.19,.25,.36,0xffca91,glass)
 }
-const retreat=[]
+const retreat=[],ranks=[0,0,0,0]
 let fightLeft=0,autoShot=0
 let held=false,shotDelay=0,cooldown=0,rain=0,pulse=0,fireIndex=0
 const bow=group(.02,1.26,-.77,restBody)
@@ -1139,13 +1185,15 @@ const shots={
  arrow:{make:()=>dart(0xc98a4b,0xf2f4f6,0xe9523f,1.15),speed:26,arc:.09,trail:0xffe9b0,hit:p=>burst(p,[0xffe08a,0xffffff,0xd9482f],4)},
  fire:{make:()=>dart(0x7a4426,0xffb52e,0xff5a22,1.45),speed:26,arc:.1,trail:0xff8a2a,hit:p=>{burst(p,[0xffc04a,0xff6a2a],7,4);ring(p.x,p.z,1.2,0xff9a3c,.3)}},
  cannon:{make:()=>shell(0x2f343c,.42),speed:21,arc:.13,trail:0x9a9088,hit:explode},
- foeArrow:{make:()=>dart(0x8a5a33,0x2d3340,0x9bdd59,1),speed:19,arc:.12,trail:0,hit:p=>burst(p,[0xd89a55,0x8a5a33],4,2.4)},
- foeShell:{make:()=>shell(0x4a4f5a,.36),speed:14,arc:.2,trail:0x8a8078,hit:p=>{burst(p,[0xd89a55,0x9aa0a6,0xffb84d],9,4,.22);puff(p,4,.5,0x9a9088);shake=Math.max(shake,.16)}}
+ foeArrow:{make:()=>dart(0x8a5a33,0xe8eef2,0xb7f36a,1.45),speed:13,arc:.3,trail:0xc9f58a,hit:(p,m)=>{burst(p,[0xb7f36a,0xd89a55,0xffffff],4,2.6);stick(m)}},
+ foeShell:{make:()=>{const g=shell(0xff8a2a,.86),m=new T.Mesh(rock,paintOf(0x1d1f26));m.scale.setScalar(.66);m.renderOrder=7;g.add(m);return g},speed:10,arc:.3,trail:0x6b6470,hit:p=>{explode(p);burst(p,fortTier>1?[0xd7dcdf,0x9aa0a6]:[0xe0a566,0x8a5a33],8,5.5,.3);puff(p,6,.8,0x8a8078);shake=Math.max(shake,.42)}}
 }
-function launch(from,to,kind,target){
+// 射中的箭留在牆上一下子
+function stick(m){scene.add(m);fx.push({m,age:0,life:1.4,step:(o,k)=>{if(k>.8)o.m.scale.setScalar(5*(1-k))}})}
+function launch(from,to,kind,target,landed){
  const s=shots[kind],m=s.make(),d=from.distanceTo(to),life=clamp(d/s.speed,.14,1.3)
  m.position.copy(from);m.lookAt(to);scene.add(m)
- flights.push({m,s,from:from.clone(),to:to.clone(),target,life,age:0,rise:d*s.arc,next:0});return life
+ flights.push({m,s,from:from.clone(),to:to.clone(),target,landed,life,age:0,rise:d*s.arc,next:0});return life
 }
 const ahead=new T.Vector3
 function along(f,k,out){return out.lerpVectors(f.from,f.to,k).setY(out.y+f.rise*4*k*(1-k))}
@@ -1153,9 +1201,9 @@ function fxTick(dt){
  for(let i=flights.length-1;i>=0;i--){
   const f=flights[i];f.age+=dt
   if(f.target&&f.target.hp>0){f.to.x=f.target.g.position.x;f.to.z=f.target.g.position.z}
-  if(f.age>=f.life){f.s.hit(f.to);if(f.target)f.target.flash=.15;scene.remove(f.m);flights.splice(i,1);continue}
+  if(f.age>=f.life){scene.remove(f.m);f.s.hit(f.to,f.m);f.landed?.();if(f.target)f.target.flash=.15;flights.splice(i,1);continue}
   const k=f.age/f.life;along(f,k,f.m.position);f.m.lookAt(along(f,Math.min(1,k+.04),ahead))
-  if(f.s.trail&&(f.next-=dt)<=0){f.next=.028;const p=f.m.position;spark(p.x,p.y,p.z,.15,f.s.trail,.24,(o,k)=>o.m.scale.setScalar(.15*(1-k)))}
+  if(f.s.trail&&(f.next-=dt)<=0){f.next=.028;const p=f.m.position,w=f.s===shots.foeShell?.6:.15;spark(p.x,p.y,p.z,w,f.s.trail,w>.2?.6:.24,(o,k)=>o.m.scale.setScalar(w*(1-k)),w>.2?rock:chip)}
  }
  for(let i=fx.length-1;i>=0;i--){
   const o=fx[i];o.age+=dt
@@ -1345,7 +1393,7 @@ $('ult').onclick=meteor
 onkeyup=e=>{if(e.key==='1'||e.key===' ')held=false}
 
 function enter(next){
- fxClear()
+ fxClear();ranks.fill(0)
  closeViews()
  document.body.classList.toggle('inbattle',next==='fight')
  held=false;shotDelay=0;bow.visible=next==='fight'&&wave>1
@@ -1407,7 +1455,7 @@ function outside(k=1,from=false){
  const narrow=cam.aspect<.95
  const zoom=clamp((frontZ+22)/19,0,1)
  const endYaw=(narrow?-3.42:-2.4)+pan
- const aim=V(mix(0,narrow?3.4:4,k),mix(deckY+1.38,3.25,k),mix(-.3,-10.6+zoom*6.6,k))
+ const aim=V(mix(0,narrow?1.7:4,k),mix(deckY+1.38,3.25,k),mix(-.3,(narrow?-9:-10.6)+zoom*6.6,k))
  const radius=mix((narrow?1.22:1)*9.16,(narrow?Math.max(36,15/cam.aspect):29)-zoom*5,k)
  const angle=mix(-.59,endYaw,k),a=mix(.365,elevation,k)
  const h=radius*Math.sin(a)+6*Math.sin(k*Math.PI),b=radius*Math.cos(a)
@@ -1742,28 +1790,43 @@ if(phase==='nap'&&rest){rest=Math.max(0,rest-dt);if(!rest)alarm()}
 else if(phase==='fight'){
 if(fightLeft>.75&&(delay-=dt)<=0){
  const lineup=[[0],[0,1,0],[0,1,0,2,0],[0,1,2,0,3,0]][wave-1],kind=lineup[spawn%lineup.length]
+ // 步兵、騎兵走大路；弓兵、砲兵分到兩旁草地，遠遠攻城
+ const far=kind===1||kind===3,nth=ranks[kind]++,side=nth%2?1:-1,row=(nth>>1)%(side<0?2:3)
+ if(!nth&&kind)say(['','弓兵出現！會從遠處放箭','騎兵出現！衝得很快','砲兵出現！會用大砲轟城'][kind]),msg=3.2
  let {g,marker}=createTroop(kind);scene.add(g);g.scale.setScalar(1.23)
- g.position.set((spawn%3-1)*1.46,0,-22)
- enemies.push({g,marker,kind,hp:foeHP[wave-1]*(kind===2?1.12:kind===3?1.05:1),flash:0,cd:0})
+ g.position.set(kind===1?side*(4.6+row*1.5):kind===3?side*(6.4+row*2.4):(spawn%3-1)*1.46,0,-22)
+ enemies.push({g,marker,kind,nock:g.getObjectByName('nock'),barrel:g.getObjectByName('barrel'),hp:foeHP[wave-1]*(kind===2?1.12:kind===3?1.05:1),flash:0,cd:far?.9:0,stop:kind===1?-7.6-(row%2)*1.5:kind===3?-12.5-row:gateLine})
  delay=1.56-wave*.165;spawn++
 }
 for(let e of enemies){
  const q=e.g.position;e.g.rotation.y=Math.PI
  e.flash-=dt;q.y=e.flash>0?.24:e.iced>0?0:Math.abs(Math.sin(time*8+q.x))*.115
  if(e.iced>0){e.iced-=dt;e.pop=Math.max(0,(e.pop||0)-dt);const k=1-e.pop/.3,big=k<1?1.25*Math.sin(k*1.9):1;e.crystal.scale.set(.94*big,1.36*big,.91*big);if(e.iced<=0){e.crystal.visible=false;burst(q.clone().setY(1),[0xd8fbff,0x7fe3ff,0xffffff],6,3.4)}continue}
- const stop=e.kind===1?-4.2:e.kind===3?-13:gateLine
+ const stop=e.stop
  if(q.z<stop){
   q.z=Math.min(stop,q.z+dt*(1.65+.22*wave)*(e.kind===2?2.5:e.kind===3?.72:1))
   for(let k=1;k<=2;k++)e.g.children[k].rotation.x=Math.sin(time*10+q.x+k*Math.PI)*.6
  }else{
   if(e.kind===1||e.kind===3){
    if((e.cd-=dt)<=0){
-    const end=V(0,1.8,0),from=V(q.x,1.45,q.z+(e.kind===3?1.8:.5))
-    launch(from,end.setX(Math.sin(time*5+q.x)*1.6),e.kind===3?'foeShell':'foeArrow');e.kick=.3;if(e.kind===3){puff(from,4,.45,0xb8b0a6);spark(from.x,from.y,from.z,.5,0xffd45e,.14,(o,k)=>o.m.scale.setScalar(.5*(1-k)),rock)}
-    hurtGate(e.kind===3?4:1.6);e.cd=e.kind===3?3.8:1.8
+    const big=e.kind===3,from=big?V(q.x,1.9,q.z+2.5):V(q.x+.4,1.55,q.z+1.2)
+    // 弓兵瞄城樓與城牆，砲兵轟城牆；落地時才扣血
+    const end=big?V(q.x*.45,2+Math.sin(time*3),-.95):V(clamp(q.x*.5+Math.sin(time*5+q.x)*1.4,-4.4,4.4),2.6+1.4*Math.sin(time*7+q.x),-.95)
+    launch(from,end,big?'foeShell':'foeArrow',null,()=>hurtGate(big?4:1.6))
+    e.kick=big?.5:.3;e.cd=big?3.8:1.8
+    if(big){
+     puff(from,8,.85,0xd5cec4);ring(q.x,q.z+2,2,0xffc04a,.3);burst(from,[0xffd45e,0xff7a1f,0xffffff],8,4.5,.24);shake=Math.max(shake,.12)
+     for(const [c,z] of [[0xff7a1f,1.5],[0xffe27a,.95],[0xffffff,.5]])spark(from.x,from.y,from.z,z,c,.2,(o,k)=>o.m.scale.setScalar(z*(1-k)),rock)
+    }
    }
   }else hurtGate(dt*(e.kind===2?5.6:5))
-  if(e.kind===1||e.kind===3){e.kick=Math.max(0,(e.kick||0)-dt);e.g.rotation.x=-.9*e.kick}
+  if(e.kind===1||e.kind===3){e.kick=Math.max(0,(e.kick||0)-dt)
+   const legs=e.g.children;legs[1].rotation.x=legs[2].rotation.x=0
+   if(e.kind===1){
+    // 拉弓：身體往後仰、箭往後拉，放箭時一震
+    const pull=e.cd<.8?1-e.cd/.8:0;e.g.rotation.x=.12*pull-.5*e.kick;e.nock.visible=e.cd<.8;e.nock.position.z=-.95+.4*pull
+   }else{e.barrel.position.z=-.2+1.3*e.kick;e.g.position.y=.12*e.kick}
+  }
   else{
    // 揮砍城門：蓄力往後，再往前撲，砍中時噴木屑
    const beat=(time*1.5+q.x*.37+10)%1;e.g.rotation.x=beat<.55?-.24*beat/.55:.55*Math.sin((beat-.55)/.45*Math.PI)
