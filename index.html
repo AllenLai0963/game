@@ -51,11 +51,11 @@ h2 img{display:block;width:min(318px,80vw);height:auto}
 @media(max-height:480px){#gomoku h2{font-size:34px}}
 @media(min-aspect-ratio:1/1){#gomoku{justify-content:center}#gomoku picture img{object-position:78% 40%}#gomoku::before{background:linear-gradient(to right,#4a0d06f2,#4a0d06b0 28%,transparent 50%)}
 #gomoku .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#gomoku h2{font-size:clamp(32px,4.4vw,80px)}#gomoku .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
-#atom{--sh:#2a1704fa;--btn:#fff;--on:#2a1704;--r:6px;background:#2a1704}#atom picture img{object-position:50% 0}#atom h2{font-size:min(64px,15vw)}
-#atom::before{background:linear-gradient(to top,var(--sh) 14%,#2a1704c0 32%,transparent 52%)}
-@media(max-height:480px){#atom h2{font-size:36px}}
-@media(min-aspect-ratio:1/1){#atom{justify-content:center}#atom picture img{object-position:70% 40%}#atom::before{background:linear-gradient(to right,#2a1704f2,#2a1704b0 26%,transparent 48%)}
-#atom .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#atom h2{font-size:clamp(36px,5.6vw,104px)}#atom .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
+#atom{--sh:#100900fa;--btn:#ffe6ad;--on:#2a1704;--r:6px;background:#100900}#atom picture img{object-position:50% 0}#atom h2 img{width:min(280px,70vw)}
+#atom::before{background:linear-gradient(to top,var(--sh) 14%,#100900c0 32%,transparent 54%)}
+@media(max-height:480px){#atom h2 img{width:190px}}
+@media(min-aspect-ratio:1/1){#atom{justify-content:center}#atom picture img{object-position:82% 0}#atom::before{background:linear-gradient(to right,#100900b0,#10090060 24%,transparent 42%)}
+#atom .txt{align-items:flex-start;text-align:left;padding:0 0 20px max(64px,6.4vw);gap:10px}#atom h2 img{width:clamp(170px,24vw,460px)}#atom .txt p{font-size:clamp(14px,1.35vw,20px);max-width:none}}
 .game:focus-visible{outline:3px solid var(--btn);outline-offset:-6px}
 .game:active .play{filter:brightness(.85)}
 #dots{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
@@ -96,7 +96,7 @@ header h1{grid-column:2;padding:12px 0;white-space:nowrap}
 <a class="game" id="guitar" href="guitar/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/guitar-tall.webp"><img src="img/guitar.webp" alt="" draggable="false"></picture><div class="txt"><h2>吉他譜編輯器</h2><p>自己編六線譜、和弦、刷法和簡譜，可以播放試聽，也能輸出 PDF。</p><span class="st" role="status">可下載到裝置，沒有網路也能用</span><span class="play">開始編譜</span></div></a>
 <a class="game" id="wheatkeep" href="wheatkeep/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/wheatkeep-tall.webp"><img src="img/wheatkeep.webp" alt="" draggable="false"></picture><div class="txt"><h2>麥穗堡守城記</h2><p>種田、伐木、升級城牆<br>守住城門，撐過春夏秋冬</p><span class="st">可下載到裝置，沒有網路也能玩</span><span class="play">開始守城</span></div></a>
 <a class="game" id="gomoku" href="gomoku/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/gomoku-tall.webp"><img src="img/gomoku.webp" alt="" draggable="false"></picture><div class="txt"><h2>雙人五子棋</h2><p>同一台輪流下，或進配對室邀請朋友<br>先連成五子就贏</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始對戰</span></div></a>
-<a class="game" id="atom" href="atom/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/atom-tall.webp"><img src="img/atom.webp" alt="" draggable="false"></picture><div class="txt"><h2>原子人</h2><p>在晶圓片裡的微觀世界高速奔跑、戰鬥<br>第 1～4 關開放試玩</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始上工</span></div></a>
+<a class="game" id="atom" href="atom/" draggable="false"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/atom-tall.webp"><img src="img/atom.webp" alt="" draggable="false"></picture><div class="txt"><h2><img src="img/atom-title.webp" alt="原子人" width="439" height="226" draggable="false"></h2><p>在晶圓片裡的微觀世界高速奔跑、戰鬥<br>第 1～4 關開放試玩</p><span class="st" role="status">可下載到裝置，沒有網路也能玩</span><span class="play">開始上工</span></div></a>
 </main>
 <button class="arr" id="prev" aria-label="上一個" hidden>‹</button><button class="arr" id="next" aria-label="下一個">›</button><div id="dots"></div></div>
 <script>
