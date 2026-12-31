@@ -22,7 +22,7 @@ canvas{display:block;position:fixed;inset:0}
 #voice{position:fixed;left:50%;transform:translateX(-50%);bottom:7%;max-width:88vw;text-align:center;font-size:clamp(17px,2.3vw,23px);text-shadow:0 2px 8px #2a1704,0 0 2px #2a1704}
 #voice small{display:block;font-size:.68em;color:#ffdc8a}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:11.5%;background:#2a1704d0;padding:9px 20px;border-radius:6px;text-align:center;font-size:clamp(15px,2vw,19px);max-width:86vw}
-#hint kbd{font:inherit;font-weight:700;color:#2a1704;background:#ffe3a0;border-radius:4px;padding:1px 9px;margin:0 3px}
+#hint{width:max-content}#hint kbd{font:inherit;font-weight:700;color:#2a1704;background:#ffe3a0;border-radius:4px;padding:1px 9px;margin:0 3px}
 #lock{position:fixed;width:46px;height:46px;margin:-23px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #2a170488}
 #hurt{background:radial-gradient(transparent 45%,#7a1fc0);opacity:0}
 #white{background:#fff;opacity:0}
@@ -45,6 +45,7 @@ button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
 #panel h2{margin:0 0 12px;font-size:28px}#panel table{width:100%;margin:0 0 16px;border-spacing:0 5px}#panel td:first-child{color:#ffdc8a;width:7em}
 @media(max-width:700px){#voice{bottom:auto;top:33%;width:88vw}#home{background:linear-gradient(0deg,#2a1704f2 25%,#2a170400 75%);align-items:flex-end;padding-bottom:9vh}.bar{top:74px}#hint{top:17%}}
 @media(max-height:480px){#voice{bottom:9%;font-size:16px}#hint{top:17%}#panel article{padding:16px 22px}}
+@media(max-width:1000px){#hp{gap:3px}#hp i{width:15px}}
 </style></head><body>
 <div id="hurt" class="layer"></div>
 <div id="hud" class="layer" hidden>
@@ -348,7 +349,7 @@ let collapse=0,coreHp=100,wave=0,gatesOn=false,boss=null,over=0,said={};
 /* 台詞與提示 */
 let voiceQ=[],voiceT=0;function say(who,txt,d=2.8){voiceQ.push([who,txt,d])}
 function voiceStep(dt){voiceT-=dt;if(voiceT<=0){const q=voiceQ.shift();$('voice').hidden=!q;if(q){$('voice').innerHTML=`<small>${q[0]}</small>${q[1]}`;voiceT=q[2]}}}
-const K=s=>`<kbd>${s}</kbd>`,TIP={move:()=>touch?`左半邊滑動來移動`:`${K('W A S D')}移動　滑鼠轉視角`,jump:()=>(touch?K('跳躍'):K('空白鍵'))+'跳過去，空中可以再跳一次',atk:()=>(touch?`按住${K('攻擊')}`:`按住${K('滑鼠左鍵')}`)+'發射光束，會自動瞄準',rail:()=>(touch?'左右滑動':K('A')+K('D'))+'閃避　'+(touch?K('跳躍'):K('空白鍵'))+'跳過缺口',wall:()=>'朝右邊的牆'+(touch?K('跳躍'):K('空白鍵'))+'，會自動貼牆奔跑',wall2:()=>(touch?K('跳躍'):K('空白鍵'))+'彈到對面的牆',field:()=>(touch?K('電場'):K('E')+'或'+K('滑鼠右鍵'))+'把怪吸過來，再按一次震飛',ring:()=>(touch?K('跳躍'):K('空白鍵'))+'躲開地面的震波',weak:()=>'攻擊發亮的弱點！',shield:()=>`按住${touch?K('電場'):K('E')}撐起護盾！`};
+const K=s=>`<kbd>${s}</kbd>`,TIP={move:()=>touch?`左半邊滑動來移動`:`${K('W A S D')}移動　滑鼠轉視角`,jump:()=>(touch?K('跳躍'):K('空白鍵'))+'跳過去，空中可以再跳一次',atk:()=>(touch?`按住${K('攻擊')}`:`按住${K('滑鼠左鍵')}`)+'發射光束，會自動瞄準',rail:()=>(touch?'左右滑動':K('A')+K('D'))+'閃避　'+(touch?K('跳躍'):K('空白鍵'))+'跳過缺口',wall:()=>'朝右邊的牆'+(touch?K('跳躍'):K('空白鍵'))+'，會自動貼牆奔跑',wall2:()=>(touch?K('跳躍'):K('空白鍵'))+'彈到對面的牆',field:()=>(touch?K('電場'):K('E')+'或'+K('滑鼠右鍵'))+'把怪吸過來，再按一次震飛',ring:()=>(touch?K('跳躍'):K('空白鍵'))+'躲開地面的震波',weak:()=>'弱點亮了！按住攻擊，會自動瞄準',shield:()=>`按住${touch?K('電場'):K('E')}或${touch?K('攻擊'):K('滑鼠左鍵')}撐起護盾！`};
 let tipT=0,tipNow='';function tip(k,d=5){tipNow=k;tipT=d;$('hint').innerHTML=TIP[k]();$('hint').hidden=false}
 function once(k,f){if(!said[k]){said[k]=1;f()}}
 
@@ -376,6 +377,7 @@ function purpleMan(parent,k=1){const g=new T.Group();parent.add(g);
 const spike=new T.ConeGeometry(.34,1.15,4),ico=new T.IcosahedronGeometry(.62,0);
 function spiky(n,sd,rad=.62,len=1){let s=sd;const r=()=>(s=(s*16807)%2147483647)/2147483647,l=[[ico,mtx(0,0,0,rad/.62)]],q=new T.Quaternion(),up=new V(0,1,0);for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,a=i*2.4,k=sqrt(1-y*y),d=new V(cos(a)*k,y,sin(a)*k),h=len*(.6+.7*r());q.setFromUnitVectors(up,d);l.push([spike,new T.Matrix4().compose(d.clone().multiplyScalar(rad*.75+h*.4),q.clone(),new V(rad*1.25,h,rad*1.25))])}return merge(l)}
 const gBlock=spiky(7,31,.9,1.3),gBoss=spiky(26,5,3.6,4.2),gThorn=merge([[spike,mtx(0,.5,0,1.6,3,1.6)],[spike,mtx(.5,.2,.2,1,1.8,1)],[spike,mtx(-.4,.2,-.3,1,1.6,1)]]);
+{const w=new T.Group();w.position.set(0,-300,0);scene.add(w);purpleMan(w).pose({},.1)}
 function spawn(type,x,y,z){const o=new T.Group();o.position.set(x,y,z);scene.add(o);const man=purpleMan(o);man.g.position.y=-.95;man.g.scale.setScalar(type==='grunt'?rnd(1,1.1):1.05);const orbE=type==='grunt'?null:mesh(orb,M.violet,o,.75,.42,.2,.12);const e={type,o,p:o.position,v:new V(),hp:type==='spit'?4:3,st:'spawn',t:0,cd:rnd(1.2,3),fl:0,ph:random()*6,gy:y,r:.9,man,orbE,wp:random()*6};if(type!=='rail')e.p.y=y-2.5;enemies.push(e);FX.burst(new V(x,y+.3,z),14,COL.purple,6);return e}
 function poseMob(e,dt,sp){const m=e.man;let P;const w=sin(time*2.6+e.ph);
  if(e.st==='held')P={aR:-.7+w*.2,aL:-.5-w*.2,oR:1,oL:1.1,hR:.7,hL:.3,kR:-1.1,kL:-.8,lean:.2};
@@ -389,13 +391,13 @@ function poseMob(e,dt,sp){const m=e.man;let P;const w=sin(time*2.6+e.ph);
 function kill(e,quiet){if(e.dead)return;e.dead=true;scene.remove(e.o);e.man.free();const i=H.held.indexOf(e);if(i>=0)H.held.splice(i,1);if(quiet)return;kills++;FX.burst(e.p,20,COL.violet,9,.6);SHARD.burst(e.p,7);A.boom(.14);shake=max(shake,.16)}
 function hurtEnemy(e,d,dir){if(e.dead)return;e.hp-=d;e.fl=.09;A.hit();FX.burst(e.p,4,0xffffff,6,.35,.3);if(dir&&e.st!=='held')e.v.addScaledVector(dir,3.2);if(e.hp<=0)kill(e)}
 function explode(p,r,d){ringFx(p,r);FX.burst(p,26,0xffffff,13,.7,.5);A.boom(.3);shake=max(shake,.4);for(const e of enemies)if(!e.dead&&e.st!=='held'&&e.p.distanceTo(p)<r)hurtEnemy(e,d,e.p.clone().sub(p).setY(.4).normalize());if(boss)for(const w of boss.weak)if(w.open&&w.hp>0&&w.wp.distanceTo(p)<r+1.8)hitWeak(w,9)}
-function hurtHero(d=1,from){if(H.inv>0||H.dead||ended||seg===8)return;if(said.hold&&seg===8)return;H.hp-=d;H.inv=1.3;H.regen=0;hurtFx=1;shake=.5;A.hurt();if(from&&H.state==='free'){const k=H.p.clone().sub(from).setY(0).normalize();H.v.x=k.x*9;H.v.z=k.z*9;H.v.y=max(H.v.y,4)}if(H.hp<=0)die()}
+function hurtHero(d=1,from){if(H.inv>0||H.dead||ended||seg===8)return;if(said.hold&&seg===8)return;H.hp-=d;H.inv=1.3;H.regen=0;hurtFx=1;shake=.5;A.hurt();if(from&&H.state==='free'){const k=H.p.clone().sub(from).setY(0).normalize(),q=seg===7?4:9;H.v.x=k.x*q;H.v.z=k.z*q;if(seg!==7)H.v.y=max(H.v.y,4)}if(H.hp<=0)die()}
 function die(){if(H.dead)return;H.dead=1.1;deaths++;segDeaths++;dropHeld();FX.burst(H.p.clone().add(new V(0,1,0)),60,0xffffff,9,.6,1.1,2);A.hurt();$('white').style.transition='opacity .9s';$('white').style.opacity=1}
 function groundAt(x,z,y,skip){let best=null;for(const list of[plats,seg<=3?tiles:[]])for(const q of list){if(q.fall||x<q.x0-.25||x>q.x1+.25||z<q.z0-.25||z>q.z1+.25)continue;if(q.r&&hypot(x-q.cx,z-q.cz)>q.r)continue;if(q.y<=y+.55&&(best===null||q.y>best))best=q.y}return best}
 
 /* 自動瞄準 */
 function targets(){const l=[];for(const e of enemies)if(!e.dead&&e.st!=='held'&&e.st!=='thrown'&&e.st!=='spawn')l.push({p:e.p,e});if(H.state==='rail')for(const b of blocks)if(!b.dead&&b.s>H.s+3&&b.s<H.s+62)l.push({p:b.p,b});if(boss)for(const w of boss.weak)if(w.open&&w.hp>0)l.push({p:w.wp,w});return l}
-let target=null;function pickTarget(){const f=H.state==='rail'?railDir(H.s):new V(cos(yaw),0,sin(yaw));let best=null,bs=1e9;for(const t of targets()){const dx=t.p.x-H.p.x,dz=t.p.z-H.p.z,d=hypot(dx,dz),a=abs(atan2(dx*f.z-dz*f.x,dx*f.x+dz*f.z));if(d>62||a>(touch?1.5:1.15)&&d>5)continue;const s=d+a*16-(t.w?18:0)-(target&&target.p===t.p?3:0);if(s<bs){bs=s;best=t}}target=best}
+let target=null;function pickTarget(){const f=H.state==='rail'?railDir(H.s):new V(cos(yaw),0,sin(yaw));let best=null,bs=1e9;for(const t of targets()){const dx=t.p.x-H.p.x,dz=t.p.z-H.p.z,d=hypot(dx,dz),a=abs(atan2(dx*f.z-dz*f.x,dx*f.x+dz*f.z));if(d>62||!t.w&&a>(touch?1.5:1.15)&&d>5)continue;const s=d+a*16-(t.w?200:0)-(target&&target.p===t.p?3:0);if(s<bs){bs=s;best=t}}target=best}
 const boltGeo=new T.CapsuleGeometry(.07,1.5,3,6);boltGeo.rotateZ(PI/2);
 function fire(from,t,dmg=1,own=true){const o=mesh(boltGeo,M.white,0,from.x,from.y,from.z),d=t?t.p.clone().sub(from).normalize():H.state==='rail'?railDir(H.s):new V(cos(yaw)*cos(pitch-.2),-sin(pitch-.2)*.6,sin(yaw)*cos(pitch-.2)).normalize();o.quaternion.setFromUnitVectors(new V(1,0,0),d);bolts.push({o,p:o.position,d,t,l:.95,dmg,own});FX.add(from.x,from.y,from.z,d.x*3,d.y*3,d.z*3,0xffffff,.8,.1);if(own)A.shot()}
 function enemyShot(p,to,sp=12){const o=mesh(orb,M.violet,0,p.x,p.y,p.z,.32);shots.push({o,p:o.position,v:to.clone().sub(p).normalize().multiplyScalar(sp),l:5})}
@@ -445,14 +447,14 @@ const UP=new V(0,1,0),BS=1.75,BM=10.5;function makeBoss(){const g=new T.Group();
  // 弱點：右手、左手、胸口（跟著姿勢移動）
  const weak=[[0,.76,.235],[0,.76,-.235],[.13,1.26,0]].map(at=>{const q=new T.Group();g.add(q);const c=mesh(orb,M.dark,q),halo=mesh(new T.TorusGeometry(1.5,.12,6,30),M.violet,q);halo.rotation.y=PI/2;const cap=mesh(gBlock,M.purple,q,0,0,0,.95);q.scale.setScalar(.62);return{q,c,halo,cap,at,hp:30,open:false,wp:new V(),fl:0}});
  boss={g,man,hold,weak,st:'rise',t:0,n:0,cur:0,atk:0}}
-function hitWeak(w,d){w.hp-=d;w.fl=.08;A.hit();if(w.hp<=0){w.open=false;scene.updateMatrixWorld();FX.burst(w.wp,60,0xffffff,16,.9,1);SHARD.burst(w.wp,26,13,1.8);A.boom(.5);shake=1;slow=.35;w.q.visible=false;boss.st='stun';boss.t=0;if(boss.weak.every(x=>x.hp<=0)){for(const e of enemies)if(!e.dead)kill(e);for(const l of[shots,marks,waves]){for(const s of l)scene.remove(s.o);l.length=0}boss.st='dying'}else say('CORE','弱點已破壞。繼續。',2)}}
+function hitWeak(w,d){w.hp-=d;w.fl=.08;A.hit();if(w.hp<=0){w.open=false;scene.updateMatrixWorld();FX.burst(w.wp,60,0xffffff,16,.9,1);SHARD.burst(w.wp,26,13,1.8);A.boom(.5);shake=1;slow=.35;w.q.visible=false;boss.st='stun';boss.t=0;if(boss.weak.every(x=>x.hp<=0)){for(const e of enemies)if(!e.dead)kill(e);for(const l of[shots,marks,waves]){for(const s of l)scene.remove(s.o);l.length=0}boss.st='dying'}else{H.hp=min(H.max,H.hp+2);say('CORE','弱點已破壞。繼續。',2)}}}
 function stepBoss(dt){const b=boss;if(!b)return;b.t+=dt;const g=b.g.position,baseY=RAILY;
  b.g.rotation.z=sin(time*.9)*.03;const left=b.weak.filter(w=>w.hp>0).length;
  if(b.st==='rise'){g.y=lerp(RAILY-26,baseY,ramp(0,2.6,b.t));shake=max(shake,.35);if(b.t>3){b.st='idle';b.t=0}}
- else if(b.st==='idle'){if(b.t>(left<2?.7:1.2)){b.st='wind';b.t=0;b.atk=b.n%3;b.n++;if(b.atk===1){for(let i=0;i<(left<2?6:4);i++){const a=random()*7,q=i?rnd(2,8):0,x=H.p.x+cos(a)*q,z=H.p.z+sin(a)*q;if(hypot(x-CORE.x,z)>AR-1)continue;const o=mesh(new T.CircleGeometry(2.1,30),M.danger,0,x,RAILY+.06,z);o.rotation.x=-PI/2;marks.push({o,x,z,t:0})}}}}
- else if(b.st==='wind'){const u=min(1,b.t/.9);b.g.rotation.z=(b.atk===0?-.32:.12)*sin(u*PI*.5);if(b.t>.9){b.st='act';b.t=0;if(b.atk===0){once('ring',()=>tip('ring',4));A.boom(.5);shake=.8;const o=mesh(new T.TorusGeometry(1,.035,8,90),M.violet,0,g.x-9,RAILY+.35,0);o.rotation.x=PI/2;waves.push({o,x:g.x-9,z:0,r:2,hit:false})}if(b.atk===2){for(let i=0;i<4;i++){const a=PI*.5+i*PI/3;spawn(i===3?'spit':'grunt',CORE.x+cos(a)*15+3,RAILY,sin(a)*15)}}}}
+ else if(b.st==='idle'){if(b.t>(left<2?1.1:1.5)){b.st='wind';b.t=0;b.atk=b.n%3;b.n++;if(b.atk===1){for(let i=0;i<(left<2?4:3);i++){const a=random()*7,q=i?rnd(2,8):0,x=H.p.x+cos(a)*q,z=H.p.z+sin(a)*q;if(hypot(x-CORE.x,z)>AR-1)continue;const o=mesh(new T.CircleGeometry(2.1,30),M.danger,0,x,RAILY+.06,z);o.rotation.x=-PI/2;marks.push({o,x,z,t:0})}}}}
+ else if(b.st==='wind'){const u=min(1,b.t/.9);b.g.rotation.z=(b.atk===0?-.32:.12)*sin(u*PI*.5);if(b.t>.9){b.st='act';b.t=0;if(b.atk===0){once('ring',()=>tip('ring',4));A.boom(.5);shake=.8;const o=mesh(new T.TorusGeometry(1,.035,8,90),M.violet,0,g.x-9,RAILY+.35,0);o.rotation.x=PI/2;waves.push({o,x:g.x-9,z:0,r:2,hit:false})}if(b.atk===2){const n=max(0,3-enemies.length);for(let i=0;i<n;i++){const a=PI*.5+i*PI/2;spawn('grunt',CORE.x+cos(a)*15+3,RAILY,sin(a)*15)}}}}
  else if(b.st==='act'){if(b.t>1.1){const w=b.weak.filter(w=>w.hp>0);b.cur++;for(const q of b.weak)q.open=false;const p=w[b.cur%w.length];if(p)p.open=true;b.st='open';b.t=0;A.tone(500,.4,{to:900,v:.12,type:'triangle'});once('weak',()=>tip('weak',5))}}
- else if(b.st==='open'){if(b.t>1.8&&!b.mini){b.mini=true;for(let i=-1;i<=1;i++){const p=new V(g.x-9,RAILY+7,i*4);enemyShot(p,H.p.clone().add(new V(0,1,i*2.4)),14)}}if(b.t>7){for(const q of b.weak)q.open=false;b.st='idle';b.t=0;b.mini=false}}
+ else if(b.st==='open'){if(b.t>1.8&&!b.mini){b.mini=true;for(let i=-1;i<=1;i++){const p=new V(g.x-9,RAILY+7,i*4);enemyShot(p,H.p.clone().add(new V(0,1,i*2.4)),14)}}if(b.t>9){for(const q of b.weak)q.open=false;b.st='idle';b.t=0;b.mini=false}}
  else if(b.st==='stun'){b.g.rotation.z=.18*sin(b.t*20)*max(0,1-b.t);if(b.t>1.4){b.st='idle';b.t=0;b.mini=false}}
  else if(b.st==='dying'){b.g.rotation.z=.1*sin(b.t*30);b.g.scale.setScalar(BS*(1+.04*sin(b.t*40)));if(random()<dt*14){const p=new V(g.x+rnd(-9,1),RAILY+rnd(0,13),rnd(-10,10));FX.burst(p,16,COL.violet,10,.8);A.boom(.18)}shake=max(shake,.4);if(b.t>2.4){b.st='dead';setSeg(8)}}
  {const w=sin(time*1.3)*.08,rs={aR:1.15+w,aL:1.15-w,oR:.62,oL:.62,eR:.35,eL:.35,lean:-.16+w*.3};let P=rs;const u=min(1,b.t/.9);
@@ -462,8 +464,8 @@ function stepBoss(dt){const b=boss;if(!b)return;b.t+=dt;const g=b.g.position,bas
   b.man.pose(P,dt,b.st==='act'?16:5);b.man.u.hot.value=b.st==='wind'?u*.8:b.st==='dying'?.5+.5*sin(b.t*30):.1;b.man.u.hit.value=b.weak.some(w=>w.fl>0)?.35:0;b.man.g.updateMatrix();
   for(const q of b.weak){const p=q.at[2]?rigBend(q.at,b.man.c):q.at;q.q.position.set(...p).applyMatrix4(b.man.g.matrix).applyAxisAngle(UP,PI);q.q.position.y+=b.hold.position.y}}
  b.g.updateMatrixWorld(true);for(const w of b.weak){w.q.getWorldPosition(w.wp);w.fl-=dt;w.c.material=w.fl>0?M.flash:w.open?M.violet:M.dark;w.halo.visible=w.open;w.halo.scale.setScalar(1+.15*sin(time*9));w.cap.visible=!w.open;w.c.scale.setScalar(w.open?1.15:1)}
- for(const m of marks){m.t+=dt;m.o.material=M.danger;m.o.scale.setScalar(min(1,m.t*3));if(m.t>1.25&&!m.go){m.go=true;scene.remove(m.o);m.o=mesh(gThorn,M.purple,0,m.x,RAILY,m.z,1.2);A.boom(.2);FX.burst(new V(m.x,RAILY+1,m.z),12,COL.violet,9);if(hypot(H.p.x-m.x,H.p.z-m.z)<2.2&&H.p.y<RAILY+3)hurtHero(1,new V(m.x,0,m.z))}if(m.go){const u=m.t-1.25;m.o.scale.setScalar(1.2);m.o.position.y=RAILY-3.5+3.5*min(1,u*12)-max(0,u-.5)*9}if(m.t>2.3){scene.remove(m.o);m.dead=1}}for(let i=marks.length;i--;)if(marks[i].dead)marks.splice(i,1);
- for(const w of waves){w.r+=dt*15;w.o.scale.set(w.r,w.r,8);const d=hypot(H.p.x-w.x,H.p.z-w.z);if(!w.hit&&abs(d-w.r)<.8){w.hit=true;if(H.p.y<RAILY+.75)hurtHero(1,new V(w.x,0,w.z))}if(w.r>56){scene.remove(w.o);w.dead=1}}for(let i=waves.length;i--;)if(waves[i].dead)waves.splice(i,1)}
+ for(const m of marks){m.t+=dt;m.o.material=M.danger;m.o.scale.setScalar(min(1,m.t*3));if(m.t>1.7&&!m.go){m.go=true;scene.remove(m.o);m.o=mesh(gThorn,M.purple,0,m.x,RAILY,m.z,1.2);A.boom(.2);FX.burst(new V(m.x,RAILY+1,m.z),12,COL.violet,9);if(hypot(H.p.x-m.x,H.p.z-m.z)<1.9&&H.p.y<RAILY+3)hurtHero(1,new V(m.x,0,m.z))}if(m.go){const u=m.t-1.7;m.o.scale.setScalar(1.2);m.o.position.y=RAILY-3.5+3.5*min(1,u*12)-max(0,u-.5)*9}if(m.t>2.75){scene.remove(m.o);m.dead=1}}for(let i=marks.length;i--;)if(marks[i].dead)marks.splice(i,1);
+ for(const w of waves){w.r+=dt*11;w.o.scale.set(w.r,w.r,8);const d=hypot(H.p.x-w.x,H.p.z-w.z);if(!w.hit&&abs(d-w.r)<.45){w.hit=true;if(H.p.y<RAILY+.3)hurtHero(1,new V(w.x,0,w.z))}if(w.r>56){scene.remove(w.o);w.dead=1}}for(let i=waves.length;i--;)if(waves[i].dead)waves.splice(i,1)}
 
 /* ---------- 段落 ---------- */
 const START={1:[6,0,0,0],2:[14,0,0,0],3:[108,0,0,0],4:[143,0,0,0],5:[608,RAILY,0,0],6:[770,RAILY,0,0],7:[774,RAILY,0,0],8:[774,RAILY,0,0]};
@@ -478,7 +480,7 @@ function setSeg(n,fresh=false){seg=n;segT=0;gatesOn=false;wave=0;
  if(n===4){say('CORE','沿訊號線前往核心。',2.6)}
  if(n===5){say('CORE','前方線路中斷。',2);tip('wall',7)}
  if(n===6){H.hp=max(H.hp,H.max)}
- if(n===7){H.hp=H.max;makeBoss();say('CORE','偵測到大型雜質。',2.4);A.boom(.6)}
+ if(n===7){H.hp=H.max=8;makeBoss();say('CORE','偵測到大型雜質。',2.4);A.boom(.6)}
  if(n===8){dropHeld();over=0;H.shield=0;H.state='shield';H.v.set(0,0,0);say('CORE','核心即將爆炸。',2.4);tip('shield',99);A.alarm()}
 }
 function skipIntro(){if(seg===1&&segT>.6)segT=max(segT,8.6)}
@@ -504,7 +506,7 @@ function stepSeg(dt){segT+=dt;const h=H.p;
   else if(wave>=1&&wave<4&&enemies.length<=1&&segT>4){spawnWave(...next[wave]);wave++;say('CORE',wave===4?'最後一波。':`第 ${wave} 波接近。`,1.8);H.hp=min(H.max,H.hp+1);if(wave===2&&!said.threw)tip('field',7)}
   else if(wave===4&&!enemies.length){wave=5;A.ok();setSeg(7)}
   if(coreHp<=0&&!H.dead){FX.burst(CORE.clone().setY(RAILY+3),90,COL.gold,18,1.4,1.4);A.boom(.6);die()}}
- if(seg===8){over+=dt;const hold=inp.fieldHeld||inp.atk&&touch&&false;H.shield=clamp(H.shield+dt*(hold?.27:-.12),0,1);shake=max(shake,.25+over*.03);if(boss){boss.g.scale.setScalar(BS*max(.05,1-over*.5));boss.g.rotation.y+=dt*4;if(over>2){scene.remove(boss.g);boss=null}}
+ if(seg===8){over+=dt;const hold=inp.fieldHeld||inp.atk||inp.mouseAtk||keys.KeyJ||keys.Space;H.shield=clamp(H.shield+dt*(hold?.27:-.12),0,1);shake=max(shake,.25+over*.03);if(boss){boss.g.scale.setScalar(BS*max(.05,1-over*.5));boss.g.rotation.y+=dt*4;if(over>2){scene.remove(boss.g);boss=null}}
   const c=new V(CORE.x+AR-6,RAILY+4,0);if(random()<dt*40){const a=random()*7,b=rnd(-1,1),r=12;FX.add(c.x+cos(a)*r,c.y+b*r,c.z+sin(a)*r,-cos(a)*18,-b*18,-sin(a)*18,COL.violet,1.1,.6)}
   if(hold&&random()<dt*20)A.tone(300+H.shield*500,.1,{v:.04});if(H.shield>=1&&!ended){setSeg(9);tipT=0;$('white').style.transition='opacity .25s';$('white').style.opacity=1;A.boom(.8);A.tone(1200,1.6,{to:200,v:.2})}}
  if(seg===9){ending(dt)}
@@ -585,7 +587,7 @@ lookIdle+=dt;let d=port?7.6:6.2,ht=1.55,wantF=port?72:60,wr=0;
   if(H.state==='rail'){const q=railDir(H.s+5);yaw+=angDiff(atan2(q.z,q.x),yaw)*min(1,dt*6);pitch+=(.2-q.y*.4-pitch)*min(1,dt*3);wantF=port?86:76;d=7.4;wr=-angDiff(atan2(railDir(H.s+14).z,railDir(H.s+14).x),atan2(railDir(H.s).z,railDir(H.s).x))*.5}
   else if(H.state==='wall'||H.state==='launch'){yaw+=angDiff(0,yaw)*min(1,dt*5);pitch+=(.16-pitch)*min(1,dt*3);wantF=port?84:74;wr=H.wall&&H.state==='wall'?sign(H.wall.z)*.1:0;d=7}
   else if(H.state==='shield'){yaw+=angDiff(0,yaw)*min(1,dt*3);pitch+=(.22-pitch)*min(1,dt*3);d=8.5}
-  else if(lookIdle>1.1){const mv=hypot(H.v.x,H.v.z);if(target&&(touch||seg>=6)&&H.shootT>0)yaw+=angDiff(atan2(target.p.z-h.z,target.p.x-h.x),yaw)*min(1,dt*(touch?2.6:1.1));else if((seg===2||seg===5)&&mv>2)yaw+=angDiff(0,yaw)*min(1,dt*1.4);else if(touch&&mv>3&&!target)yaw+=clamp(angDiff(atan2(H.v.z,H.v.x),yaw),-1.2,1.2)*min(1,dt*.9)}
+  else if(lookIdle>1.1){const mv=hypot(H.v.x,H.v.z);if(seg===7)yaw+=clamp(angDiff(atan2(-h.z,CORE.x+AR+24-h.x),yaw)*2.2,-1.1,1.1)*dt;else if(target&&touch&&H.shootT>0){const a=angDiff(atan2(target.p.z-h.z,target.p.x-h.x),yaw);if(abs(a)>.6)yaw+=clamp(a*1.2,-.9,.9)*dt}else if((seg===2||seg===5)&&mv>2)yaw+=angDiff(0,yaw)*min(1,dt*1.4);else if(touch&&mv>3&&!target)yaw+=clamp(angDiff(atan2(H.v.z,H.v.x),yaw),-1.2,1.2)*min(1,dt*.9)}
   if(seg===7&&boss){d+=1.8;wantF+=4}
   const ey=h.y+ht,ty=H.state==='free'&&H.ground?ey:ey;cl.x=camSnap?h.x:lerp(cl.x,h.x,1-exp(-dt*22));cl.z=camSnap?h.z:lerp(cl.z,h.z,1-exp(-dt*22));cl.y=camSnap?ty:lerp(cl.y,ty,1-exp(-dt*9));camSnap=false;
   camSide+=((H.state==='wall'?sign(H.wall.z)*-2.6:port?0:.55)-camSide)*min(1,dt*6);const side=camSide;cp.set(cl.x-cos(yaw)*cos(pitch)*d-sin(yaw)*side,cl.y+sin(pitch)*d+.25,cl.z-sin(yaw)*cos(pitch)*d+cos(yaw)*side);const fl=(seg>=5?RAILY:seg===4?h.y:0)+.35;cp.y=max(cp.y,H.state==='rail'?h.y+.6:fl);cam.position.copy(cp);cl.y+=0}
