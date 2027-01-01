@@ -145,6 +145,15 @@ body.cab #skip{background:#04172199;border-color:#bafaff88}
 body.cn #meter,body.sc #meter,body.cab #meter,body.cn #flash,body.sc #flash,body.cab #flash{display:none!important}
 @media(max-height:480px){#flash{right:210px;bottom:22px}}
 @media(orientation:portrait){body:not(.cn):not(.cab) #cap{bottom:262px!important;max-width:92vw;box-sizing:border-box;white-space:normal;text-align:center}}
+/* 完成任務通知 */
+#win{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#02101c80;animation:winBg .5s}
+#win>div{width:min(350px,100%);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;padding:26px 22px 20px;border-radius:20px;border:1px solid #ffe3a0a0;background:linear-gradient(170deg,#12304af2,#071525f7);box-shadow:0 14px 50px #000a,0 0 60px #ffc86a40;animation:winUp .55s cubic-bezier(.2,1.3,.4,1)}
+#win i{display:block;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 40% 36%,#fffbe0,#ffd062 46%,#f58a24);box-shadow:0 0 34px #ffc45ab0}
+#win h2{margin:0 0 8px;font-size:25px;line-height:1.35;color:#ffe9b0}#win p{margin:0 0 20px;font-size:16px;line-height:1.6;color:#e6f6ff}
+#win button{width:100%;min-height:48px;font-size:16px;font-weight:700}#winOk{background:var(--c);color:#04282b;border:0;margin-bottom:10px}
+@keyframes winUp{from{opacity:0;transform:translateY(26px) scale(.92)}}@keyframes winBg{from{opacity:0}}
+@media(max-height:480px){#win i{width:36px;height:36px;margin-bottom:6px}#win>div{padding:14px 20px}#win p{margin-bottom:12px}#win button{width:calc(50% - 5px);min-height:44px}#winOk{margin:0 10px 0 0}}
+@media(prefers-reduced-motion:reduce){#win,#win>div{animation:none}}
 body.opening>:not(canvas):not(#prologue):not(#fade){display:none!important}
 #prologue{position:fixed;inset:0;z-index:10;color:white;touch-action:none;isolation:isolate;background:linear-gradient(#01071866,transparent 23%,transparent 56%,#020917da 96%),radial-gradient(ellipse,transparent 43%,#01051577)}
 #prologue:before{content:'';position:absolute;inset:0;pointer-events:none;background:#b2fcff;opacity:var(--pulse,0)}
@@ -185,7 +194,7 @@ if(location.protocol==='https:'&&!/claude/.test(location.hostname)||window.__pwa
  <section><header>航線圖</header><canvas id="routeHUD" width="512" height="218"></canvas><small id="origin"></small></section>
  <section><header id="flightStage"></header><strong id="targetName"></strong><small id="targetData"></small></section>
 </aside><p id="ct"></p><div><button id="launch"></button><button id="skip">跳過</button></div></div>
-<button id="hskip" hidden>跳過</button><canvas id="warp" hidden></canvas><div id="wt" hidden></div><div id="fade">載入中…</div>
+<button id="hskip" hidden>跳過</button><div id="win" role="dialog" aria-modal="true" aria-labelledby="winT" hidden><div><i aria-hidden="true"></i><h2 id="winT">恭喜你完成任務！</h2><p>噬星消失在太陽裡，地球安全了。</p><button id="winOk">留在海邊</button><button id="winRe">再玩一次</button></div></div><canvas id="warp" hidden></canvas><div id="wt" hidden></div><div id="fade">載入中…</div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -227,18 +236,9 @@ const CELLS=['trench','mars','mercury','venus','jupiter','saturn','uranus','nept
 const HOL=[[-104,-92,19],[-28,-128,17],[-20,-62,15],[-150,-128,22],[12,-170,24]],mercHol=(x,z)=>{let m=0;for(const[a,b,R]of HOL){const d=Math.hypot(x-a,z-b);if(d<R)m=Math.max(m,sm((R-d)/7)*sm((fbm(x*.13+a,z*.13)-.43)/.07))}return m},mercScarp=(x,z)=>{const u=-(x+90)*.514-(z+150)*.857,v=(x+90)*.857-(z+150)*.514,s=u-62+Math.sin(v*.035)*13+Math.sin(v*.09+2)*5;return s>0?17*sm(s/13)*(1-.75*sm((s-20)/170))*(1-sm((Math.abs(v)-230)/120)):0};
 const W=[
 {id:'beach',nm:'海邊',dot:'#4aa6cc',get fact(){return TK.past?'約 5,000 年前，同一片海邊':'2327 年，台灣東海岸'},get note(){return TK.past?'外星飛船正把撞擊日期刻在巨石上。':'左邊是外星刻紋，右邊是特製太空艦。走過去登艦。'},g:22,jv:9,get sky(){return TK.past?['#6f8fb8','#ffd9a8']:['#3a8ad6','#d6ecf5']},fog:[140,1500],land:['#cdb98a','#e4d3a6'],rock:'#8d9190',get sun(){return TK.past?['#ffcf96',2.6,[0,.4,1]]:['#fff3dc',2.9,[0,.6,1]]},amb:['#cfe6f4','#8a7a58',1.35],get gate(){return TK.past?[-6,-22]:[5.2,-12]},steep:1,times:1,sea:0,get goal(){return TK.past?'外星刻紋':'太空艦'},goText:'登艦，潛入海底',trees:2,
- h:(x,z)=>{let h=clamp(1.5+(z+14)*.12,-26,4.2)+fbm(x*.05,z*.05)*.7+sm((z-30)/110)*34*fbm(x*.012,z*.012);const e=-x-26-fbm(z*.022,4)*26,q=sm((z+430)/150);if(e>0)h=Math.max(h,Math.min(h+e*2.9*(.6+ridge(x*.02,z*.02)*.8),(150+ridge(x*.007,z*.007)*170))*q);if(x>0&&z< -320){
- // Rotate the long axis across the view from the beach.
- const X=x-438,Z=z+628,u=.871*X+.491*Z,v=-.491*X+.871*Z;
- const hill=(a,b,rx,rz,H,p)=>H*Math.pow(Math.max(0,1-((u-a)/rx)**2-((v-b)/rz)**2),p);
- const shell=hill(-30,0,166,107,136,.69),neck=hill(115,0,94,51,48,.8),
- head=hill(168,0,61,62,85,.52),snout=hill(212,0,32,36,54,.6),
- tail=hill(-190,12,98,30,35,.58);
- const mass=Math.max(shell,neck,head,snout,tail);
- if(mass>0)h+=mass*(1+.09*(ridge(x*.027,z*.033)-.5));
- }return h},
- paint:(x,z,h,c)=>{if(h<.7)c.lerp(C('#8f7c58'),sm((.9-h)/.9)*.8);if(x>0&&z< -320&&h>.7){const d=fbm(x*.038,z*.04);c.set('#665f55').lerp(C('#38623a'),sm((h-8+d*9)/20)).lerp(C('#84a354'),d*.51);return}if(h>5.4){const b=Math.sin(h*.4+fbm(x*.05,z*.05)*7);c.set(b>.45?'#cfcdc4':b<-.5?'#7a7e80':'#a09f97');const g=fbm(x*.05+9,z*.05+h*.02);c.lerp(C('#3f6d3a'),clamp(sm((h-70)/40)+(g>.5?.85:0)+(x>-24?1:0),0,.95))}},
- get tags(){return TK.past?[['外星飛船',9,46,-74],['刻紋正在完成',-6,8.6,-25]]:[['外星刻紋',-6,8.6,-25],['龜山島',412,130,-643]]},
+ h:(x,z)=>{let h=clamp(1.5+(z+14)*.12,-26,4.2)+fbm(x*.05,z*.05)*.7+sm((z-30)/110)*34*fbm(x*.012,z*.012);const e=-x-26-fbm(z*.022,4)*26,q=sm((z+430)/150);if(e>0)h=Math.max(h,Math.min(h+e*2.9*(.6+ridge(x*.02,z*.02)*.8),(150+ridge(x*.007,z*.007)*170))*q);return h},
+ paint:(x,z,h,c)=>{if(h<.7)c.lerp(C('#8f7c58'),sm((.9-h)/.9)*.8);if(h>5.4){const b=Math.sin(h*.4+fbm(x*.05,z*.05)*7);c.set(b>.45?'#cfcdc4':b<-.5?'#7a7e80':'#a09f97');const g=fbm(x*.05+9,z*.05+h*.02);c.lerp(C('#3f6d3a'),clamp(sm((h-70)/40)+(g>.5?.85:0)+(x>-24?1:0),0,.95))}},
+ get tags(){return TK.past?[['外星飛船',9,46,-74],['刻紋正在完成',-6,8.6,-25]]:[['外星刻紋',-6,8.6,-25],['三仙台',352,118,-520]]},
  wx:{nm:'午後雷雨',n:900,v:[-9,-44,3],c:'#c9d9e2',len:.028,fog:[20,260],sky:['#46525a','#8a979c'],bolt:1,wind:[-1.2,0],dim:.45}},
 {id:'trench',nm:'海溝古城',dot:'#12607a',deep:430,get fact(){return zoneNow[1]},get note(){return zoneNow[2]},g:22,jv:9,sky:['#5cc6d8','#2f9db8'],fog:[6,190],land:['#4b5a5e','#7c8a88'],rock:'#46545a',sun:['#d8f6ff',2.6,[.2,.95,.2],0],amb:['#9fdcec','#1b3a44',1.5],gate:[0,-150],
  h:(x,z)=>{const c=trC(z),fy=trF(z),k=Math.min(1,Math.max(0,(z+62)/62)),n=fbm(x*.02,z*.02+7,4)-.5,d=Math.max(Math.abs(x-c)-trW(z),-z-265)+n*(26-k*15),fl=fy+fbm(x*.03,z*.03)*(3.5+k*4);if(d<=0)return fl;const top=Math.max(x<c?470:330,mix(330,x<c?470:424,k)),w=d*(3.1+k*3.4)+ridge(x*.02,z*.02+3)*34-10,t=Math.round(w/26)*26;return Math.max(fl,Math.min(fy+mix(w,t,.45),top+fbm(x*.01,z*.01)*(k?14:40)))},
@@ -264,7 +264,7 @@ const W=[
  wx:{nm:'雷暴',n:700,v:[46,-9,10],c:'#f2dcc0',len:.03,fog:[14,190],sky:['#4a3a34','#8a6248'],bolt:2,wind:[2,0],dim:.4}},
 {id:'saturn',dim:.82,hl:.45,pl:.6,nm:'土星',dot:'#e3cf9b',cloud:1,fact:'重力約 1.07 g，風速可達每小時 1,800 km',note:'點亮六角形的六個浮台。跳起後按住「跳」滑翔，順著風繞圈飛得最遠。',g:20,jv:11.5,sky:['#44385e','#ffda97'],fog:[90,1100],sea3:['#fbeec6','#e0c27e','#ad8a4c'],spot:{c:'#a87a34',r:150,hex:1,sw:.5},band:1,sun:['#fff3d2',1.8,[.55,.55,.3],.2],amb:['#fff0c8','#a08450',1.08],plat:['#cbb98c','ruin'],seed:11,rings:{r:[1250,2300],tilt:[-.92,0,.14],y:-550,c:['#fff3d6','#cbb383'],o:.9},tags:[['北極六角形風暴',0,-14,-150]],
  wx:{nm:'強風暴',n:900,v:[62,-3,-14],c:'#fff2cc',len:.03,fog:[14,220],sky:['#7a673c','#b99b5c'],bolt:1,wind:[2.6,-.4],dim:.55}},
-{id:'uranus',dim:.68,hl:.3,pl:.85,nm:'天王星',dot:'#aee3e6',cloud:1,fact:'重力約 0.89 g，最低約 -224°C',note:'按「重力」讓重力偏向左或右，跳躍會往那邊飄，才到得了兩側的冰島。',g:17,jv:11,sky:['#05102a','#5096a6'],stars:.85,aurora:['#4dffb0','#ff6ad0',.85],fog:[40,760],sea3:['#a6dfe3','#5fa6ae','#2f6872'],sun:['#a9f4ff',1.4,[-.6,.35,-.3],.12],amb:['#a8e6ea','#28505a',.86],plat:['#d5eef2','ice'],seed:19,rings:{r:[1400,1800],tilt:[0,1.57,.35],y:0,x:-520,c:['#cfe9ea','#7fa5a8'],o:.55},tags:[['幾乎直立的光環',-330,640,-1400]],
+{id:'uranus',dim:.68,hl:.3,pl:.85,nm:'天王星',dot:'#aee3e6',cloud:1,fact:'重力約 0.89 g，最低約 -224°C',note:'走到平台邊緣按「重力」，跳躍會往冰島那邊飄得更遠。收集三顆鑽石核心。',g:17,jv:11,sky:['#05102a','#5096a6'],stars:.85,aurora:['#4dffb0','#ff6ad0',.85],fog:[40,760],sea3:['#a6dfe3','#5fa6ae','#2f6872'],sun:['#a9f4ff',1.4,[-.6,.35,-.3],.12],amb:['#a8e6ea','#28505a',.86],plat:['#d5eef2','ice'],seed:19,rings:{r:[1400,1800],tilt:[0,1.57,.35],y:0,x:-520,c:['#cfe9ea','#7fa5a8'],o:.55},tags:[['幾乎直立的光環',-330,640,-1400]],
  wx:{nm:'鑽石雨',n:900,v:[3,-17,1],c:'#ffffff',size:4.5,spark:1,fog:[16,260],sky:['#102a33','#4d8f98'],wind:[.5,0],dim:.9}},
 {id:'neptune',dim:.52,hl:.7,pl:1,nm:'海王星',dot:'#4f82d6',cloud:1,fact:'重力約 1.14 g，風速約每小時 2,000 km',note:'沿著浮台往前跳，繫上三個定位錨。順風再跳，風暴巨口會從後面吞掉浮台。',g:21,jv:12.5,sky:['#0a123f','#659de3'],stars:.8,aurora:['#5affd8','#a98bff',.55],fog:[60,820],sea3:['#8fb6f0','#3f6fc4','#1c3a86'],spot:{c:'#10245c',r:140,sw:1},sun:['#e4efff',1.05,[.4,.6,.4],.1],amb:['#b4d0ff','#2a4a94',.7],plat:['#c9d4e4','disc'],seed:29,move:1,tags:[['大暗斑',0,-14,-150]],
  wx:{nm:'超音速狂風',n:1000,v:[95,-4,16],c:'#dcebff',len:.035,fog:[10,170],sky:['#142c66','#3f66ae'],wind:[3.6,0],dim:.5}},
@@ -730,7 +730,19 @@ function visitorCraft(){
  }
  S2.add(ribs);return S2;
 }
+/* 三仙台：三座岩峰立在低平礁岩上；八拱跨海步橋接到岸邊（5,000 年前還沒有橋） */
+function sanxiantai(){
+ const cx=352,cz=-520,ax=.83,az=.558,U=150,Vv=62,nu=170,nv=74,pos=[],col=[],idx=[],hump=[[-84,2,43,38,72,.52],[-70,8,24,22,50,.6],[-6,-4,48,42,104,.5],[14,4,28,26,74,.6],[80,3,40,36,64,.55],[94,-4,20,20,44,.6],[38,14,20,17,30,.6],[-126,-6,16,13,22,.6],[122,8,15,13,18,.6]],K=C('#fff'),rockA=C('#5f564c'),rockB=C('#8d8070'),gr=C('#4d7038'),gl=C('#7d9a4a'),wet=C('#2f2f2e');
+ const H=(u,v)=>{const w1=fbm(u*.045+9,v*.045,4)-.5,e=1-Math.sqrt((u/(U-6))**2+(v/(Vv-7))**2)+w1*.42;let h=-9+16*sm((e+.05)/.24)+fbm(u*.11,v*.11,3)*3.4*sm(e*5);for(const[a,b,ru,rv,T1,p]of hump){const du=u-a+w1*13,dv=v-b+(fbm(u*.06,v*.06+7,3)-.5)*15,d=1-(du/ru)**2-(dv/rv)**2;if(d>0){const m=Math.pow(d,p)*T1*(.72+.56*fbm(u*.05+a,v*.05,3))-(ridge(u*.075+a,v*.075,3)-.42)*22*Math.sqrt(d*(1-d))*1.6;h=Math.max(h,6+m)}}return h};
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=(i/nu*2-1)*U,v=(j/nv*2-1)*Vv,h=H(u,v);pos.push(cx+u*ax-v*az,h,cz+u*az+v*ax);const st=Math.hypot(H(u+1.6,v)-h,H(u,v+1.6)-h)/1.6,n=fbm(u*.12+3,h*.13+v*.03,3),g=sm((h-11)/16)*sm((3.1-st)/1.9)*(.7+.75*fbm(u*.07,v*.07,3));K.copy(rockA).lerp(rockB,clamp(n*1.7-.35,0,1)).lerp(c1.copy(gr).lerp(gl,n),clamp(g,0,.92));if(h<3.4)K.lerp(wet,sm((3.6-h)/3)*.8);col.push(K.r,K.g,K.b);if(i<nu&&j<nv){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;idx.push(a,c,b,b,c,d)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const I=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,side:2}));grp.add(I);
+ if(TK.past)return;
+ /* 八拱步橋：側面輪廓拉伸成一座橋，橋面一波一波起伏 */
+ const A=V(332,0,-478),B=V(186,0,-28),L=A.distanceTo(B),N=8,W1=L/N,y0=7.5,sh=new THREE.Shape(),top=x=>y0+7.2*Math.abs(Math.sin(x/W1*Math.PI))**.8;sh.moveTo(0,-9);for(let i=0;i<=N*16;i++)sh.lineTo(i/(N*16)*L,top(i/(N*16)*L));sh.lineTo(L+7,y0);sh.lineTo(L+34,1.2);sh.lineTo(L+34,-9);sh.lineTo(L,-9);for(let k=N-1;k>=0;k--){const x0=k*W1,pw=3;sh.lineTo(x0+W1-pw,-9);for(let i=0;i<=14;i++){const f=1-i/14;sh.lineTo(x0+pw+f*(W1-2*pw),.4+(top(x0+W1/2)-3)*Math.sqrt(Math.max(0,1-(2*f-1)**2)))}sh.lineTo(x0+pw,-9)}
+ const bg=new THREE.ExtrudeGeometry(sh,{depth:5,bevelEnabled:false,curveSegments:1}),q=new THREE.Group();add(q,bg,mat('#d8cfc0',{roughness:.85}));const rl=[];for(const z of[.25,4.75])for(let i=0;i<N*16;i++){const x0=i/(N*16)*L,x1=(i+1)/(N*16)*L;rl.push(x0,top(x0)+1.3,z,x1,top(x1)+1.3,z,x0,top(x0),z,x0,top(x0)+1.3,z)}const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(rl,3));q.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:'#f4ede0'})));
+ q.position.copy(A);q.rotation.y=-Math.atan2(B.z-A.z,B.x-A.x);grp.add(q);q.traverse(o=>{o.castShadow=false})}
 function beach(){
+ sanxiantai();
  const gx=-6,gz=-26,gy=heightAt(gx,gz)-.6,G=new THREE.Group(),rk=mat('#5d676a',{map:grit,flatShading:true}),t=glyph();
  const sg=new THREE.BoxGeometry(9.4,6.4,1.5,6,4,1),a=sg.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i);a.setXYZ(i,x+(hash(Math.round(y*9),7)-.5)*.5*(Math.abs(x)>4?1:0),y+(hash(Math.round(x*9),3)-.5)*.9*(y>3?1:0),z-(z<0?hash(Math.round(x*9),Math.round(y*9))*.9:0))}sg.computeVertexNormals();
  add(G,sg,rk,0,3.2,0);const q=new THREE.Mesh(new THREE.PlaneGeometry(8.4,5.2),mat('#3a3f41',{emissive:'#ffffff',emissiveMap:t,emissiveIntensity:1.1}));q.position.set(0,3.1,.78);G.add(q);G.position.set(gx,gy,gz);G.rotation.y=.2;grp.add(G);grp.userData.inscription=G;G.userData.panel=q;anim.push(k=>{q.material.emissiveIntensity=1+.35*Math.sin(k*1.7)});
@@ -749,17 +761,17 @@ function beach(){
  const cz=-12,cx=5,cy=heightAt(cx,cz);for(let i=0;i<5;i++){const o=add(grp,cyl(.09,.12,1.3,6),mat('#4b3422'),cx+Math.cos(i*1.26)*.35,cy+.35,cz+Math.sin(i*1.26)*.35);o.rotation.set(Math.sin(i*1.26)*-.8,0,Math.cos(i*1.26)*.8)}const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#ff9a3c',blending:2,depthWrite:false}));fl.position.set(cx,cy+.9,cz);grp.add(fl);const f2=new THREE.PointLight('#ff9a3c',30,16);f2.position.set(cx,cy+1.4,cz);grp.add(f2);anim.push(k=>{const v=1.7+Math.sin(k*11)*.2+Math.sin(k*17)*.15;fl.scale.set(v,v*1.4,1);f2.intensity=v*18})}
 /* ---------- 天空中的星體 ----------
  [種類, 名稱, 方位角(相對能量環方向,右為正), 仰角, 視直徑(度), 每秒漂移(度)]；角度大小比真實放大，看起來才壯觀 */
-const SKY={callisto:[['jupiter','木星',-13.7,15,16],['ganymede','木衛三',6.8,12.5,2.6],['europa','木衛二',12,28.5,1.3],['io','木衛一',8,24,1.4]],titan:[['saturn','土星',-16,14.6,14.5]],titania:[['uranus','天王星',-12.5,15.5,16],['miranda','天衛五',15,29,1.2],['ariel','天衛一',9.5,28,1.8]],triton:[['neptune','海王星',-12.8,16,16],['proteus','海衛八',14.5,31,1]],
+const SKY={callisto:[['jupiter','木星',-13.7,15,16],['ganymede','木衛三',4.5,11.5,2.6],['europa','木衛二',12,30,1.3],['io','木衛一',4,23.5,1.4]],titan:[['saturn','土星',-16,14.6,14.5]],titania:[['uranus','天王星',-13.8,15.5,16],['miranda','天衛五',7,38,1.2],['ariel','天衛一',1.5,33,1.8]],triton:[['neptune','海王星',-12.8,16,16],['proteus','海衛八',14.5,31,1]],
  beach:[['moon','月球',12,16,5.5]],
  moon:[['earth','地球',-10.5,15,15.5]],
- mars:[['phobos','火衛一',-12,20,4],['deimos','火衛二',-4,22,1.7]],
+ mars:[['phobos','火衛一',-14,23,4],['deimos','火衛二',-2.5,24,1.7]],
  mercury:[['venus','金星',-5,20,2]],
  venus:[],
- jupiter:[['io','木衛一',-13.5,17.5,4.6],['europa','木衛二',-4.3,17,3.6],['ganymede','木衛三',5.8,16,5.2],['callisto','木衛四',14.5,10.2,3.2]],
- saturn:[['titan','土衛六',8.5,11.5,5.6],['enceladus','土衛二',14.5,17,2.4],['mimas','土衛一',-3.8,17,2]],
- uranus:[['titania','天衛三',6,16.6,4.6],['miranda','天衛五',-2.8,17,2.8],['ariel','天衛一',13.5,12,3.2]],
+ jupiter:[['io','木衛一',-16,20.5,4.6],['europa','木衛二',-2,18.5,3.6],['ganymede','木衛三',5.8,16,5.2],['callisto','木衛四',14.5,10.2,3.2]],
+ saturn:[['titan','土衛六',8.5,11.5,5.6],['enceladus','土衛二',14.5,17,2.4],['mimas','土衛一',-1.8,19,2]],
+ uranus:[['titania','天衛三',6,16.6,4.6],['miranda','天衛五',-1,19,2.8],['ariel','天衛一',13.5,12,3.2]],
  neptune:[['triton','海衛一',10,13,7],['proteus','海衛八',3,17,2.2]],
- pluto:[['charon','冥衛一',11.5,23,6],['nix','冥衛二',4.8,26.5,1.4],['nix','冥衛三',15.5,28.5,1.5]],
+ pluto:[['charon','冥衛一',11.5,23,6],['nix','冥衛二',7,31.5,1.4],['nix','冥衛三',15.5,28.5,1.5]],
  devourer:[['pluto','冥王星',7.5,19.5,10],['charon','冥衛一',-9,21,4.6]]
 };
 /* 行星排列規則：比這裡離太陽遠的在前方（能量環那側），離太陽近的在後方（太陽那側），離太陽的角度照真實上限。
@@ -769,7 +781,7 @@ const PN={mercury:['水星','#d9cfc4'],venus:['金星','#fff1c4'],earth:['地球
 const PLANETS={
  moon:[['jupiter',4,24,-2.8],['saturn',15.5,13,.6],['venus',184,17,-3.5],['mercury',204,20,-.9]],
  mars:[['jupiter',5.5,15,-3],['saturn',12.5,20,.4],['earth',162,16,-2.6],['venus',149,18.5,-3.2],['mercury',138,20,0]],
- mercury:[['earth',-13,16,-5],['mars',11.5,16.5,-.3],['jupiter',14,23,-2.4],['saturn',3.5,25,.7]],
+ mercury:[['earth',-13,16,-5],['mars',11.5,16.5,-.3],['jupiter',14,23,-2.4],['saturn',-7,26,.7]],
  callisto:[['saturn',15.5,12.5,-.9],['uranus',3.5,30,5.1],['mars',144,19,3.7],['earth',138.5,20.5,.5],['venus',120.5,23,-.7]],
  jupiter:[['uranus',1.5,26,5.1],['mars',189,18,3.7],['earth',162.5,19,.5],['venus',181,19.5,-.7]],
  saturn:[['jupiter',143,16,0],['mars',182.5,19,5.2],['earth',167,20,1.8]],
@@ -814,7 +826,7 @@ SUN.home=[3,4.8,3.4];GLARE.home=['#ffad62',1500,.26,'#ffe0b0',480,.42,900,.2,'#f
 const BACK={home:[3,4.8],callisto:[128,22],titan:[220,19],titania:[131,24],triton:[229,20],solar:[5,34],beach:[166,27],devourer:[149,20],mars:[126,21],moon:[224,22],mercury:[131,19],pluto:[219,23],venus:[137,28]};
 const sunAt=id=>{const[a,e,d]=SUN[id];return id==='beach'&&TK.past?[186,15,d]:BACK[id]?[...BACK[id],d]:[a+(a>0?160:200),e,d]};
 /* 噬星 [方位, 仰角]：大小由關卡順序決定，每一關固定放大 1.44 倍（0.6 度到 16 度）；走近能量環時再連續長大到 1.2 倍 */
-const OMEN_AT={callisto:[13,19],titan:[13.7,13.5],titania:[12.5,15.5],triton:[13.6,16],beach:[5.5,14],moon:[6.5,10],mars:[-7,11.5],mercury:[5,11.5],jupiter:[-9.5,13.8],saturn:[-10.5,14.8],uranus:[-9.5,12],neptune:[-10.5,16.5],pluto:[-7.5,22]};
+const OMEN_AT={callisto:[13,19],titan:[14.3,13.5],titania:[12,15.5],triton:[13.6,16],beach:[4.5,14],moon:[6.5,10],mars:[-7,11.5],mercury:[5,11.5],jupiter:[-9.5,13.8],saturn:[-10.5,14.8],uranus:[-9.5,12],neptune:[-10.5,16.5],pluto:[-7.5,22]};
 const PARENT={callisto:'jupiter',titan:'saturn',titania:'uranus',triton:'neptune'};
 const OMEN_STEP=['beach','trench','moon','mars','mercury','venus','jupiter','saturn','uranus','neptune','pluto'];
 const OMEN=Object.fromEntries(Object.entries(OMEN_AT).map(([k,p])=>[k,[...p,.6*Math.pow(1.44,(PARENT[k]?OMEN_STEP.indexOf(PARENT[k])-.5:OMEN_STEP.indexOf(k))-1)]]));
@@ -978,7 +990,7 @@ function skyBodies(){if(w.quake)giantSun();
   else{const sp=BT[k][4];m=new THREE.Mesh(sp==='lump'?lumpGeo():k==='earth'||deg>14?ball(1,72,48):ball(1,44,30),bodyM(bodyTex(k,deg>14||k==='devourer'&&deg>5?'hi':''),k==='devourer'?air*.5:air,1,k==='devourer'?1:0));m.scale.setScalar(rad);if(w.id==='titan'&&k==='saturn')m.material.uniforms.op.value=.81;
    if(k==='jupiter'||k==='saturn'){m.material.uniforms.hz.value.set(k==='saturn'?'#ffd792':'#ffc598');m.material.uniforms.hk.value=.44}
    if(k==='saturn'||PARENT[w.id]===k&&k==='uranus')planetRing(G,rad,k);if(k==='neptune'||k==='uranus'){m.material.uniforms.hz.value.set(k==='uranus'?'#c8fbff':'#7fb2ff');m.material.uniforms.hk.value=.9}if(sp==='earth'||sp==='haze'){m.material.uniforms.hz.value.set(sp==='earth'?'#6fb4ff':'#ffb45a');m.material.uniforms.hk.value=1.3}G.add(m);
-   if(k==='devourer'){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#ff2a14',fog:false,depthWrite:false,blending:2,transparent:true,opacity:.6}));q.scale.setScalar(rad*(deg<2?7:4.4));q.userData.o=.6;G.add(q)}}
+   if(k==='devourer'){const q=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:'#ff2a14',fog:false,depthWrite:false,blending:2,transparent:true,opacity:.6}));q.scale.setScalar(rad*(deg<2?6:3.4));q.userData.o=.6;G.add(q)}}
   {const d=toDir(az,el),l=sdir.clone().addScaledVector(d,-sdir.dot(d)).normalize().multiplyScalar(.85).addScaledVector(d,-.6).normalize();m.material.uniforms.L.value=l}
   const faint=kind==='devourer'&&w.id==='beach'; /* 地球上肉眼看不到，要用望遠鏡 */
   const parent=PARENT[w.id]===kind;
@@ -986,7 +998,7 @@ function skyBodies(){if(w.quake)giantSun();
   const inset=()=>clamp((.81-cam.aspect)*3.3,0,1)*(parent||kind==='devourer'&&PARENT[w.id]?1:0);
   let compact=inset(),lift=0,want=0,tick=(skyT.length*5)%23;const T2={dir:V(0,0,0),nm,kind,deg:star&&kind!=='sun'?deg*.42:deg,m,vis:1};skyT.push(T2);G.children.forEach(o=>o.renderOrder=o.userData.ring?(o.material.uniforms.f.value?-4:-6):-5);dome.add(G);dome.x.push(G);
   anim.push((t,e)=>{compact+=.12*(inset()-compact);
-   const offset=az*(1.-compact*(parent?(kind==='jupiter'?.409:.33):.24));
+   const offset=az*(1.-compact*(parent?(kind==='jupiter'?.409:.33):.08));
    const altitude=el+compact*(parent?3.4:1.6);
    const a=base+(offset+(kind==='sun'||kind==='devourer'?0:Math.sin(t*.05+az)*.9))*Math.PI/180;if(grid&&kind!=='sun'){ /* 被地形擋到就升高，底邊至少高出山頂 1.2 度 */
    if(tick++%23===0||!T2.up){const hz=skyline(a,T2.deg);want=clamp(hz+1.2+T2.deg/2-altitude,0,Math.max(0,44-altitude));if(!T2.up){T2.up=1;lift=want}}lift+=(want-lift)*.03}
@@ -1804,10 +1816,10 @@ function quest(o){
  const next=()=>o.pts.filter(q=>!q.on).sort((a,b)=>Math.hypot(a.p.x-P.x,a.p.z-P.z)-Math.hypot(b.p.x-P.x,b.p.z-P.z))[0];
  m.near=next;m.tg=()=>(m.rep||next()).p;m.label=()=>o.verb+'　'+m.n+' / '+N;m.find=()=>m.rep?o.doing+' '+Math.round(m.rep.w/o.T*100)+'%，不要離開':o.goal+'（'+m.n+' / '+N+'）';
  m.act=()=>{const q=next();if(!q||busy||cine||m.rep)return;m.rep=q;q.w??=0;o.begin?.(m,q)};
- m.finish=()=>{m.done=true;m.n=N;m.rep=null;for(const q of o.pts)q.on=true;$('flash').hidden=true;meter(null);o.win?.(m)};
+ m.finish=()=>{m.done=true;m.n=N;m.rep=null;for(const q of o.pts)q.on=true;$('flash').hidden=!o.keep;meter(null);o.win?.(m)};
  const fixed=q=>{m.rep=null;q.on=true;m.n++;m.cp=P.clone();flashE.position.copy(q.p).add(V(0,q.top||4.6,0));flashE.userData.t=.3;if(m.n>=N){m.finish();say(...o.end)}else say(o.one,'還剩 '+(N-m.n)+' 個，先去哪一個都可以。')};
  m.hit=x=>{m.hits++;m.rep=null;fade(x,()=>{P.copy(m.cp||startP);ground=true;vel.set(0,0,0);safe.copy(P);o.reset?.(m)})};
- m.fcd=o.fcd||8;m.fname=o.fname;if(o.flash)m.flash=()=>{if(m.cd>0||m.done||busy||cine||dive)return;m.cd=m.fcd;if(o.quiet)return o.flash(m);flashE.position.copy(P).add(V(-Math.sin(face)*2,2,-Math.cos(face)*2));flashE.userData.t=0;alertCap(o.flash(m)||'附近沒有東西被照到',1.8)};
+ m.fcd=o.fcd||8;m.fname=o.fname;if(o.flash)m.flash=()=>{if(m.cd>0||m.done&&!o.keep||busy||cine||dive)return;m.cd=m.fcd;if(o.quiet)return o.flash(m);flashE.position.copy(P).add(V(-Math.sin(face)*2,2,-Math.cos(face)*2));flashE.userData.t=0;alertCap(o.flash(m)||'附近沒有東西被照到',1.8)};
  m.step=(dt,t)=>{if(!m.u){startP.copy(P);o.start?.(m)}m.u+=dt;m.cd=Math.max(0,m.cd-dt);
   if(o.flash){const f=$('flash');f.style.setProperty('--cd',Math.round((1-m.cd/m.fcd)*100)+'%');f.setAttribute('aria-disabled',m.cd>0)}
   if(m.rep){const q=m.rep,d=Math.hypot(q.p.x-P.x,q.p.z-P.z);if(d>8.5){m.rep=null;alertCap('離太遠了，中斷',1.6)}else if((q.w+=dt)>=o.T)fixed(q)}
@@ -1880,16 +1892,18 @@ const MISSION={
     for(const q of A)if(q.white){const top=ground&&on===q;if(q.u>0||top)q.u+=dt;const e=q.u;if(e>3&&e<7){q.y=q.top-(e-3)*9;q.o.visible=q.y>q.top-14}else if(e>=7){q.u=0;q.y=q.top;q.o.visible=true}q.o.position.y=q.oy+q.y-q.top;q.o.material.emissiveIntensity=e>0&&e<3?1.1+.5*Math.sin(t*(6+e*8)):.35+.1*Math.sin(t*2)}}});Q.charge=true;return Q},
  /* 天王星：切換重力方向 */
  uranus(){
-  const mk=(x,y,z,R,i)=>{const p={x,y,z,r:R,i,bx:x,by:y,mv:0};platform(p,false);plats.push(p);return p},I=[mk(-38,.4,-116,6.2,3),mk(43,.6,-130,6.2,4),mk(-47,.2,-153,6.2,5)],big=plats[2];
-  const steel=mat('#cfdde2',{metalness:.6,roughness:.3}),pts=I.map(q=>{const g=new THREE.Group();g.position.set(q.x,q.y,q.z);grp.add(g);add(g,new THREE.CylinderGeometry(.8,1.1,.6,6),steel,0,.3,0);const gm=new THREE.MeshBasicMaterial({color:'#c9f4ff',transparent:true,opacity:.9}),o=add(g,new THREE.OctahedronGeometry(1),gm,0,2.2,0);o.scale.y=1.5;o.castShadow=false;const bm=new THREE.Mesh(new THREE.CylinderGeometry(.18,.4,60,6,1,true),new THREE.MeshBasicMaterial({color:'#ffe6a0',transparent:true,opacity:.28,blending:2,depthWrite:false,side:2,fog:false}));bm.position.y=33;g.add(bm);return{p:V(q.x,q.y,q.z),on:false,top:2.2,tick:(e,dt,t)=>{o.rotation.y+=dt*(e.on?2.4:.6);gm.color.set(e.on?'#7df5ff':Math.sin(t*4)>0?'#ffe6a0':'#e0f8ff');bm.material.color.set(e.on?'#6fe9f0':'#ffe6a0')}}});
+  const mk=(x,y,z,R,i)=>{const p={x,y,z,r:R,i,bx:x,by:y,mv:0},n=grp.children.length;platform(p,false);p.parts=grp.children.slice(n);plats.push(p);return p},I=[mk(-37,.4,-120,7,3),mk(42.5,.6,-133,7,4),mk(-44.5,.2,-152,7,5)],big=plats[2];
+  const steel=mat('#cfdde2',{metalness:.6,roughness:.3}),pts=I.map(q=>{const g=new THREE.Group();g.position.set(q.x,q.y,q.z);grp.add(g);add(g,new THREE.CylinderGeometry(.8,1.1,.6,6),steel,0,.3,0);const gm=new THREE.MeshBasicMaterial({color:'#c9f4ff',transparent:true,opacity:.9}),o=add(g,new THREE.OctahedronGeometry(1),gm,0,2.2,0);o.scale.y=1.5;o.castShadow=false;const bm=new THREE.Mesh(new THREE.CylinderGeometry(.18,.4,60,6,1,true),new THREE.MeshBasicMaterial({color:'#ffe6a0',transparent:true,opacity:.28,blending:2,depthWrite:false,side:2,fog:false}));bm.position.y=33;g.add(bm);q.parts.push(g);return{p:V(q.x,q.y,q.z),on:false,top:2.2,tick:(e,dt,t)=>{o.rotation.y+=dt*(e.on?2.4:.6);gm.color.set(e.on?'#7df5ff':Math.sin(t*4)>0?'#ffe6a0':'#e0f8ff');bm.material.color.set(e.on?'#6fe9f0':'#ffe6a0')}}});
   /* 鑽石刺蝟：重力一偏就跟著滾 */
   const dm=mat('#dff6ff',{metalness:.3,roughness:.08,flatShading:true,emissive:'#5fb8d0',emissiveIntensity:.35}),sk=mat('#4a5a66',{roughness:.7}),H=[[-10,-134],[9,-140],[-3,-152]].map(([x,z],i)=>{const g=new THREE.Group();add(g,new THREE.SphereGeometry(1.05,14,10),sk);const M=new THREE.InstancedMesh(new THREE.ConeGeometry(.24,1,5).translate(0,1.35,0),dm,34),o=new THREE.Object3D(),d=V(0,0,0);for(let j=0;j<34;j++){const y=1-(j+.5)/17,a=j*2.4;d.set(Math.cos(a)*Math.sqrt(1-y*y),y,Math.sin(a)*Math.sqrt(1-y*y));o.quaternion.setFromUnitVectors(V(0,1,0),d);o.updateMatrix();M.setMatrixAt(j,o.matrix)}g.add(M);grp.add(g);return{g,x,z,x0:x,z0:z,v:0,i}});
   /* 方向箭頭：腳下顯示目前重力 */
   const ar=new THREE.Group();grp.add(ar);const am=new THREE.MeshBasicMaterial({color:'#8ff4f7',transparent:true,opacity:0,depthWrite:false,side:2});for(let i=0;i<3;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.7,.7,0,0,0,0,.7],3));const o=new THREE.Mesh(g,am);o.position.x=1.6+i*.9;ar.add(o)}
-  let gx=0,gv=0,nxt=-1;const Q=quest({pts,T:1.5,verb:'收集鑽石核心',doing:'收集中',goal:'冰島核心',one:'拿到一顆鑽石核心。',end:['三顆鑽石核心都到手了，重力恢復正常。','回到中央平台，啟動能量環。'],fname:'重力',fcd:.7,quiet:1,win:()=>{gx=0},reset:()=>{gx=0},
-   flash:m=>{gx=gx?0:nxt;if(!gx)nxt*=-1;alertCap(gx<0?'重力偏向左側（面向能量環）':gx>0?'重力偏向右側（面向能量環）':'重力恢復正常',1.7);m.gx=gx},
-   step:(dt,t,m)=>{m.I=I;m.H=H;m.gx=gx;if(!m.told&&m.u>1.5){m.told=1;alertCap('按「重力」切換方向，再往那邊跳',3)}
-    gv+=(gx-gv)*(1-Math.exp(-dt*5));P.x+=gv*(ground?1.6:8.4)*dt;ar.position.set(P.x,P.y+.18,P.z);ar.rotation.y=gx<0?Math.PI:0;am.opacity+=((gx?.75:0)-am.opacity)*.15;hero.rotation.z=-gv*.16;
+  let gx=0,gv=0;/* 自動判斷要偏哪邊：在兩側冰島上就偏回中央，否則偏向目標那座島 */const want=()=>{const h=I.find(q=>Math.hypot(q.x-P.x,q.z-P.z)<q.r+1.5);return Math.sign(h&&pts[I.indexOf(h)].on?-h.x:ms.done?0:ms.tg().x)||(ms.done?0:1)};const Q=quest({pts,T:1.5,verb:'收集鑽石核心',doing:'收集中',goal:'冰島核心',one:'拿到一顆鑽石核心。',end:['三顆鑽石核心都到手了，重力恢復正常。','冰島會自己飄回中央，也可以按「重力」跳回去。'],fname:'重力',fcd:.7,quiet:1,keep:1,win:()=>{gx=0},reset:()=>{gx=0},
+   flash:m=>{const d=want();gx=gx===d?0:d;alertCap(gx?'重力偏向發光箭頭那邊，往那裡跳':'重力恢復正常',1.7);m.gx=gx},
+   step:(dt,t,m)=>{m.I=I;m.H=H;m.gx=gx;if(!m.told&&m.u>1.5){m.told=1;alertCap('走到平台邊緣，按「重力」再跳',3)}
+    if(m.done){const q=I.find(k=>k===on);if(q&&ground){const x=big.x-q.x,z=big.z-q.z,l=Math.hypot(x,z);if(l>big.r+q.r+.6){const k=4.5*dt/l;q.x+=x*k;q.z+=z*k;P.x+=x*k;P.z+=z*k;for(const o of q.parts){o.position.x+=x*k;o.position.z+=z*k}}}}
+    else if(ground&&on&&!gx&&!m.hint&&on===big){const p=m.tg(),e=Math.hypot(P.x-big.x,P.z-big.z);if(e>big.r-3.5&&Math.hypot(p.x-P.x,p.z-P.z)<26){m.hint=1;alertCap('現在按「重力」，再往冰島跳',2.2)}}
+    gv+=(gx-gv)*(1-Math.exp(-dt*5));P.x+=gv*(ground?1.2:9.5)*dt;ar.position.set(P.x,P.y+.18,P.z);ar.rotation.y=gx<0?Math.PI:0;am.opacity+=((gx?.75:0)-am.opacity)*.15;hero.rotation.z=-gv*.16;
     blockBy(I.map(q=>({x:q.x,z:q.z,r:.9,y:q.y+4})));if(ground&&on&&!m.done&&Math.hypot(P.x-on.x,P.z-on.z)<on.r-1.2)m.cp=V(mix(P.x,on.x,.25),P.y,mix(P.z,on.z,.25));
     for(const h of H){h.v+=((gx?gx*9:Math.sin(t*.4+h.i*2)*1.6)-h.v)*(1-Math.exp(-dt*(gx?1.3:2)));const lim=Math.sqrt(Math.max(4,(big.r-2)**2-(h.z-big.z)**2));h.x=clamp(h.x+h.v*dt,big.x-lim,big.x+lim);if(Math.abs(h.x-big.x)>=lim-.01)h.v*=.2;h.g.position.set(h.x,big.y+1.5,h.z);h.g.rotation.z-=h.v*dt/1.4;
      if(!m.done&&Math.hypot(P.x-h.x,P.z-h.z)<2.3&&P.y<big.y+2.4&&P.y>big.y-1&&!(h.c>t)){h.c=t+1.2;const a=Math.atan2(P.x-h.x,P.z-h.z);vel.x=Math.sin(a)*11+h.v*.6;vel.z=Math.cos(a)*11;vel.y=6;ground=false;P.y+=.1;alertCap('被鑽石刺蝟撞開了！',1.3)}}}});return Q},
@@ -1925,7 +1939,7 @@ const MISSION={
     /* 風向：順風 5 秒、逆風 4 秒 */
     const c=t%9;wd=c<5?1:-1;wv+=(wd-wv)*(1-Math.exp(-dt*3));m.wd=wd;m.wc=c;if(!m.told&&m.u>1.5){m.told=1;alertCap('沿左邊浮台往前，等藍色順風再跳',3)}
     wa+=dt*.34*wv;ws.forEach(([a,r1,h,v],i)=>{const A=1.8+((a+wa*v)%3.5+3.5)%3.5,B=A-.09*v*wv;wp.set([C0.x+Math.cos(A)*r1,C0.y+h,C0.z+Math.sin(A)*r1,C0.x+Math.cos(B)*r1,C0.y+h,C0.z+Math.sin(B)*r1],i*6)});wg.attributes.position.needsUpdate=true;wm.color.set(wd>0?'#9fe8ff':'#ffb08a');
-    if(m.done){const q=F[9],x=q.x-C0.x,z=q.z-C0.z,l=Math.hypot(x,z);if(l>C0.r+q.r+1){const k=3.4*dt/l;const dx=-x*k,dz=-z*k;q.x+=dx;q.z+=dz;if(on===q&&ground){P.x+=dx;P.z+=dz}for(const[o]of q.parts){o.position.x+=dx;o.position.z+=dz}}return}
+    if(m.done){const q=F[9],x=q.x-C0.x,z=q.z-C0.z,l=Math.hypot(x,z);if(l>C0.r+q.r+1){const k=5.5*dt/l;const dx=-x*k,dz=-z*k;q.x+=dx;q.z+=dz;if(on===q&&ground){P.x+=dx;P.z+=dz}for(const[o]of q.parts){o.position.x+=dx;o.position.z+=dz}}return}
     if(!ground){const x=P.x-C0.x,z=P.z-C0.z,l=Math.hypot(x,z)||1,k=sm((l-28)/8)*(1-sm((l-62)/12))*4*wv*(easy&&wv<0?.4:1);P.x+=-z/l*k*dt;P.z+=x/l*k*dt}
     if(ground&&on&&!F.includes(on)){m.cp=P.clone();if(F.some(q=>q.s>.2))back()}
     let cur=null;for(const q of F){if(ground&&on===q){cur=q;if(!q.u)q.u=.01;if(q.u<L-2)m.cp=V(mix(P.x,q.x,.4),q.y0+.1,mix(P.z,q.z,.4))}if(q.u>0)q.u+=dt;const f=clamp((q.u-L)/1.1,0,1);if(f!==q.s){const y=q.y0-f*f*16;q.s=f;q.y=f>.45?-60:y;for(const[o,oy]of q.parts)o.position.y=oy+y-q.y0}}
@@ -2331,7 +2345,8 @@ function homeStep(c,t0){const cm=calm(),t=t0,d=sun.userData.d,h=V(d.x,0,d.z).nor
  const s=sm(t0/1.2);if(s<1){const Q=cam.quaternion.clone(),p=cam.position.clone();cam.quaternion.copy(c.q0).slerp(Q,s);cam.position.copy(c.c0).lerp(p,s)}
  cam.fov=mix(baseFov(),innerWidth<innerHeight?17:9.5,z);cam.updateProjectionMatrix();
  if(t>HT.end)homeEnd()}
-function homeEnd(){homeSet(99);if(!busy){$('fade').style.opacity=0;setTimeout(()=>{if(!busy)$('fade').style.background=''},450)}HM.done=1;cine=null;cap('');$('hskip').hidden=true;cam.fov=baseFov();cam.updateProjectionMatrix();yaw=face=Math.atan2(-sun.userData.d.x,-sun.userData.d.z)+.2;hero.rotation.set(0,face,0);$('fact').textContent=w.fact;$('note').textContent=w.note;infoClose()}
+function homeEnd(){homeSet(99);if(!busy){$('fade').style.opacity=0;setTimeout(()=>{if(!busy)$('fade').style.background=''},450)}HM.done=1;cine=null;cap('');$('hskip').hidden=true;cam.fov=baseFov();cam.updateProjectionMatrix();yaw=face=Math.atan2(-sun.userData.d.x,-sun.userData.d.z)+.2;hero.rotation.set(0,face,0);$('fact').textContent=w.fact;$('note').textContent=w.note;infoClose();clearTimeout(winT0);winT0=setTimeout(()=>{if(w.id==='home'&&HM.done&&!cine){for(const i in keys)keys[i]=0;stick.x=stick.y=0;$('win').hidden=false;$('winOk').focus({preventScroll:true})}},900)}
+let winT0=0;$('winOk').onclick=()=>{$('win').hidden=true;$('winOk').blur()};$('winRe').onclick=()=>{$('win').hidden=true;fly(W[0])};
 $('hskip').onclick=()=>{if(cine?.type==='home')homeEnd()};
 /* 五道光柱匯集，頭頂打開漩渦 */
 function vortexStep(c,t){const B=boss,k=calm()?1:sm((t-1.3)/2.4);if(!c.c0){c.c0=cam.position.clone();const v=P.clone().sub(B.c).setY(0).normalize();c.c1=P.clone().addScaledVector(v,9).add(V(2.5,4.2,0));c.c1.y=Math.max(c.c1.y,heightAt(c.c1.x,c.c1.z)+3)}if(t>1.3&&!c.f){c.f=1;flashE.position.copy(B.c).add(V(0,B.H-3,0));flashE.userData.t=.3}B.open=k;
@@ -2856,7 +2871,7 @@ const panel=(p,b,v)=>{$(p).hidden=!v;$(b).setAttribute('aria-expanded',v)},shut=
 $('cur').onclick=()=>{const v=$('pick').hidden;shut();panel('pick','cur',v);if(v)$('pick').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})};
 $('menu').onclick=()=>{const v=$('side').hidden;shut();panel('side','menu',v)};
 const wxUI=()=>{$('wx').setAttribute('aria-pressed',!!storm);$('wx').textContent=storm?w.wx.nm:'極端天氣'};
-const load=n=>{cap('');if(!busy)$('wt').hidden=true;pend=null;$('hskip').hidden=true;HM.gy=0;HM.sn=1;HM.done=0;if(cine?.type==='home'){cam.fov=baseFov();cam.updateProjectionMatrix()}if(cine&&(cine.type==='suck'||cine.type==='wake'||cine.type==='home')){cine=null;hero.rotation.set(0,hero.rotation.y,0);sub.rotation.set(0,sub.rotation.y,0);if(!busy)$('fade').style.opacity=0}if(scope)setScope(false);w=n;storm=k=0;build();place();show()};
+const load=n=>{clearTimeout(winT0);$('win').hidden=true;cap('');if(!busy)$('wt').hidden=true;pend=null;$('hskip').hidden=true;HM.gy=0;HM.sn=1;HM.done=0;if(cine?.type==='home'){cam.fov=baseFov();cam.updateProjectionMatrix()}if(cine&&(cine.type==='suck'||cine.type==='wake'||cine.type==='home')){cine=null;hero.rotation.set(0,hero.rotation.y,0);sub.rotation.set(0,sub.rotation.y,0);if(!busy)$('fade').style.opacity=0}if(scope)setScope(false);w=n;storm=k=0;build();place();show()};
 const travel=n=>{TK.past=false;warp(n)};
 W.forEach(n=>{const b=document.createElement('button');const i=document.createElement('i');i.style.background=`radial-gradient(circle at 35% 30%,#fff8,transparent 45%),${n.dot}`;b.append(i,n.nm);b.onclick=()=>n!==w&&travel(n);$('pick').append(b)});
 
@@ -2919,7 +2934,7 @@ function step(dt){if(pend){const f=pend;pend=null;f()}
  if(grid&&P.y<f)P.y=f;
  }
  const r=w.river,burn=r?.hot&&Math.abs(P.x-r.f(P.z))<r.w*1.25&&P.y<r.lv-1.2||w.isles&&P.y<w.lava+.5&&!cine&&!dive;
- if((P.y<-26&&!grid)||burn)fade(burn?w.isles?'掉進熔岩，回到上一座島':'熔岩太燙了，退回岸邊':'掉進高壓雲層，回到平台',()=>{if(burn)P.copy(safe);else if(lit)P.set(gatePos.x-4,gatePos.y,gatePos.z+22);else P.copy(ms&&!ms.done&&ms.cp||startP);ground=true;vel.set(0,0,0)});
+ if((P.y<-26&&!grid)||burn)fade(burn?w.isles?'掉進熔岩，回到上一座島':'熔岩太燙了，退回岸邊':'掉進高壓雲層，回到平台',()=>{if(burn)P.copy(safe);else if(lit)P.set(gatePos.x-4,gatePos.y,gatePos.z+22);else if(ms?.done)P.set(gatePos.x-4,gatePos.y+.1,gatePos.z+22);else P.copy(ms?.cp||startP);ground=true;vel.set(0,0,0)});
  else if(ground&&grid&&!(r?.hot&&Math.abs(P.x-r.f(P.z))<r.w*2.8)){safe.copy(P);const q=isleOf(P.x,P.z);if(q){const d=Math.hypot(P.x-q[0],P.z-q[1]),m=q[2]*.55;if(d>m){safe.x=mix(q[0],P.x,m/d);safe.z=mix(q[1],P.z,m/d)}}}
  if(w.bl)for(const[x,z,R]of w.bl){const a=P.x-x,b=P.z-z,d=Math.hypot(a,b),q=R*1.15;if(d<q&&d>.01){P.x=x+a/d*q;P.z=z+b/d*q}}
  if(capT>0&&(capT-=dt)<=0)cap('');if(ms&&!cine&&!busy&&!dive)ms.step(dt,t);if(ms?.glide||wings?.visible){if(cine)glideOn=false;wingStep(dt)}
