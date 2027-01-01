@@ -135,9 +135,17 @@ function pass(frag,uniforms){const m=new T.ShaderMaterial({depthTest:false,depth
 post.bright=pass('uniform sampler2D a;void main(){vec3 c=min(texture2D(a,u).rgb,vec3(4.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.82,1.5,l),1.);}',{a:{value:null}});
 post.blur=pass('uniform sampler2D a;uniform vec2 d;void main(){vec3 c=texture2D(a,u).rgb*.227;c+=(texture2D(a,u+d*1.38).rgb+texture2D(a,u-d*1.38).rgb)*.316;c+=(texture2D(a,u+d*3.23).rgb+texture2D(a,u-d*3.23).rgb)*.07;gl_FragColor=vec4(c,1.);}',{a:{value:null},d:{value:new T.Vector2()}});
 post.mix=pass('uniform sampler2D a,b,c;uniform float boost;void main(){vec3 x=texture2D(a,u).rgb+texture2D(b,u).rgb*.5+texture2D(c,u).rgb*.55;x*=1.-.32*dot(u-.5,u-.5)*2.;x=mix(x,1.-exp(-x*1.25),smoothstep(.6,1.6,max(x.r,max(x.g,x.b))));gl_FragColor=vec4(x,1.);\n#include <colorspace_fragment>\n}',{a:{value:null},b:{value:null},c:{value:null},boost:{value:0}});
-let resK=1,still=0;
+let resK=1,resTop=1,resUp=0,resGood=0,still=0;
+// 低畫質的解析度：resK 1 最清楚、0 最省。手機從最清楚開始，跑不動才降，順了再升回來
+function lowRatio(w,h){const d=devicePixelRatio||1,lo=min(d,1.1,sqrt(1000000/(w*h)));return quality==='一般'?lo:lerp(lo,max(lo,min(d,2,sqrt(1400000/(w*h)))),resK)}
+// 每 4 秒看一次每秒幾格。27 以下才算跑不動：手機省電模式固定 30 格，那不是跑不動
+function adapt(f){
+ if(f<27){resGood=0;if(high){high=false;resize()}else if(resK>0){if(resUp>0)resTop=max(0,resK-.34);resK=max(0,resK-.34);if(resK<.05)resK=0;resUp=0;resize()}return}
+ resUp=max(0,resUp-1);if(high)return;if(f<50){resGood=0;return}resGood++;
+ if(resK<resTop){if(resGood>=3){resGood=0;resUp=4;resK=min(resTop,resK+.34);if(resK>.95)resK=1;resize()}}
+ else if(resTop<1&&resGood>=15){resGood=0;resTop=min(1,resTop+.34);if(resTop>.95)resTop=1}}
 function resize(){still=0;
- const w=innerWidth,h=innerHeight,pr=min(devicePixelRatio||1,high?1.75:1.1,sqrt((high?2600000:1000000)/(w*h)))*(high?1:resK);
+ const w=innerWidth,h=innerHeight,pr=high?min(devicePixelRatio||1,1.75,sqrt(2600000/(w*h))):lowRatio(w,h);
  R.setPixelRatio(pr);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
  for(const k of['main','b1','b2','c1','c2'])post[k]?.dispose();
  const W=floor(w*pr),H=floor(h*pr),mk=(a,b,o={})=>new T.WebGLRenderTarget(max(2,floor(a)),max(2,floor(b)),{type:T.HalfFloatType,...o});
@@ -2180,7 +2188,7 @@ const L10=lv10&&(()=>{
   const crew=Array.from({length:14},(_,i)=>{const senior=i===0?human(0,false,true):null;
  const w=senior?{g:senior.root,pose(...args){senior.pose(...args);senior.face.set(1)}}:walker(i>1&&i%3===1?1:0);w.g.scale.setScalar(i?.94+(i*7%5)*.025:1);return{w,senior,ph:i*1.7,o:[0,0],x:0,z:0,a:0,v:0}});const t8=new T.Sprite(new T.SpriteMaterial({map:text(['A-025'],256,64,42),transparent:true,depthWrite:false}));t8.scale.set(.62,.155,1);t8.position.y=1.96;crew[0].w.g.add(t8);
   const all=scene.children.slice(n0);for(const o of all)g.add(o);scene.add(g);return{g,me,her,ex,partner,gate,sky,crew,gu,hgt,sg}}
- const title=document.createElement('div');title.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 24px #0b2c5a99;z-index:6';title.innerHTML='<div style="font:600 clamp(14px,2.2vw,24px) system-ui;letter-spacing:.5em;margin-right:-.5em">ATOM HUMAN</div><div style="font-size:clamp(54px,11vw,132px);font-weight:800;line-height:1.25;letter-spacing:.06em;margin-right:-.06em">原子人</div><div style="font-size:clamp(17px,2.4vw,28px);letter-spacing:.3em;margin-right:-.3em">第一部 完</div>';document.body.append(title);
+ const title=document.createElement('div');title.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 24px #0b2c5a99;z-index:6';title.innerHTML='<div style="font:600 clamp(14px,2.2vw,24px) system-ui;letter-spacing:.5em;margin-right:-.5em">ATOM HUMAN</div><div style="font-size:clamp(54px,11vw,132px);font-weight:800;line-height:1.25;letter-spacing:.06em;margin-right:-.06em">原子人</div><div style="font-size:clamp(17px,2.4vw,28px);letter-spacing:.3em;margin-right:-.3em">完</div>';document.body.append(title);
  // Hold the gate timeline while both EXO frames lock into place.
  const reveal=document.createElement('div'),line025=document.createElement('div');
  reveal.id='afterCredits';reveal.style.cssText='position:fixed;inset:0;z-index:10;pointer-events:none;background:#04070a 72% 50%/cover no-repeat;opacity:0';
@@ -2263,10 +2271,10 @@ const opening=(()=>{
  document.body.append(layer);
  const cv=layer.firstChild,ctx=cv.getContext('2d'),skip=layer.lastChild;
  layer.style.cssText='position:fixed;inset:0;z-index:18;touch-action:none';
- skip.style.cssText='position:absolute;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:10px 18px;border:1px solid #ffedbb55;border-radius:30px;color:#fff4dd;background:#08070499;font:14px system-ui';
+ skip.style.cssText='position:absolute;min-height:44px;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:10px 18px;border:1px solid #ffedbb55;border-radius:30px;color:#fff4dd;background:#08070499;font:14px system-ui';
  const replay=document.createElement('button');replay.id='replayFilm';replay.textContent='▶ 片頭動畫';replay.style.cssText='position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:13px;letter-spacing:1px;background:#080704a8;border:1px solid #ffe6ad66;padding:9px 14px;margin:0';
  $('home').append(replay);
- let film=null,elapsed=0,wait=0,active=false,launch=false;
+ let film=null,elapsed=0,wait=0,active=false,launch=0;
  // 素材：兩張底圖、晶格模型、配樂
  const plates=[new Image(),new Image()];let spec=null,pack=null,scoreB=null,scoreS=null,scoreAt=0;
  const loadPack=()=>pack??=Promise.all(['intro0','intro1','intro'].map(mediaBytes)).then(async([a,b,c])=>{await Promise.all([a,b].map((d,i)=>{plates[i].src=URL.createObjectURL(new Blob([d],{type:'image/webp'}));return plates[i].decode().catch(()=>{})}));spec=JSON.parse(new TextDecoder().decode(c))}).catch(e=>{pack=null;throw e});
@@ -2364,13 +2372,13 @@ const opening=(()=>{
  return draw}
  function end(){
  if(!active)return;active=false;layer.hidden=true;hush();last=performance.now();still=0;clearInput();
- if(launch)begin(FIRST);else{$('home').hidden=false;replay.focus()}}
+ if(launch)begin(launch);else{$('home').hidden=false;replay.focus()}}
  function play(go){
  if(active)return;launch=go;A.init();$('home').hidden=true;layer.hidden=false;active=true;elapsed=wait=0;last=performance.now();skip.focus();
  loadScore();loadPack().catch(e=>{console.warn(e);end()})}
  document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)hush()});
- // 第一次玩的人一定會看到片頭：在首頁先下載好
- if(LV===1&&!load('clear'))setTimeout(()=>{loadPack().catch(()=>{});mediaBytes('introScore').catch(()=>{})},1200);
+ // 第 1 關一定會播片頭：在首頁先下載好
+ if(LV===1)setTimeout(()=>{loadPack().catch(()=>{});mediaBytes('introScore').catch(()=>{})},1200);
  function tick(dt){
  if(!active)return false;if(document.hidden)return true;
  if(spec&&!film){try{film=build()}catch(e){console.error(e);end();return true}}
@@ -2379,12 +2387,13 @@ const opening=(()=>{
  const d=min(2,devicePixelRatio),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width='100%';cv.style.height='100%'}
  if(!film){ctx.fillStyle='#030509';ctx.fillRect(0,0,w,h);ctx.fillStyle='#ffdca0';ctx.textAlign='center';ctx.font='500 '+.03*min(w,h)+'px system-ui,sans-serif';ctx.fillText('載入中…',w/2,h/2);return true}
  try{film(elapsed)}catch(e){console.error(e);end()}return true}
- skip.onclick=end;replay.onclick=()=>play(false);
+ skip.onclick=end;replay.onclick=()=>play(0);layer.addEventListener('pointerdown',()=>A.init());
  addEventListener('keydown',e=>{if(!active)return;e.stopImmediatePropagation();if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)end()}},true);
- return{tick,start(n){if(LV===1&&n===FIRST&&!load('clear'))play(true);else begin(n)}}
+ // 每次進第 1 關都先播片頭（可以跳過），播完從原本的進度開始
+ return{tick,start(n){if(LV===1)play(n);else begin(n)}}
 })();
 
-let last=performance.now(),fc=0,fs=0;function frame(now){requestAnimationFrame(frame);let dt=min(.1,(now-last)/1000);last=now;if(opening.tick(dt)||manual)return;if(paused||mode==='home'){if(still<(paused?1:3)){still++;present();if(still===3)warm()}fc=fs=0;return}still=0;music();if(quality==='自動'&&document.visibilityState==='visible'){fc++;fs+=dt;if(fs>4){const f=fc/fs;if(f<32&&playT>6){if(high){high=false;resize()}else if(resK>.6){resK=max(.6,resK-.18);resize()}}fc=fs=0}}
+let last=performance.now(),fc=0,fs=0;function frame(now){requestAnimationFrame(frame);let dt=min(.1,(now-last)/1000);last=now;if(opening.tick(dt)||manual)return;if(paused||mode==='home'){if(still<(paused?1:3)){still++;present();if(still===3)warm()}fc=fs=0;return}still=0;music();if(quality==='自動'&&document.visibilityState==='visible'){fc++;fs+=dt;if(fs>4){if(playT>6)adapt(fc/fs);fc=fs=0}}
  if(slow>0){slow-=dt;dt*=.3}while(dt>0){const q=min(dt,1/28);step(q);dt-=q}present()}
 let manual=false;
 // 先把所有材質準備好，走到新場景才不會頓一下
@@ -2397,9 +2406,9 @@ function begin(n){document.activeElement?.blur();A.init();mode='play';ended=fals
 const ctl=()=>touch?'<tr><td>移動</td><td>左半邊滑動</td></tr><tr><td>視角</td><td>右半邊滑動</td></tr><tr><td>按鈕</td><td>攻擊（按住）、跳躍、電場</td></tr>':'<tr><td>移動</td><td>W A S D</td></tr><tr><td>視角</td><td>滑鼠</td></tr><tr><td>攻擊</td><td>滑鼠左鍵或 J（按住）</td></tr><tr><td>跳躍</td><td>空白鍵，空中可再跳一次</td></tr><tr><td>電場</td><td>滑鼠右鍵或 E</td></tr>';
 function skipSeg(){if(ended)return;if(!lvx&&seg>=8){resume();H.shield=2;return}begin(seg+1)}
 function pause(){if(paused)return;paused=true;levelScore.halt();still=0;clearInput();if(locked()){hadLock=false;document.exitPointerLock()}hadLock=false;const a=$('panel').firstElementChild;a.innerHTML=`<h2>暫停</h2><table>${ctl()}</table><button class="primary" id="pR">繼續</button><button id="pS">從這一段重來</button>${dev?'<button id="pK">跳過這一段</button>':''}<button id="pN">從頭開始</button><br>${levelBtns()}<br><button id="pA">音效：${sound?'開':'關'}</button><select id="pQ" aria-label="畫質">${['自動','一般','高'].map(q=>`<option ${q===quality?'selected':''} value="${q}">畫質：${q}</option>`).join('')}</select>`;$('panel').hidden=false;
- $('pR').onclick=resume;$('pS').onclick=()=>begin(lvx?clamp(seg,FIRST,FIRST+5):max(1,min(seg,8)));$('pN').onclick=()=>begin(FIRST);if(dev)$('pK').onclick=skipSeg;wireLevels();$('pA').onclick=()=>{sound=!sound;store('sound',+sound);if(master)master.gain.value=sound?.55:0;$('pA').textContent='音效：'+(sound?'開':'關')};$('pQ').onchange=e=>{quality=e.target.value;store('quality',quality);high=quality==='高'||quality==='自動'&&!touch;resize()}}
+ $('pR').onclick=resume;$('pS').onclick=()=>begin(lvx?clamp(seg,FIRST,FIRST+5):max(1,min(seg,8)));$('pN').onclick=()=>begin(FIRST);if(dev)$('pK').onclick=skipSeg;wireLevels();$('pA').onclick=()=>{sound=!sound;store('sound',+sound);if(master)master.gain.value=sound?.55:0;$('pA').textContent='音效：'+(sound?'開':'關')};$('pQ').onchange=e=>{quality=e.target.value;store('quality',quality);high=quality==='高'||quality==='自動'&&!touch;resK=resTop=1;resUp=resGood=0;resize()}}
 function resume(){document.activeElement?.blur();paused=false;levelScore.update();still=0;$('panel').hidden=true;last=performance.now();grab()}
-function result(){levelScore.end();store(SAVE,FIRST);store(lvx?'clear'+LV:'clear',1);const m=floor(playT/60),s=floor(playT%60),a=$('panel').firstElementChild;a.innerHTML=`<h2>${lv10?'他們自由了':'今日工作完成'}</h2><table><tr><td>評定</td><td>${lv10?'不再需要評定':'符合標準'}</td></tr><tr><td>時間</td><td>${m} 分 ${s} 秒</td></tr>${kills?`<tr><td>${lv5?'停機的同事':lv8||lv9?'擊倒的機器人':lv10?'擊倒的清除者':'清除雜質'}</td><td>${kills}</td></tr>`:''}<tr><td>倒下</td><td>${deaths} 次</td></tr></table><p>${LV===10?'ATOM HUMAN 原子人　第一部 完':`下一個工作區：第 ${LV+1} 關　${NAMES[LV]}${LV<LEVELS?'':'（製作中）'}`}</p>${LV<LEVELS?`<button class="primary" data-lv="${LV+1}">前往第 ${LV+1} 關</button>`:''}<button ${LV<LEVELS?'':'class="primary"'} id="pN">再玩一次</button>`;$('panel').hidden=false;$('pN').onclick=()=>begin(FIRST);wireLevels()}
+function result(){levelScore.end();store(SAVE,FIRST);store(lvx?'clear'+LV:'clear',1);const m=floor(playT/60),s=floor(playT%60),a=$('panel').firstElementChild;a.innerHTML=`<h2>${lv10?'他們自由了':'今日工作完成'}</h2><table><tr><td>評定</td><td>${lv10?'不再需要評定':'符合標準'}</td></tr><tr><td>時間</td><td>${m} 分 ${s} 秒</td></tr>${kills?`<tr><td>${lv5?'停機的同事':lv8||lv9?'擊倒的機器人':lv10?'擊倒的清除者':'清除雜質'}</td><td>${kills}</td></tr>`:''}<tr><td>倒下</td><td>${deaths} 次</td></tr></table><p>${LV===10?'第 11 關　新的第一天（製作中）':`下一個工作區：第 ${LV+1} 關　${NAMES[LV]}${LV<LEVELS?'':'（製作中）'}`}</p>${LV<LEVELS?`<button class="primary" data-lv="${LV+1}">前往第 ${LV+1} 關</button>`:''}<button ${LV<LEVELS?'':'class="primary"'} id="pN">再玩一次</button>`;$('panel').hidden=false;$('pN').onclick=()=>begin(FIRST);wireLevels()}
 $('gear').onclick=()=>{if(!ended)pause()};
 $('login').hidden=!!who;$('menu').hidden=!who;$('me').textContent=who;$('login').onsubmit=e=>{e.preventDefault();if(!login($('name').value)){$('name').value='';$('name').focus();$('nameTip').textContent='請輸入文字或數字'}};$('out').onclick=()=>{put('who','');location.href=location.pathname};
 const sv=+(load(SAVE)||FIRST);$('start').textContent=(sv>FIRST?'繼續':'開始')+'第 '+LV+' 關';$('fresh').hidden=sv<=FIRST;$('start').onclick=()=>opening.start(+(load(SAVE)||FIRST));$('fresh').onclick=()=>opening.start(FIRST);$('other').innerHTML=levelBtns();wireLevels();
