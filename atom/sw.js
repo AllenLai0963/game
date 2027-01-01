@@ -7,6 +7,8 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  const q=e.request;if(q.method!=='GET'||!q.url.startsWith(self.registration.scope))return;
  const key=q.mode==='navigate'?url(PAGE):q.url.split('?')[0];
+ // 配樂與片頭素材：檔名帶內容代碼，存過就直接用；換新版時把舊檔刪掉
+ if(key.includes('/media/')){e.respondWith((async()=>{const c=await caches.open(BOX),hit=await c.match(key);if(hit)return hit;const r=await fetch(key);if(r.status===200){await c.put(key,r.clone());const base=key.replace(/\.[0-9a-f]{8}\./,'.');for(const k of await c.keys())if(k.url!==key&&k.url.includes('/media/')&&k.url.replace(/\.[0-9a-f]{8}\./,'.')===base)await c.delete(k)}return r})());return}
  let late=0;const tag=x=>x&&(x.headers.get('etag')||x.headers.get('last-modified'));
  const net=fetch(key,{cache:'no-cache'}).then(async r=>{if(r.ok&&!r.redirected){const c=await caches.open(BOX),was=tag(await c.match(key));await c.put(key,r.clone());if(late&&was&&was!==tag(r))for(const w of await self.clients.matchAll({type:'window',includeUncontrolled:true}))w.postMessage('new')}return r});
  e.waitUntil(net.catch(()=>{}));
