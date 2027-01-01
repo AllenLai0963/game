@@ -277,7 +277,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 let canvas=document.createElement('canvas')
 if(canvas.getContext('webgl2',{antialias:true})||canvas.getContext('webgl',{antialias:true}))return new THREE.WebGLRenderer({canvas,antialias:true})
 let ctx=canvas.getContext('2d'),w,h,buf,pix,depth
-function tri(a,b,c,color){
+// 霧逐點計算：haze 是濃度，mist 是霧色
+let mist=[255,235,206]
+function tri(a,b,c,R,G,B,haze,off){
 let x=a.x,y=a.y,dx=b.x-x,dy=b.y-y,ex=c.x-x,ey=c.y-y,area=dx*ey-dy*ex
 if(area>=-.01)return
 let l=Math.max(0,Math.ceil(Math.min(x,b.x,c.x))),u=Math.min(w-1,Math.floor(Math.max(x,b.x,c.x))),t=Math.max(0,Math.ceil(Math.min(y,b.y,c.y))),d=Math.min(h-1,Math.floor(Math.max(y,b.y,c.y)))
@@ -285,22 +287,24 @@ if(l>u||t>d)return
 let iz=a.z,dz=b.z-iz,ez=c.z-iz,du=ey/area,dv=-dy/area
 for(let j=t;j<=d;j++){
 let r=((l-x)*ey-(j-y)*ex)/area,s=((j-y)*dx-(l-x)*dy)/area,k=j*w+l
-for(let i=l;i<=u;i++,k++,r+=du,s+=dv)if(r>=-1e-6&&s>=-1e-6&&r+s<=1.000001){let z=iz+r*dz+s*ez;if(z>depth[k]){depth[k]=z;pix[k]=color}}}}
+for(let i=l;i<=u;i++,k++,r+=du,s+=dv)if(r>=-1e-6&&s>=-1e-6&&r+s<=1.000001){let z=iz+r*dz+s*ez;if(z>depth[k]){depth[k]=z;let e=haze/(z-off),q=haze?Math.exp(-e*e):1,o=1-q;pix[k]=0xff000000|((B*q+mist[2]*o)<<16)|((G*q+mist[1]*o)<<8)|(R*q+mist[0]*o)}}}}
 let cached,baseZ,basePix
 function render(scene,cam){
-scene.updateMatrixWorld();cam.updateMatrixWorld();let key=scene.userData.season+"-"+w+','+h+','+cam.matrixWorld.elements.join(',')+cam.fov
+scene.updateMatrixWorld();cam.updateMatrixWorld();let key=scene.userData.season+"-"+w+','+h+','+scene.fog.density+','+cam.matrixWorld.elements.join(',')+cam.fov
 let reuse=cached===key
 if(reuse){depth.set(baseZ);pix.set(basePix)}
 else {depth.fill(0);for(let j=0;j<h;j++){let f=Math.min(1,j/h*3),c=scene.background.clone().convertLinearToSRGB();pix.fill(0xff000000|((c.b*255*(1-f)+219*f)<<16)|((c.g*255*(1-f)+234*f)<<8)|(c.r*255*(1-f)+253*f),j*w,(j+1)*w)}}
 let f=h*.5*cam.projectionMatrix.elements[5],v=new THREE.Vector3,n=new THREE.Vector3,col=new THREE.Color,mat=new THREE.Matrix4,normal=new THREE.Matrix3
+let fc=scene.fog.color.clone().convertLinearToSRGB();mist=[fc.r*255,fc.g*255,fc.b*255]
 function draw(m){
 if(!m.isMesh)return
+let haze=m.material.fog===false?0:scene.fog.density
 mat.multiplyMatrices(cam.matrixWorldInverse,m.matrixWorld);normal.getNormalMatrix(m.matrixWorld)
 let {position:p,normal:ns,color:cs}=m.geometry.attributes,idx=m.geometry.index,off=m.renderOrder?2:0
 let points=[{},{},{}]
 for(let i=0;i<(idx?idx.count:p.count);i+=3){
-let far=0,first=idx?idx.getX(i):i
-for(let k=0;k<3;k++){v.fromBufferAttribute(p,idx?idx.getX(i+k):i+k).applyMatrix4(mat);let q=points[k];q.x=v.x;q.y=v.y;q.z=-v.z;far+=q.z}
+let first=idx?idx.getX(i):i
+for(let k=0;k<3;k++){v.fromBufferAttribute(p,idx?idx.getX(i+k):i+k).applyMatrix4(mat);let q=points[k];q.x=v.x;q.y=v.y;q.z=-v.z}
 if(points[0].z<.15&&points[1].z<.15&&points[2].z<.15)continue
 let poly=points
 if(points[0].z<.15||points[1].z<.15||points[2].z<.15){poly=[];for(let j=0;j<3;j++){let a=points[j],b=points[(j+1)%3];if(a.z>=.15)poly.push(a);if((a.z>=.15)!=(b.z>=.15)){let t=(.15-a.z)/(b.z-a.z);poly.push({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y),z:.15})}}}
@@ -309,11 +313,11 @@ for(let q of poly){q.z=1/q.z;q.x=w*.5+q.x*f*q.z;q.y=h*.5-q.y*f*q.z;q.z+=off}
 let [a,b,c]=poly
 if((b.x-a.x)*(c.y-a.y)>=(b.y-a.y)*(c.x-a.x))continue
 n.fromBufferAttribute(ns,first).applyNormalMatrix(normal)
-let light=.73+.32*Math.max(0,-.48*n.x+.83*n.y+.28*n.z),fog=Math.min(.86,Math.max(0,(far/3-18)*.017))
+let light=.73+.32*Math.max(0,-.48*n.x+.83*n.y+.28*n.z)
 if(cs)col.fromBufferAttribute(cs,first);else col.copy(m.material.color)
-col.convertLinearToSRGB().multiplyScalar(light*(1-fog))
-let color=0xff000000|(Math.min(255,col.b*255+fog*235)<<16)|(Math.min(255,col.g*255+fog*222)<<8)|Math.min(255,col.r*255+fog*176)
-tri(a,b,c,color);if(poly.length===4)tri(a,c,poly[3],color)
+col.convertLinearToSRGB().multiplyScalar(light*255)
+let R=Math.min(255,col.r),G=Math.min(255,col.g),B=Math.min(255,col.b)
+tri(a,b,c,R,G,B,haze,off);if(poly.length===4)tri(a,c,poly[3],R,G,B,haze,off)
 }}
 if(!reuse){
 scene.traverseVisible(m=>{if(m.fixed)draw(m)})
